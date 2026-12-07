@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --brand-primary: #E60023;
+  --brand-primary-hover: #C4001D;
+  --brand-dark: #1F1F1F;
+  --brand-accent: #2ECC71;
+  --brand-surface: #FFF5F6;
+  --background: #FFFFFF;
+  --foreground: #1F1F1F;
 }
 
 body {
-  background: var(--background);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Pemanis Background Canvas Halus (Micro Dot + Soft Brand Ambient) */
+.bg-anterin-canvas {
+  background-color: #F8F9FA;
+  background-image:
+    radial-gradient(at 100% 0%, rgba(230, 0, 35, 0.055) 0px, transparent 45%),
+    radial-gradient(at 0% 100%, rgba(46, 204, 113, 0.065) 0px, transparent 45%),
+    radial-gradient(rgba(31, 31, 31, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+/* Animasi Masuk Halaman Halus (Fade + Slide Up) */
+@keyframes anterinPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-page-enter {
+  animation: anterinPageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

@@ -12,6 +12,9 @@ import {
   Home,
 } from 'lucide-react';
 
+const GEOAPIFY_KEY =
+  process.env.NEXT_PUBLIC_GEOAPIFY_KEY || '10387861481d44babe26d409f08ca75c';
+
 interface AnterinMapPickerModalProps {
   open: boolean;
   initialAddress?: string;
@@ -21,11 +24,11 @@ interface AnterinMapPickerModalProps {
   onConfirmLocation: (fullAddress: string, lat: number, lng: number) => void;
 }
 
-interface NominatimSearchItem {
-  place_id: number;
-  lat: string;
-  lon: string;
-  name?: string;
+interface SearchPlaceItem {
+  id: string;
+  lat: number;
+  lon: number;
+  label: string;
   display_name: string;
 }
 
@@ -51,7 +54,7 @@ function calculateDistanceKm(
 
 export default function AnterinMapPickerModal({
   open,
-  initialAddress = 'Cihamerang, Kabandungan, Kabupaten Sukabumi, Jawa Barat',
+  initialAddress = 'Kp. Cihamerang, Desa Cihamerang, Kec. Kabandungan, Kabupaten Sukabumi, Jawa Barat',
   initialLat = -6.7745,
   initialLng = 106.6472,
   onClose,
@@ -84,7 +87,7 @@ export default function AnterinMapPickerModal({
   const [locatingGps, setLocatingGps] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<NominatimSearchItem[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchPlaceItem[]>([]);
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
@@ -139,20 +142,42 @@ export default function AnterinMapPickerModal({
     return () => stopGpsWatch();
   }, []);
 
+  // Reverse Geocoding cepat via Geoapify (dengan fallback ke Nominatim)
   const lookupAddress = async (targetLat: number, targetLng: number) => {
     setLoadingAddress(true);
     try {
       const res = await fetch(
+        `https://api.geoapify.com/v1/geocode/reverse?lat=${targetLat}&lon=${targetLng}&lang=id&format=json&apiKey=${GEOAPIFY_KEY}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const first = data?.results?.[0];
+        if (first?.formatted) {
+          const shortName: string =
+            first.name ||
+            first.street ||
+            first.village ||
+            first.suburb ||
+            first.formatted.split(',')[0].trim();
+          setPlaceTitle(shortName);
+          setFullAddress(first.formatted);
+          setLoadingAddress(false);
+          return;
+        }
+      }
+
+      // Fallback otomatis ke Nominatim jika kuota Geoapify penuh
+      const fallbackRes = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${targetLat}&lon=${targetLng}&zoom=18&accept-language=id`
       );
-      const data = await res.json();
-      if (data?.display_name) {
-        const display: string = data.display_name;
+      const fallbackData = await fallbackRes.json();
+      if (fallbackData?.display_name) {
+        const display: string = fallbackData.display_name;
         const shortName: string =
-          data.name ||
-          data.address?.village ||
-          data.address?.suburb ||
-          data.address?.road ||
+          fallbackData.name ||
+          fallbackData.address?.village ||
+          fallbackData.address?.suburb ||
+          fallbackData.address?.road ||
           display.split(',')[0].trim();
         setPlaceTitle(shortName);
         setFullAddress(display);
@@ -183,7 +208,6 @@ export default function AnterinMapPickerModal({
     }
   };
 
-  // Kunci satelit GPS presisi tinggi dengan watchPosition
   const lockHighAccuracyGps = (flyMap = true) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return;
 
@@ -268,9 +292,19 @@ export default function AnterinMapPickerModal({
         attributionControl: false,
       }).setView([lat, lng], 16);
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-      }).addTo(map);
+      // Ubin Peta Geoapify OSM Bright (Bersih & Modern)
+      const tileLayer = L.tileLayer(
+        `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_KEY}`,
+        { maxZoom: 20 }
+      );
+
+      tileLayer.on('tileerror', () => {
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+        }).addTo(map);
+      });
+
+      tileLayer.addTo(map);
 
       map.on('moveend', () => {
         const center = map.getCenter();
@@ -301,6 +335,7 @@ export default function AnterinMapPickerModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rendered]);
 
+  // Autocomplete Pencarian Alamat di Atas Peta (Geoapify)
   useEffect(() => {
     const trimmed = searchQuery.trim();
     if (trimmed.length < 3) return;
@@ -310,25 +345,44 @@ export default function AnterinMapPickerModal({
       setSearching(true);
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
+          `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
             trimmed
-          )}&countrycodes=id&limit=5&accept-language=id`,
+          )}&filter=countrycode:id&bias=proximity:${lng},${lat}&lang=id&limit=5&format=json&apiKey=${GEOAPIFY_KEY}`,
           { signal: controller.signal }
         );
-        const data: NominatimSearchItem[] = await res.json();
-        setSearchResults(Array.isArray(data) ? data : []);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.results)) {
+            setSearchResults(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              data.results.map((item: any, idx: number) => ({
+                id: item.place_id || `geo-${idx}-${Date.now()}`,
+                lat: Number(item.lat),
+                lon: Number(item.lon),
+                label:
+                  item.name ||
+                  item.street ||
+                  item.village ||
+                  String(item.formatted || '').split(',')[0].trim(),
+                display_name: item.formatted || '',
+              }))
+            );
+            setSearching(false);
+            return;
+          }
+        }
       } catch {
-        // Abaikan
+        // Abaikan jika dibatalkan
       } finally {
         setSearching(false);
       }
-    }, 400);
+    }, 320);
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery]);
+  }, [searchQuery, lat, lng]);
 
   const handleSearchInput = (val: string) => {
     setSearchQuery(val);
@@ -415,37 +469,32 @@ export default function AnterinMapPickerModal({
         {/* DROPDOWN HASIL PENCARIAN DI ATAS PETA */}
         {searchResults.length > 0 && (
           <div className="max-w-3xl mx-auto mt-2 bg-white rounded-2xl shadow-lg border border-zinc-200/90 divide-y divide-zinc-100 overflow-hidden pointer-events-auto">
-            {searchResults.map((item) => {
-              const label = item.name || item.display_name.split(',')[0].trim();
-              return (
-                <button
-                  key={item.place_id}
-                  type="button"
-                  onClick={() => {
-                    const nextLat = parseFloat(item.lat);
-                    const nextLng = parseFloat(item.lon);
-                    setLat(nextLat);
-                    setLng(nextLng);
-                    setPlaceTitle(label);
-                    setFullAddress(item.display_name);
-                    setSearchResults([]);
-                    setSearchQuery('');
-                    if (mapInstanceRef.current) {
-                      mapInstanceRef.current.flyTo([nextLat, nextLng], 17, {
-                        duration: 0.8,
-                      });
-                    }
-                  }}
-                  className="w-full px-4 py-3 flex items-start gap-2.5 text-left hover:bg-zinc-50 transition cursor-pointer"
-                >
-                  <MapPin className="w-4 h-4 text-[#E60023] shrink-0 mt-0.5" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold text-[#1F1F1F] truncate">{label}</p>
-                    <p className="text-[11px] text-zinc-500 line-clamp-1">{item.display_name}</p>
-                  </div>
-                </button>
-              );
-            })}
+            {searchResults.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setLat(item.lat);
+                  setLng(item.lon);
+                  setPlaceTitle(item.label);
+                  setFullAddress(item.display_name);
+                  setSearchResults([]);
+                  setSearchQuery('');
+                  if (mapInstanceRef.current) {
+                    mapInstanceRef.current.flyTo([item.lat, item.lon], 17, {
+                      duration: 0.8,
+                    });
+                  }
+                }}
+                className="w-full px-4 py-3 flex items-start gap-2.5 text-left hover:bg-zinc-50 transition cursor-pointer"
+              >
+                <MapPin className="w-4 h-4 text-[#E60023] shrink-0 mt-0.5" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-extrabold text-[#1F1F1F] truncate">{item.label}</p>
+                  <p className="text-[11px] text-zinc-500 line-clamp-1">{item.display_name}</p>
+                </div>
+              </button>
+            ))}
           </div>
         )}
       </div>

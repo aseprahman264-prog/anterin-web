@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import AnterinMapPickerModal from '@/components/customer/home/AnterinMapPickerModal';
+import { KABANDUNGAN_LOCATIONS } from '@/data/kabandunganLocations';
 import {
   ArrowLeft,
   MapPin,
@@ -17,12 +18,16 @@ import {
   HelpCircle,
 } from 'lucide-react';
 
+const GEOAPIFY_KEY =
+  process.env.NEXT_PUBLIC_GEOAPIFY_KEY || '10387861481d44babe26d409f08ca75c';
+
 export interface SavedAddressItem {
   id: string;
   label: string;
   fullAddress: string;
   lat?: number;
   lng?: number;
+  isLocalKampung?: boolean;
 }
 
 interface AddressPickerModalProps {
@@ -31,14 +36,6 @@ interface AddressPickerModalProps {
   savedAddresses?: SavedAddressItem[];
   onClose: () => void;
   onSelectAddress: (fullAddress: string, coords?: { lat: number; lng: number }) => void;
-}
-
-interface NominatimResult {
-  place_id: number;
-  lat: string;
-  lon: string;
-  name?: string;
-  display_name: string;
 }
 
 function getInitialRecentAddresses(): SavedAddressItem[] {
@@ -55,6 +52,15 @@ function getInitialRecentAddresses(): SavedAddressItem[] {
   return [];
 }
 
+const ALL_LOCAL_ITEMS: SavedAddressItem[] = KABANDUNGAN_LOCATIONS.map((item) => ({
+  id: item.id,
+  label: `${item.kampung}, ${item.desa}`,
+  fullAddress: `${item.kampung}, ${item.desa}, Kec. ${item.kecamatan}, ${item.kabupaten}, Jawa Barat`,
+  lat: item.lat,
+  lng: item.lng,
+  isLocalKampung: true,
+}));
+
 export default function AddressPickerModal({
   open,
   currentAddress,
@@ -68,7 +74,7 @@ export default function AddressPickerModal({
   const gpsWatchRef = useRef<number | null>(null);
 
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'recent' | 'suggested' | 'saved'>('recent');
+  const [activeTab, setActiveTab] = useState<'recent' | 'suggested' | 'saved'>('suggested');
   const [detectingGps, setDetectingGps] = useState(false);
   const [gpsAddress, setGpsAddress] = useState<string | null>(null);
   const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | undefined>(
@@ -76,9 +82,9 @@ export default function AddressPickerModal({
   );
   const [recentList, setRecentList] = useState<SavedAddressItem[]>(getInitialRecentAddresses);
 
-  const [searchResults, setSearchResults] = useState<SavedAddressItem[]>([]);
+  const [geoSearchResults, setGeoSearchResults] = useState<SavedAddressItem[]>([]);
   const [searchingPlaces, setSearchingPlaces] = useState(false);
-  const [nearbyPlaces, setNearbyPlaces] = useState<SavedAddressItem[]>([]);
+  const [dynamicNearbyPlaces, setDynamicNearbyPlaces] = useState<SavedAddressItem[]>([]);
   const [loadingNearby, setLoadingNearby] = useState(false);
 
   useEffect(() => {
@@ -130,40 +136,53 @@ export default function AddressPickerModal({
     };
   }, []);
 
+  const activeAreaText = gpsAddress || currentAddress || '';
+  const isInKabandunganArea =
+    !activeAreaText || activeAreaText.toLowerCase().includes('kabandungan');
+
+  // Jika user berada di luar Kabandungan, muat saran tempat sekitar dari Geoapify
   useEffect(() => {
-    if (!open || activeTab !== 'suggested' || nearbyPlaces.length > 0) return;
+    if (!open || activeTab !== 'suggested' || isInKabandunganArea) return;
 
     const controller = new AbortController();
-    const areaHint =
-      (gpsAddress || currentAddress || 'Kabandungan Sukabumi')
-        .split(',')
-        .slice(0, 2)
-        .join(' ')
-        .trim() || 'Kabandungan Sukabumi';
+    const areaHint = activeAreaText
+      .split(',')
+      .slice(0, 2)
+      .join(' ')
+      .trim();
+
+    if (!areaHint) return;
 
     const fetchNearby = async () => {
       setLoadingNearby(true);
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
+          `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
             areaHint
-          )}&countrycodes=id&limit=6&accept-language=id`,
+          )}&filter=countrycode:id&lang=id&limit=6&format=json&apiKey=${GEOAPIFY_KEY}`,
           { signal: controller.signal }
         );
-        const data: NominatimResult[] = await res.json();
-        if (Array.isArray(data)) {
-          setNearbyPlaces(
-            data.map((item) => ({
-              id: `osm-near-${item.place_id}`,
-              label: item.name || item.display_name.split(',')[0].trim(),
-              fullAddress: item.display_name,
-              lat: parseFloat(item.lat),
-              lng: parseFloat(item.lon),
-            }))
-          );
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.results)) {
+            setDynamicNearbyPlaces(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              data.results.map((item: any, idx: number) => ({
+                id: item.place_id || `geo-near-${idx}`,
+                label:
+                  item.name ||
+                  item.street ||
+                  item.village ||
+                  String(item.formatted || '').split(',')[0].trim(),
+                fullAddress: item.formatted || '',
+                lat: Number(item.lat),
+                lng: Number(item.lon),
+              }))
+            );
+          }
         }
       } catch {
-        // Abaikan
+        // Abaikan jika dibatalkan
       } finally {
         setLoadingNearby(false);
       }
@@ -171,8 +190,9 @@ export default function AddressPickerModal({
 
     void fetchNearby();
     return () => controller.abort();
-  }, [open, activeTab, currentAddress, gpsAddress, nearbyPlaces.length]);
+  }, [open, activeTab, activeAreaText, isInKabandunganArea]);
 
+  // Autocomplete Pencarian Nasional via Geoapify saat mengetik >= 3 huruf
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 3) return;
@@ -181,16 +201,49 @@ export default function AddressPickerModal({
     const debounce = setTimeout(async () => {
       setSearchingPlaces(true);
       try {
+        const biasParam = gpsCoords
+          ? `&bias=proximity:${gpsCoords.lng},${gpsCoords.lat}`
+          : '';
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
+          `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
             trimmed
-          )}&countrycodes=id&limit=7&accept-language=id`,
+          )}&filter=countrycode:id${biasParam}&lang=id&limit=7&format=json&apiKey=${GEOAPIFY_KEY}`,
           { signal: controller.signal }
         );
-        const data: NominatimResult[] = await res.json();
-        if (Array.isArray(data)) {
-          setSearchResults(
-            data.map((item) => ({
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.results)) {
+            setGeoSearchResults(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              data.results.map((item: any, idx: number) => ({
+                id: item.place_id || `geo-search-${idx}-${Date.now()}`,
+                label:
+                  item.name ||
+                  item.street ||
+                  item.village ||
+                  String(item.formatted || '').split(',')[0].trim(),
+                fullAddress: item.formatted || '',
+                lat: Number(item.lat),
+                lng: Number(item.lon),
+              }))
+            );
+            setSearchingPlaces(false);
+            return;
+          }
+        }
+
+        // Fallback otomatis ke Nominatim jika kuota Geoapify penuh
+        const fallbackRes = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
+            trimmed
+          )}&countrycodes=id&limit=6&accept-language=id`,
+          { signal: controller.signal }
+        );
+        const fallbackData = await fallbackRes.json();
+        if (Array.isArray(fallbackData)) {
+          setGeoSearchResults(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            fallbackData.map((item: any) => ({
               id: `osm-search-${item.place_id}`,
               label: item.name || item.display_name.split(',')[0].trim(),
               fullAddress: item.display_name,
@@ -204,18 +257,28 @@ export default function AddressPickerModal({
       } finally {
         setSearchingPlaces(false);
       }
-    }, 400);
+    }, 320);
 
     return () => {
       clearTimeout(debounce);
       controller.abort();
     };
+  }, [query, gpsCoords]);
+
+  const matchedLocalKampung = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    if (trimmed.length < 2) return [];
+    return ALL_LOCAL_ITEMS.filter(
+      (item) =>
+        item.label.toLowerCase().includes(trimmed) ||
+        item.fullAddress.toLowerCase().includes(trimmed)
+    );
   }, [query]);
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
     if (value.trim().length < 3) {
-      setSearchResults([]);
+      setGeoSearchResults([]);
       setSearchingPlaces(false);
     }
   };
@@ -245,7 +308,7 @@ export default function AddressPickerModal({
         lng: coords?.lng,
       },
       ...recentList.filter((item) => item.fullAddress !== cleanAddr),
-    ].slice(0, 5);
+    ].slice(0, 6);
 
     setRecentList(updatedRecent);
     try {
@@ -258,13 +321,12 @@ export default function AddressPickerModal({
     handleSmoothClose();
   };
 
-  // Deteksi lokasi saat ini menggunakan watchPosition presisi tinggi
   const handleDetectCurrentLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       handleChoose(
         gpsAddress ||
           currentAddress ||
-          'Cihamerang, Kabandungan, Kabupaten Sukabumi, Jawa Barat'
+          'Kp. Cihamerang, Desa Cihamerang, Kec. Kabandungan, Kabupaten Sukabumi, Jawa Barat'
       );
       return;
     }
@@ -288,28 +350,46 @@ export default function AddressPickerModal({
       if (bestAccuracy === Infinity) {
         setDetectingGps(false);
         handleChoose(
-          currentAddress || 'Cihamerang, Kabandungan, Kabupaten Sukabumi, Jawa Barat'
+          currentAddress ||
+            'Kp. Cihamerang, Desa Cihamerang, Kec. Kabandungan, Kabupaten Sukabumi, Jawa Barat'
         );
         return;
       }
 
+      const resolvedCoords = { lat: bestLat, lng: bestLng };
+
       try {
         const res = await fetch(
+          `https://api.geoapify.com/v1/geocode/reverse?lat=${bestLat}&lon=${bestLng}&lang=id&format=json&apiKey=${GEOAPIFY_KEY}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const detected = data?.results?.[0]?.formatted;
+          if (detected) {
+            setGpsAddress(detected);
+            setGpsCoords(resolvedCoords);
+            handleChoose(detected, detected.split(',')[0], resolvedCoords);
+            setDetectingGps(false);
+            return;
+          }
+        }
+
+        const fallbackRes = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${bestLat}&lon=${bestLng}&zoom=18&accept-language=id`
         );
-        const data = await res.json();
+        const fallbackData = await fallbackRes.json();
         const detected =
-          data?.display_name ||
+          fallbackData?.display_name ||
           `Koordinat (${bestLat.toFixed(5)}, ${bestLng.toFixed(5)})`;
-        const resolvedCoords = { lat: bestLat, lng: bestLng };
         setGpsAddress(detected);
         setGpsCoords(resolvedCoords);
         handleChoose(detected, detected.split(',')[0], resolvedCoords);
       } catch {
         handleChoose(
-          currentAddress || 'Cihamerang, Kabandungan, Kabupaten Sukabumi, Jawa Barat',
+          currentAddress ||
+            'Kp. Cihamerang, Desa Cihamerang, Kec. Kabandungan, Kabupaten Sukabumi, Jawa Barat',
           undefined,
-          { lat: bestLat, lng: bestLng }
+          resolvedCoords
         );
       } finally {
         setDetectingGps(false);
@@ -350,15 +430,18 @@ export default function AddressPickerModal({
   const displayedGpsText =
     gpsAddress ||
     currentAddress ||
-    'Cihamerang, Kabandungan, Sukabumi, Jawa Barat';
+    'Kp. Cihamerang, Desa Cihamerang, Kec. Kabandungan, Kabupaten Sukabumi, Jawa Barat';
 
-  const isSearching = query.trim().length >= 3;
+  const isSearching = query.trim().length >= 2;
+  const combinedSearchResults = [...matchedLocalKampung, ...geoSearchResults];
+  const suggestedList = isInKabandunganArea ? ALL_LOCAL_ITEMS : dynamicNearbyPlaces;
+
   const activeList = isSearching
-    ? searchResults
+    ? combinedSearchResults
     : activeTab === 'recent'
     ? recentList
     : activeTab === 'suggested'
-    ? nearbyPlaces
+    ? suggestedList
     : savedAddresses;
 
   return (
@@ -420,8 +503,8 @@ export default function AddressPickerModal({
             {/* 3 TAB PILL */}
             <div className="max-w-3xl mx-auto flex items-center gap-2 mt-3 px-1">
               {[
-                { id: 'recent' as const, label: 'Terakhir', Icon: Clock },
                 { id: 'suggested' as const, label: 'Disarankan', Icon: MapPin },
+                { id: 'recent' as const, label: 'Terakhir', Icon: Clock },
                 { id: 'saved' as const, label: 'Tersimpan', Icon: Bookmark },
               ].map((tab) => {
                 const active = activeTab === tab.id;
@@ -459,6 +542,7 @@ export default function AddressPickerModal({
           {/* KONTEN DAFTAR ALAMAT */}
           <div className="no-scrollbar flex-1 overflow-y-auto pb-24">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 divide-y divide-zinc-100">
+              {/* Item Utama: Lokasi Saat Ini */}
               <button
                 type="button"
                 onClick={handleDetectCurrentLocation}
@@ -490,6 +574,28 @@ export default function AddressPickerModal({
                 </div>
               )}
 
+              {/* Opsi Pakai Alamat yang Diketik Manual */}
+              {query.trim().length > 2 && (
+                <button
+                  type="button"
+                  onClick={() => handleChoose(query)}
+                  className="w-full py-3.5 flex items-center gap-3 text-left hover:bg-emerald-50/50 transition cursor-pointer"
+                >
+                  <span className="w-7 h-7 rounded-full bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center shrink-0">
+                    <Check className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-extrabold text-emerald-700">
+                      ANTERiN ke &ldquo;{query.trim()}&rdquo;
+                    </p>
+                    <p className="text-[11px] text-zinc-500">
+                      Gunakan tulisan nama kampung/alamat ini sebagai titik tujuan ANTERiN
+                    </p>
+                  </div>
+                </button>
+              )}
+
+              {/* Hasil Daftar Kampung / Peta / Riwayat / Tersimpan */}
               {activeList.length > 0 && (
                 <div
                   key={isSearching ? 'search' : activeTab}
@@ -502,7 +608,7 @@ export default function AddressPickerModal({
                       onClick={() =>
                         handleChoose(
                           item.fullAddress,
-                          item.label,
+                          item.label.split(',')[0].trim(),
                           item.lat !== undefined && item.lng !== undefined
                             ? { lat: item.lat, lng: item.lng }
                             : undefined
@@ -528,9 +634,16 @@ export default function AddressPickerModal({
                         )}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm font-extrabold text-[#1F1F1F] truncate">
-                          {item.label}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs sm:text-sm font-extrabold text-[#1F1F1F] truncate">
+                            {item.label}
+                          </p>
+                          {item.isLocalKampung && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-extrabold shrink-0">
+                              Area Lokal
+                            </span>
+                          )}
+                        </div>
                         <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-2">
                           {item.fullAddress}
                         </p>
@@ -538,26 +651,6 @@ export default function AddressPickerModal({
                     </button>
                   ))}
                 </div>
-              )}
-
-              {query.trim().length > 2 && (
-                <button
-                  type="button"
-                  onClick={() => handleChoose(query)}
-                  className="w-full py-3.5 flex items-center gap-3 text-left hover:bg-emerald-50/50 transition cursor-pointer"
-                >
-                  <span className="w-7 h-7 rounded-full bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center shrink-0">
-                    <Check className="w-4 h-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold text-emerald-700">
-                      ANTERiN ke &ldquo;{query.trim()}&rdquo;
-                    </p>
-                    <p className="text-[11px] text-zinc-500">
-                      Gunakan tulisan alamat ini sebagai titik tujuan ANTERiN
-                    </p>
-                  </div>
-                </button>
               )}
 
               {/* Bagian "Butuh bantuan?" */}
@@ -570,6 +663,22 @@ export default function AddressPickerModal({
                 <div className="divide-y divide-zinc-100">
                   <button
                     type="button"
+                    onClick={() => setShowMapPicker(true)}
+                    className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-zinc-50/80 transition cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-emerald-50 text-[#2ECC71] flex items-center justify-center shrink-0">
+                        <MapPin className="w-4 h-4" />
+                      </span>
+                      <p className="text-xs text-zinc-700 font-medium leading-snug">
+                        Nama kampung atau jalan belum muncul? Geser pin langsung ke titik rumahmu di Peta ANTERiN.
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={handleDetectCurrentLocation}
                     className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-zinc-50/80 transition cursor-pointer"
                   >
@@ -578,23 +687,7 @@ export default function AddressPickerModal({
                         <LocateFixed className="w-4 h-4" />
                       </span>
                       <p className="text-xs text-zinc-700 font-medium leading-snug">
-                        Salin Kode Plus tempat itu dari Google Maps dan telusuri di sini.
-                      </p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('suggested')}
-                    className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-zinc-50/80 transition cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-7 h-7 rounded-full bg-emerald-50 text-[#2ECC71] flex items-center justify-center shrink-0">
-                        <Globe className="w-4 h-4" />
-                      </span>
-                      <p className="text-xs text-zinc-700 font-medium leading-snug">
-                        Jika tempat tersebut berlokasi di wilayah lain, pilih desa atau kecamatannya terlebih dulu.
+                        Gunakan GPS saat ini untuk mengunci titik koordinat rumahmu secara otomatis.
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />

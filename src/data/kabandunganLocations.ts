@@ -1,0 +1,248 @@
+export interface LocalKampungItem {
+  id: string;
+  kampung: string;
+  desa: string;
+  kecamatan: string;
+  kabupaten: string;
+  lat: number;
+  lng: number;
+}
+
+export const KABANDUNGAN_LOCATIONS: LocalKampungItem[] = [
+  // DESA CIHAMERANG
+  {
+    id: 'kbg-cihamerang-1',
+    kampung: 'Kp. Cihamerang',
+    desa: 'Desa Cihamerang',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7745,
+    lng: 106.6472,
+  },
+  {
+    id: 'kbg-cihamerang-2',
+    kampung: 'Kp. Pameungpeuk',
+    desa: 'Desa Cihamerang',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7712,
+    lng: 106.6458,
+  },
+  {
+    id: 'kbg-cihamerang-3',
+    kampung: 'Kp. Pameungpeuk Legok',
+    desa: 'Desa Cihamerang',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7698,
+    lng: 106.6445,
+  },
+  {
+    id: 'kbg-cihamerang-4',
+    kampung: 'Kp. Girimukti',
+    desa: 'Desa Cihamerang',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7782,
+    lng: 106.6491,
+  },
+  {
+    id: 'kbg-cihamerang-5',
+    kampung: 'Kp. Pasirmakam',
+    desa: 'Desa Cihamerang',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7764,
+    lng: 106.6512,
+  },
+  {
+    id: 'kbg-cihamerang-6',
+    kampung: 'Kp. Pasir Eurih',
+    desa: 'Desa Cihamerang',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7731,
+    lng: 106.6525,
+  },
+
+  // DESA CIPEUTEUY
+  {
+    id: 'kbg-cipeuteuy-1',
+    kampung: 'Kp. Cipeuteuy',
+    desa: 'Desa Cipeuteuy',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7524,
+    lng: 106.6285,
+  },
+  {
+    id: 'kbg-cipeuteuy-2',
+    kampung: 'Kp. Arendah',
+    desa: 'Desa Cipeuteuy',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7551,
+    lng: 106.6312,
+  },
+  {
+    id: 'kbg-cipeuteuy-3',
+    kampung: 'Kp. Cisarua',
+    desa: 'Desa Cipeuteuy',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7489,
+    lng: 106.6254,
+  },
+  {
+    id: 'kbg-cipeuteuy-4',
+    kampung: 'Kp. Leuwi Waluh',
+    desa: 'Desa Cipeuteuy',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7568,
+    lng: 106.6241,
+  },
+  {
+    id: 'kbg-cipeuteuy-5',
+    kampung: 'Kp. Pandan Arum',
+    desa: 'Desa Cipeuteuy',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7462,
+    lng: 106.6219,
+  },
+
+  // DESA MEKARJAYA
+  {
+    id: 'kbg-mekarjaya-1',
+    kampung: 'Kp. Ciaul',
+    desa: 'Desa Mekarjaya',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7912,
+    lng: 106.6584,
+  },
+  {
+    id: 'kbg-mekarjaya-2',
+    kampung: 'Kp. Cisapi',
+    desa: 'Desa Mekarjaya',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7945,
+    lng: 106.6612,
+  },
+  {
+    id: 'kbg-mekarjaya-3',
+    kampung: 'Kp. Sorogol',
+    desa: 'Desa Mekarjaya',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7889,
+    lng: 106.6548,
+  },
+  {
+    id: 'kbg-mekarjaya-4',
+    kampung: 'Kp. Tipar',
+    desa: 'Desa Mekarjaya',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7968,
+    lng: 106.6565,
+  },
+
+  // DESA TUGUBANDUNG
+  {
+    id: 'kbg-tugubandung-1',
+    kampung: 'Kp. Tugu',
+    desa: 'Desa Tugubandung',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7854,
+    lng: 106.6712,
+  },
+  {
+    id: 'kbg-tugubandung-2',
+    kampung: 'Kp. Tangkolo',
+    desa: 'Desa Tugubandung',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7821,
+    lng: 106.6745,
+  },
+  {
+    id: 'kbg-tugubandung-3',
+    kampung: 'Kp. Kabandungan',
+    desa: 'Desa Tugubandung',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7876,
+    lng: 106.6689,
+  },
+  {
+    id: 'kbg-tugubandung-4',
+    kampung: 'Kp. Cisasah',
+    desa: 'Desa Tugubandung',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7898,
+    lng: 106.6731,
+  },
+
+  // DESA CIANAGA
+  {
+    id: 'kbg-cianaga-1',
+    kampung: 'Kp. Cianaga',
+    desa: 'Desa Cianaga',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7385,
+    lng: 106.6095,
+  },
+  {
+    id: 'kbg-cianaga-2',
+    kampung: 'Kp. Cimanggu',
+    desa: 'Desa Cianaga',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7421,
+    lng: 106.6142,
+  },
+  {
+    id: 'kbg-cianaga-3',
+    kampung: 'Kp. Cipanas',
+    desa: 'Desa Cianaga',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7352,
+    lng: 106.6054,
+  },
+
+  // DESA KABANDUNGAN (PUSAT KECAMATAN)
+  {
+    id: 'kbg-pusat-1',
+    kampung: 'Pusat Kecamatan Kabandungan',
+    desa: 'Desa Kabandungan',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7832,
+    lng: 106.6635,
+  },
+  {
+    id: 'kbg-pusat-2',
+    kampung: 'Kp. Cimanggu (Kabandungan)',
+    desa: 'Desa Kabandungan',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7811,
+    lng: 106.6618,
+  },
+  {
+    id: 'kbg-pusat-3',
+    kampung: 'Kp. Cipanas (Kabandungan)',
+    desa: 'Desa Kabandungan',
+    kecamatan: 'Kabandungan',
+    kabupaten: 'Kabupaten Sukabumi',
+    lat: -6.7848,
+    lng: 106.6659,
+  },
+];

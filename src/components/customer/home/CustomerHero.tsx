@@ -120,7 +120,7 @@ export default function CustomerHero({
         <div
           className={`relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-zinc-200/80 ${
             loadingBanners || activeBanner
-              ? 'w-full aspect-[16/9] sm:aspect-[21/9] bg-[#FFF5F6]'
+              ? 'w-full aspect-[21/9] bg-[#FFF5F6]'
               : 'min-h-[215px] sm:h-[265px] bg-gradient-to-br from-[#FFF5F6] via-white to-emerald-50/70 text-[#1F1F1F]'
           }`}
         >

@@ -11,12 +11,11 @@ import {
   Users,
   BadgePercent,
   Utensils,
-  Receipt,
-  User,
-  LogOut,
   LogIn,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
+  ArrowUp,
 } from 'lucide-react';
 
 export interface HeroBannerItem {
@@ -92,16 +91,13 @@ export default function CustomerHero({
   banners = [],
   loadingBanners = false,
   user,
-  avatarUrl,
   locationLabel,
-  ordersCount,
-  onToggleOrders,
-  onLogout,
   searchQuery,
   onSearchChange,
   onQuickActionClick,
 }: CustomerHeroProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
+  const [showStickyHeader, setShowStickyHeader] = useState(false);
 
   useEffect(() => {
     if (banners.length <= 1) return;
@@ -111,11 +107,91 @@ export default function CustomerHero({
     return () => clearInterval(timer);
   }, [banners.length]);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowStickyHeader(window.scrollY > 170);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const activeBanner =
     banners.length > 0 ? banners[currentIdx % banners.length] : null;
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <section className="relative bg-transparent">
+      {/* STICKY TOP BAR TERSEMBUNYI: MUNCUL SAAT DI-SCROLL KE BAWAH */}
+      <div
+        className={`fixed top-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 shadow-sm transition-all duration-300 ${
+          showStickyHeader
+            ? 'translate-y-0 opacity-100 pointer-events-auto'
+            : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="max-w-3xl mx-auto px-3.5 sm:px-6 pt-2.5 pb-2.5 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={scrollToTop}
+                title="Kembali ke atas"
+                className="w-8 h-8 rounded-full hover:bg-zinc-100 text-[#1F1F1F] flex items-center justify-center shrink-0 cursor-pointer transition"
+              >
+                <ArrowUp className="w-4 h-4" />
+              </button>
+
+              <Link href="/profile" className="min-w-0 block">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 leading-none">
+                  ANTAR SEKARANG
+                </p>
+                <div className="flex items-center gap-1 mt-0.5">
+                  <span className="text-xs sm:text-sm font-extrabold text-[#1F1F1F] truncate">
+                    {locationLabel || 'Cihamerang'}
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#E60023] shrink-0" />
+                </div>
+              </Link>
+            </div>
+
+            {!user && (
+              <Link
+                href="/auth"
+                className="px-3 py-1 rounded-full bg-[#FFF5F6] text-[#E60023] border border-rose-200 text-xs font-extrabold flex items-center gap-1 shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Masuk</span>
+              </Link>
+            )}
+          </div>
+
+          <div className="bg-zinc-100/90 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#E60023]/20 border border-zinc-200/70 focus-within:border-[#E60023] rounded-full flex items-center px-3.5 py-2 gap-2 transition">
+            <Search className="w-4 h-4 text-zinc-500 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Kamu pesan apa nih?"
+              className="w-full bg-transparent text-xs sm:text-sm text-[#1F1F1F] placeholder:text-zinc-400 font-medium focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                className="text-[11px] font-extrabold text-[#E60023] px-2 py-0.5 rounded-full bg-[#FFF5F6] cursor-pointer shrink-0"
+              >
+                Hapus
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* BANNER UTAMA */}
       <div className="max-w-3xl mx-auto pt-2.5 px-3 sm:pt-3 sm:px-6">
         <div
           className={`relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-zinc-200/80 ${
@@ -124,67 +200,25 @@ export default function CustomerHero({
               : 'min-h-[215px] sm:h-[265px] bg-gradient-to-br from-[#FFF5F6] via-white to-emerald-50/70 text-[#1F1F1F]'
           }`}
         >
-          {/* Top Bar Melayang di Atas Banner */}
+          {/* Top Bar Melayang di Atas Banner (Hanya Lokasi & Tombol Masuk jika belum login) */}
           <div className="absolute top-2.5 inset-x-2.5 sm:top-4 sm:inset-x-4 z-20 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/95 hover:bg-white backdrop-blur-xs text-[#1F1F1F] border border-zinc-200/80 text-[11px] sm:text-xs font-extrabold max-w-[185px] sm:max-w-xs shadow-sm transition"
+            >
+              <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E60023] shrink-0" />
+              <span className="truncate">{locationLabel || 'Cihamerang'}</span>
+            </Link>
+
+            {!user && (
               <Link
-                href="/profile"
-                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/95 hover:bg-white backdrop-blur-xs text-[#1F1F1F] border border-zinc-200/80 text-[11px] sm:text-xs font-extrabold max-w-[175px] sm:max-w-xs shadow-sm transition"
+                href="/auth"
+                className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white hover:bg-[#FFF5F6] text-[#1F1F1F] border border-zinc-200/80 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 shadow-sm transition shrink-0"
               >
-                <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E60023] shrink-0" />
-                <span className="truncate">{locationLabel || 'Cihamerang'}</span>
+                <LogIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E60023]" />
+                <span>Masuk</span>
               </Link>
-            </div>
-
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {user ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={onToggleOrders}
-                    title="Pesanan Saya"
-                    className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 text-[#1F1F1F] hover:bg-white border border-zinc-200/80 flex items-center justify-center shadow-sm cursor-pointer transition"
-                  >
-                    <Receipt className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E60023]" />
-                    {ordersCount > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#2ECC71] text-white text-[9px] font-extrabold flex items-center justify-center shadow-xs">
-                        {ordersCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <Link
-                    href="/profile"
-                    title="Profil Saya"
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-[#1F1F1F] flex items-center justify-center shadow-sm overflow-hidden border-2 border-white"
-                  >
-                    {avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatarUrl} alt="Profil" className="w-full h-full object-cover" />
-                    ) : (
-                      <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#1F1F1F]" />
-                    )}
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    title="Keluar"
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-[#FFF5F6] text-[#E60023] border border-zinc-200/80 flex items-center justify-center shadow-sm cursor-pointer transition"
-                  >
-                    <LogOut className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/auth"
-                  className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white hover:bg-[#FFF5F6] text-[#1F1F1F] border border-zinc-200/80 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 shadow-sm transition"
-                >
-                  <LogIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E60023]" />
-                  <span>Masuk</span>
-                </Link>
-              )}
-            </div>
+            )}
           </div>
 
           {/* 1. SAAT LOADING: SKELETON */}
@@ -306,7 +340,7 @@ export default function CustomerHero({
 
       {/* SEARCH BAR MELAYANG DI BAWAH BANNER */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-3.5 sm:-mt-5 relative z-20">
-        <div className="bg-white rounded-full shadow-md shadow-zinc-900/5 border border-zinc-200/90 focus-within:border-[#E60023] flex items-center px-4 py-2 sm:py-2.5 gap-2.5 transition">
+        <div className="bg-white rounded-full shadow-md shadow-zinc-900/5 border border-zinc-200/90 focus-within:border-[#E60023] flex items-center px-4 py-2.5 sm:py-3 gap-2.5 transition">
           <Search className="w-4 h-4 text-[#E60023] shrink-0" />
           <input
             type="text"
@@ -329,9 +363,9 @@ export default function CustomerHero({
         </div>
       </div>
 
-      {/* BARIS 5 QUICK ACTIONS: PERSIS SEPERTI BAR KATEGORI HALAMAN DETAIL TOKO */}
-      <div className="max-w-3xl mx-auto mt-3.5 px-3.5 sm:px-6 py-2.5 bg-zinc-50/60 border-y border-zinc-200/70">
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+      {/* BARIS 5 QUICK ACTIONS: LEBIH BESAR & GESER KE SAMPING TANPA SCROLLBAR */}
+      <div className="max-w-3xl mx-auto mt-3.5 bg-zinc-50/70 border-y border-zinc-200/70">
+        <div className="flex sm:grid sm:grid-cols-5 items-center gap-3 sm:gap-2 overflow-x-auto px-4 sm:px-6 pt-3.5 pb-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {QUICK_ACTIONS.map((item) => {
             const Icon = item.icon;
             return (
@@ -339,17 +373,17 @@ export default function CustomerHero({
                 key={item.id}
                 type="button"
                 onClick={() => onQuickActionClick(item.id)}
-                className="relative flex flex-col items-center justify-center py-1 px-1 bg-transparent border-none shadow-none outline-none focus:outline-none cursor-pointer"
+                className="relative flex flex-col items-center justify-center min-w-[84px] sm:min-w-0 py-1 px-1.5 shrink-0 bg-transparent border-none shadow-none outline-none focus:outline-none active:scale-95 transition cursor-pointer"
               >
                 <div className="relative flex items-center justify-center">
-                  <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${item.iconColor}`} />
+                  <Icon className={`w-6 h-6 ${item.iconColor}`} />
                   {item.badge && (
-                    <span className="-top-2 -right-4.5 absolute px-1.5 py-0.5 rounded-full bg-[#2ECC71] text-white text-[8px] font-extrabold leading-none">
+                    <span className="-top-2.5 -right-5.5 absolute px-1.5 py-0.5 rounded-full bg-[#2ECC71] text-white text-[9px] font-extrabold leading-none shadow-2xs">
                       {item.badge}
                     </span>
                   )}
                 </div>
-                <span className="mt-1 text-[10px] sm:text-[11px] font-semibold text-zinc-600 leading-tight line-clamp-1 text-center">
+                <span className="mt-1.5 text-xs font-bold text-[#1F1F1F] leading-tight whitespace-nowrap text-center">
                   {item.label}
                 </span>
               </button>

@@ -1,7 +1,20 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Star, Utensils, User, Flame, CreditCard, ShoppingBag, Tag } from 'lucide-react';
+import {
+  Star,
+  Utensils,
+  User,
+  Flame,
+  CreditCard,
+  ShoppingBag,
+  Tag,
+  Zap,
+  BadgePercent,
+  Sparkles,
+  Award,
+  ThumbsUp,
+} from 'lucide-react';
 
 interface ProductReview {
   id?: string;
@@ -56,6 +69,87 @@ export function getProductRatingInfo(product: FeedCardProduct) {
   };
 }
 
+const BADGE_PALETTE = [
+  {
+    key: 'emerald',
+    cardClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    Icon: Flame,
+    iconClass: 'text-emerald-600',
+  },
+  {
+    key: 'rose',
+    cardClass: 'bg-rose-50 text-rose-700 border-rose-200',
+    Icon: CreditCard,
+    iconClass: 'text-rose-600',
+  },
+  {
+    key: 'amber',
+    cardClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    Icon: Zap,
+    iconClass: 'text-amber-600',
+  },
+  {
+    key: 'sky',
+    cardClass: 'bg-sky-50 text-sky-700 border-sky-200',
+    Icon: BadgePercent,
+    iconClass: 'text-sky-600',
+  },
+  {
+    key: 'violet',
+    cardClass: 'bg-violet-50 text-violet-700 border-violet-200',
+    Icon: Sparkles,
+    iconClass: 'text-violet-600',
+  },
+  {
+    key: 'orange',
+    cardClass: 'bg-orange-50 text-orange-700 border-orange-200',
+    Icon: Award,
+    iconClass: 'text-orange-600',
+  },
+  {
+    key: 'teal',
+    cardClass: 'bg-teal-50 text-teal-700 border-teal-200',
+    Icon: ThumbsUp,
+    iconClass: 'text-teal-600',
+  },
+  {
+    key: 'fuchsia',
+    cardClass: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+    Icon: Tag,
+    iconClass: 'text-fuchsia-600',
+  },
+];
+
+function getUniqueBadgesWithColors(badges: string[]) {
+  const usedKeys = new Set<string>();
+
+  return badges.map((badge, idx) => {
+    const lower = badge.toLowerCase();
+    let preferredKey: string | null = null;
+
+    if (lower.includes('laris') || lower.includes('best')) preferredKey = 'emerald';
+    else if (lower.includes('murah')) preferredKey = 'rose';
+    else if (lower.includes('cepat') || lower.includes('siap') || lower.includes('kilat'))
+      preferredKey = 'amber';
+    else if (lower.includes('promo') || lower.includes('hemat') || lower.includes('diskon'))
+      preferredKey = 'sky';
+    else if (lower.includes('baru') || lower.includes('spesial')) preferredKey = 'violet';
+
+    let chosen = preferredKey
+      ? BADGE_PALETTE.find((p) => p.key === preferredKey && !usedKeys.has(p.key))
+      : undefined;
+
+    if (!chosen) {
+      chosen =
+        BADGE_PALETTE.find((p) => !usedKeys.has(p.key)) ||
+        BADGE_PALETTE[idx % BADGE_PALETTE.length];
+    }
+
+    usedKeys.add(chosen.key);
+    return { badge, ...chosen };
+  });
+}
+
 interface ProductFeedCardProps {
   product: FeedCardProduct;
   baseDeliveryFee: number;
@@ -87,13 +181,15 @@ export default function ProductFeedCard({
       : Number(product.merchants?.prep_time_minutes || 15);
   const estLabel = `${prepMin}–${prepMin + 10} min`;
 
-  const displayBadges: string[] = Array.isArray(product.badges)
+  const rawBadges: string[] = Array.isArray(product.badges)
     ? product.badges
     : Array.isArray(product.merchants?.store_badges)
     ? product.merchants.store_badges
     : product.price <= 20000
     ? ['Menu Murah', 'Promo hemat']
     : ['Promo hemat'];
+
+  const coloredBadges = getUniqueBadgesWithColors(rawBadges);
 
   const productCategories: string[] =
     Array.isArray(product.categories) && product.categories.length > 0
@@ -170,7 +266,7 @@ export default function ProductFeedCard({
             </span>
           </div>
 
-          <p className="text-[11px] text-zinc-500 mt-0.5">
+          <p className="text-[11px] text-zinc-500 mt-0.5 truncate">
             {effectiveDeliveryFee === 0
               ? 'Gratis Ongkir'
               : `Ongkir ${(effectiveDeliveryFee / 1000).toFixed(0)}rb`}{' '}
@@ -178,24 +274,17 @@ export default function ProductFeedCard({
             {productCategories.length > 0 ? ` • ${productCategories.join(', ')}` : ''}
           </p>
 
-          {displayBadges.length > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {displayBadges.map((badge, idx) => (
+          {coloredBadges.length > 0 && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto flex-nowrap"
+            >
+              {coloredBadges.map(({ badge, cardClass, Icon, iconClass }) => (
                 <span
                   key={badge}
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
-                    idx === 0
-                      ? 'bg-[#2ECC71]/15 text-emerald-700'
-                      : 'bg-[#FFF5F6] text-[#E60023] border border-[#E60023]/15'
-                  }`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-extrabold whitespace-nowrap shrink-0 ${cardClass}`}
                 >
-                  {idx === 0 ? (
-                    <Flame className="w-2.5 h-2.5 text-[#2ECC71]" />
-                  ) : idx === 1 ? (
-                    <CreditCard className="w-2.5 h-2.5" />
-                  ) : (
-                    <Tag className="w-2.5 h-2.5" />
-                  )}
+                  <Icon className={`w-2.5 h-2.5 shrink-0 ${iconClass}`} />
                   {badge}
                 </span>
               ))}

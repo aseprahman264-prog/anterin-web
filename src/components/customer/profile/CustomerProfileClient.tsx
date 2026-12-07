@@ -18,6 +18,12 @@ import {
   LogOut,
   Camera,
   MapPin,
+  Receipt,
+  Store,
+  Bike,
+  ChevronRight,
+  ExternalLink,
+  ShieldCheck,
 } from 'lucide-react';
 
 export default function CustomerProfileClient() {
@@ -33,6 +39,7 @@ export default function CustomerProfileClient() {
   const [address, setAddress] = useState('');
   const [lat, setLat] = useState<number>(-6.9175);
   const [lng, setLng] = useState<number>(106.9277);
+  const [completedOrdersCount, setCompletedOrdersCount] = useState(0);
 
   // Foto Profil
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -80,9 +87,14 @@ export default function CustomerProfileClient() {
       setUserId(user.id);
       setEmail(user.email || '');
 
-      const [brandRes, profileRes] = await Promise.all([
-        supabase.from('app_settings').select('app_name, web_logo_url').eq('id', 1).single(),
-        supabase.from('profiles').select('*').eq('id', user.id).single(),
+      const [brandRes, profileRes, ordersCountRes] = await Promise.all([
+        supabase.from('app_settings').select('app_name, web_logo_url').eq('id', 1).maybeSingle(),
+        supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+        supabase
+          .from('orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('customer_id', user.id)
+          .eq('status', 'completed'),
       ]);
 
       if (!isMounted) return;
@@ -103,6 +115,7 @@ export default function CustomerProfileClient() {
         if (profileRes.data.longitude) setLng(profileRes.data.longitude);
       }
 
+      setCompletedOrdersCount(ordersCountRes.count || 0);
       setLoading(false);
     };
 
@@ -131,7 +144,6 @@ export default function CustomerProfileClient() {
     try {
       let finalAvatarUrl = avatarUrl;
 
-      // Upload foto profil baru jika dipilih
       if (avatarFile) {
         const ext = avatarFile.name.split('.').pop();
         const filePath = `customer-avatars/${userId}-${Date.now()}.${ext}`;
@@ -183,27 +195,30 @@ export default function CustomerProfileClient() {
   }
 
   const displayedPhoto = avatarPreview || avatarUrl;
+  const shortArea = address ? address.split(',')[0].trim() : 'Belum diatur';
 
   return (
-    <div className="min-h-screen bg-anterin-canvas pb-14 animate-page-enter">
-      {/* Sticky Header Putih Bersih + Aksen Merah-Hijau */}
+    <div className="min-h-screen bg-anterin-canvas pb-16 animate-page-enter">
+      {/* STICKY HEADER PUTIH BERSIH */}
       <header className="bg-white/95 backdrop-blur-md text-[#1F1F1F] sticky top-0 z-30 border-b border-zinc-200/80 shadow-2xs relative">
         <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#E60023] via-[#E60023] to-[#2ECC71]" />
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="p-2 rounded-xl bg-zinc-100 hover:bg-[#FFF5F6] text-[#1F1F1F] hover:text-[#E60023] transition"
+              className="w-9 h-9 rounded-full bg-zinc-100 hover:bg-[#FFF5F6] text-[#1F1F1F] hover:text-[#E60023] flex items-center justify-center transition"
               title="Kembali ke Beranda"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            {brand.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={brand.logoUrl} alt={brand.name} className="h-9 w-auto object-contain" />
-            ) : (
-              <span className="font-extrabold text-base text-[#E60023]">{brand.name}</span>
-            )}
+            <div>
+              <h1 className="font-extrabold text-sm sm:text-base text-[#1F1F1F] leading-tight">
+                Profil &amp; Lokasi ANTERiN
+              </h1>
+              <p className="text-[11px] text-zinc-500">
+                Atur akun dan titik lokasi tujuanmu
+              </p>
+            </div>
           </div>
 
           <button
@@ -212,7 +227,7 @@ export default function CustomerProfileClient() {
               await supabase.auth.signOut();
               router.push('/auth');
             }}
-            className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer"
+            className="px-3.5 py-2 rounded-full bg-[#FFF5F6] hover:bg-[#E60023] border border-[#E60023]/20 text-[#E60023] hover:text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Keluar</span>
@@ -220,16 +235,16 @@ export default function CustomerProfileClient() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        {/* Kartu Header Profil + Tombol Upload/Edit Foto */}
-        <div className="bg-white rounded-3xl p-6 border border-zinc-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center gap-5 relative overflow-hidden">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 space-y-4">
+        {/* KARTU IDENTITAS PROFIL */}
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-zinc-200/80 shadow-2xs relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E60023] to-[#2ECC71]" />
-          <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#FFF5F6] pointer-events-none" />
+          <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#FFF5F6] pointer-events-none" />
 
           <div className="relative z-10 flex items-center gap-4">
             <label
               className="relative group cursor-pointer shrink-0"
-              title="Klik untuk ganti foto profil"
+              title="Ketuk untuk ganti foto profil"
             >
               {displayedPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -244,8 +259,8 @@ export default function CustomerProfileClient() {
                 </div>
               )}
 
-              <span className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl bg-[#2ECC71] hover:bg-[#27ae60] text-white flex items-center justify-center shadow-md border-2 border-white transition">
-                <Camera className="w-4 h-4" />
+              <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-[#2ECC71] hover:bg-[#27ae60] text-white flex items-center justify-center shadow-md border-2 border-white transition">
+                <Camera className="w-3.5 h-3.5" />
               </span>
 
               <input
@@ -256,40 +271,82 @@ export default function CustomerProfileClient() {
               />
             </label>
 
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] truncate">
-                {fullName || 'Pelanggan ANTERiN'}
-              </h1>
-              <p className="text-xs text-zinc-500 flex items-center gap-1.5 mt-1 truncate">
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-[#2ECC71]/25 text-emerald-700 text-[10px] font-extrabold mb-1">
+                <ShieldCheck className="w-3 h-3 text-[#2ECC71]" />
+                <span>Pelanggan {brand.name}</span>
+              </div>
+
+              <h2 className="text-base sm:text-lg font-extrabold text-[#1F1F1F] truncate">
+                {fullName || `Pelanggan ${brand.name}`}
+              </h2>
+
+              <p className="text-xs text-zinc-500 flex items-center gap-1.5 mt-0.5 truncate">
                 <Mail className="w-3.5 h-3.5 text-[#E60023] shrink-0" />
-                <span>{email}</span>
+                <span className="truncate">{email}</span>
               </p>
-              <p className="text-[11px] text-[#2ECC71] mt-1.5 font-extrabold">
+
+              <p className="text-[11px] text-[#2ECC71] mt-1 font-extrabold">
                 {avatarFile
-                  ? 'Foto baru siap disimpan — klik Simpan Profil di bawah'
-                  : 'Ketuk ikon kamera untuk upload / ganti foto profil'}
+                  ? 'Foto baru dipilih — tekan Simpan Perubahan di bawah'
+                  : 'Ketuk ikon kamera untuk ganti foto profil'}
               </p>
+            </div>
+          </div>
+
+          {/* 2 STAT RINGKAS: PESANAN & TITIK WILAYAH */}
+          <div className="relative z-10 grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-zinc-100">
+            <Link
+              href="/orders"
+              className="p-3 rounded-2xl bg-zinc-50/80 hover:bg-[#FFF5F6]/70 border border-zinc-200/70 flex items-center justify-between gap-2 transition group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-[#E60023]/10 text-[#E60023] flex items-center justify-center shrink-0">
+                  <Receipt className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold text-zinc-500">Pesanan Selesai</p>
+                  <p className="text-xs sm:text-sm font-extrabold text-[#1F1F1F]">
+                    {completedOrdersCount} Transaksi
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-[#E60023] shrink-0 transition" />
+            </Link>
+
+            <div className="p-3 rounded-2xl bg-zinc-50/80 border border-zinc-200/70 flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center shrink-0">
+                <MapPin className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold text-zinc-500">Wilayah ANTERiN</p>
+                <p className="text-xs sm:text-sm font-extrabold text-[#1F1F1F] truncate">
+                  {shortArea}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Form Edit Biodata & Pinpoint Google Maps */}
+        {/* FORM EDIT BIODATA & PETA LOKASI ANTERiN */}
         <form
           onSubmit={handleSave}
-          className="bg-white p-5 sm:p-7 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-5"
+          className="bg-white p-5 sm:p-6 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-5"
         >
-          <div className="border-b border-zinc-100 pb-3">
-            <h2 className="font-extrabold text-base text-[#1F1F1F]">
-              Biodata & Titik Lokasi Pengantaran
-            </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Tandai titik Google Maps dengan akurat agar kurir langsung sampai depan pintu
-            </p>
+          <div className="flex items-start justify-between gap-2 border-b border-zinc-100 pb-3">
+            <div>
+              <h3 className="font-extrabold text-sm sm:text-base text-[#1F1F1F]">
+                Biodata &amp; Titik Lokasi ANTERiN
+              </h3>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Tandai titik peta dengan akurat agar kurir {brand.name} langsung sampai depan pintu
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#1F1F1F] mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-extrabold text-[#1F1F1F] mb-1.5 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#E60023]" />
                 <span>Nama Lengkap</span>
               </label>
@@ -299,12 +356,12 @@ export default function CustomerProfileClient() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Nama lengkap kamu"
-                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-medium text-[#1F1F1F] focus:outline-none focus:border-[#E60023] focus:ring-2 focus:ring-[#E60023]/15 transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1F1F1F] mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-extrabold text-[#1F1F1F] mb-1.5 flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-[#2ECC71]" />
                 <span>Nomor WhatsApp Aktif</span>
               </label>
@@ -314,13 +371,13 @@ export default function CustomerProfileClient() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="08123456789"
-                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-medium text-[#1F1F1F] focus:outline-none focus:border-[#E60023] focus:ring-2 focus:ring-[#E60023]/15 transition"
               />
             </div>
           </div>
 
           {/* Komponen Pinpoint Google Maps */}
-          <div className="p-4 bg-[#FFF5F6]/60 rounded-2xl border border-[#E60023]/15 space-y-3">
+          <div className="p-4 bg-emerald-50/45 rounded-2xl border border-[#2ECC71]/25 space-y-3">
             <LocationPicker
               address={address}
               onAddressChange={setAddress}
@@ -330,18 +387,21 @@ export default function CustomerProfileClient() {
               }}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#1F1F1F] bg-white px-3 py-2 rounded-xl border border-zinc-200/80">
-              <span className="flex items-center gap-1 font-semibold">
-                <MapPin className="w-3.5 h-3.5 text-[#E60023]" />
-                Koordinat GPS: {lat.toFixed(6)}, {lng.toFixed(6)}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#1F1F1F] bg-white px-3.5 py-2.5 rounded-xl border border-zinc-200/80">
+              <span className="flex items-center gap-1.5 font-semibold text-zinc-600">
+                <MapPin className="w-3.5 h-3.5 text-[#E60023] shrink-0" />
+                <span>
+                  Koordinat: <strong className="text-[#1F1F1F]">{lat.toFixed(5)}, {lng.toFixed(5)}</strong>
+                </span>
               </span>
               <a
                 href={`https://www.google.com/maps?q=${lat},${lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#E60023] font-extrabold hover:underline"
+                className="inline-flex items-center gap-1 text-[#2ECC71] hover:text-emerald-700 font-extrabold hover:underline"
               >
-                Buka & Cek di Google Maps ↗
+                <span>Cek di Google Maps</span>
+                <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>
@@ -349,17 +409,19 @@ export default function CustomerProfileClient() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-zinc-100">
             {savedNotice ? (
               <span className="text-xs font-extrabold text-[#2ECC71] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#2ECC71]" /> Profil, foto & lokasi Google Maps
-                tersimpan!
+                <CheckCircle2 className="w-4 h-4 text-[#2ECC71] shrink-0" />
+                <span>Profil, foto &amp; titik lokasi ANTERiN tersimpan!</span>
               </span>
             ) : (
-              <span />
+              <span className="text-[11px] text-zinc-400">
+                Perubahan otomatis dipakai saat checkout pesanan
+              </span>
             )}
 
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-3 bg-[#E60023] hover:bg-[#C4001D] disabled:opacity-50 text-white font-extrabold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#E60023]/20 transition cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3 bg-[#E60023] hover:bg-[#C4001D] disabled:opacity-50 text-white font-extrabold rounded-full text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-[#E60023]/20 transition cursor-pointer"
             >
               {saving ? (
                 <>
@@ -368,13 +430,67 @@ export default function CustomerProfileClient() {
                 </>
               ) : (
                 <>
-                  <Save className="w-4 h-4 text-[#2ECC71]" />
-                  <span>Simpan Profil</span>
+                  <Save className="w-4 h-4" />
+                  <span>Simpan Perubahan</span>
                 </>
               )}
             </button>
           </div>
         </form>
+
+        {/* GABUNG EKOSISTEM MITRA ANTERiN */}
+        <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-3">
+          <div>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#1F1F1F]">
+              Gabung Ekosistem {brand.name}
+            </h3>
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              Punya usaha kuliner atau ingin menambah penghasilan sebagai kurir lokal?
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <Link
+              href="/auth"
+              className="p-3.5 rounded-2xl bg-zinc-50/80 hover:bg-emerald-50/70 border border-zinc-200/80 hover:border-[#2ECC71]/40 flex items-center justify-between gap-3 transition group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center shrink-0">
+                  <Store className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#1F1F1F] truncate">
+                    Buka Toko UMKM
+                  </p>
+                  <p className="text-[11px] text-zinc-500 truncate">
+                    Jualan kuliner &amp; produk lokal
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-[#2ECC71] shrink-0 transition" />
+            </Link>
+
+            <Link
+              href="/auth"
+              className="p-3.5 rounded-2xl bg-zinc-50/80 hover:bg-[#FFF5F6]/70 border border-zinc-200/80 hover:border-[#E60023]/35 flex items-center justify-between gap-3 transition group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-[#E60023]/10 text-[#E60023] flex items-center justify-center shrink-0">
+                  <Bike className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#1F1F1F] truncate">
+                    Daftar Mitra Kurir
+                  </p>
+                  <p className="text-[11px] text-zinc-500 truncate">
+                    ANTERiN pesanan warga sekitar
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-[#E60023] shrink-0 transition" />
+            </Link>
+          </div>
+        </div>
       </main>
 
       <CustomModal

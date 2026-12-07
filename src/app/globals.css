@@ -54,3 +54,16 @@ h1, h2, h3, h4, .font-display {
 .animate-page-enter {
   animation: anterinPageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Hilangkan panel & batang scrollbar 100% di Chrome/Android/Safari/Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}

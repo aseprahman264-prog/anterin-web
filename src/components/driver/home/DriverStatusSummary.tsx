@@ -92,7 +92,7 @@ export default function DriverStatusSummary({
 
   return (
     <div className="space-y-4">
-      {/* 3 KARTU RINGKAS ATAS DENGAN IKON MASKOT PNG */}
+      {/* 3 KARTU RINGKAS ATAS DENGAN IKON MASKOT PNG LEBIH BESAR */}
       <div className="grid grid-cols-3 gap-2.5">
         <Link
           href="/driver/wallet"
@@ -101,9 +101,9 @@ export default function DriverStatusSummary({
           <Image
             src="/icons/driver/saldo-deposit.png"
             alt="Saldo Deposit"
-            width={44}
-            height={44}
-            className="w-11 h-11 object-contain mb-1"
+            width={60}
+            height={60}
+            className="w-14 h-14 object-contain mb-1"
           />
           <span className="text-[10px] font-bold text-zinc-500 leading-tight">Saldo Deposit</span>
           <span
@@ -122,9 +122,9 @@ export default function DriverStatusSummary({
           <Image
             src="/icons/driver/total-ongkir.png"
             alt="Total Ongkir"
-            width={44}
-            height={44}
-            className="w-11 h-11 object-contain mb-1"
+            width={60}
+            height={60}
+            className="w-14 h-14 object-contain mb-1"
           />
           <span className="text-[10px] font-bold text-zinc-500 leading-tight">Total Ongkir</span>
           <span className="text-xs sm:text-sm font-black tracking-tight text-green-600 mt-0.5 truncate max-w-full">
@@ -139,9 +139,9 @@ export default function DriverStatusSummary({
           <Image
             src="/icons/driver/selesai-antar.png"
             alt="Selesai Antar"
-            width={44}
-            height={44}
-            className="w-11 h-11 object-contain mb-1"
+            width={60}
+            height={60}
+            className="w-14 h-14 object-contain mb-1"
           />
           <span className="text-[10px] font-bold text-zinc-500 leading-tight">Selesai Antar</span>
           <span className="text-xs sm:text-sm font-black tracking-tight text-zinc-950 mt-0.5">
@@ -150,18 +150,18 @@ export default function DriverStatusSummary({
         </Link>
       </div>
 
-      {/* GRID MENU 4 KOLOM × 2 BARIS DENGAN IKON MASKOT PNG */}
+      {/* GRID MENU 4 KOLOM × 2 BARIS DENGAN IKON MASKOT PNG LEBIH BESAR */}
       <div className="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/70">
         <div className="grid grid-cols-4 gap-x-2 gap-y-4">
           {menuItems.map((item) => {
             const cardContent = (
               <>
-                <div className="relative w-16 h-16 rounded-2xl bg-[#f9fafb] border border-zinc-200/75 group-hover:border-red-400 group-hover:bg-white group-hover:shadow-sm flex items-center justify-center p-1.5 transition">
+                <div className="relative w-[72px] h-[72px] rounded-2xl bg-[#f9fafb] border border-zinc-200/75 group-hover:border-red-400 group-hover:bg-white group-hover:shadow-sm flex items-center justify-center p-0.5 transition">
                   <Image
                     src={item.iconSrc}
                     alt={item.label}
-                    width={52}
-                    height={52}
+                    width={68}
+                    height={68}
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                   />
                   {item.badge > 0 && (

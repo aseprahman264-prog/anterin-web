@@ -1,6 +1,8 @@
 'use client';
 
-import { MapPin, Lock } from 'lucide-react';
+import { useState } from 'react';
+import Image from 'next/image';
+import { MapPin, Lock, Radio } from 'lucide-react';
 
 interface AvailableOrdersRadarProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -56,6 +58,8 @@ export default function AvailableOrdersRadar({
   isBalanceSufficient,
   onTakeOrder,
 }: AvailableOrdersRadarProps) {
+  const [imgError, setImgError] = useState(false);
+
   return (
     <div
       id="radar-order"
@@ -65,7 +69,8 @@ export default function AvailableOrdersRadar({
         <h2 className="font-extrabold text-zinc-950 text-sm sm:text-base flex items-center gap-2">
           <MapPin className="w-4 h-4 text-red-600" /> Orderan Siap Antar ({orders.length})
         </h2>
-        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
           Radar Live
         </span>
       </div>
@@ -75,9 +80,38 @@ export default function AvailableOrdersRadar({
           Akun kurir kamu masih menunggu persetujuan Admin.
         </p>
       ) : orders.length === 0 ? (
-        <p className="text-xs text-zinc-400 py-6 text-center">
-          Belum ada orderan baru masuk saat ini.
-        </p>
+        <div className="py-8 px-4 flex flex-col items-center text-center">
+          <div className="relative flex items-center justify-center mb-3">
+            {/* Efek gelombang radar halus di belakang maskot */}
+            <span className="absolute w-28 h-28 rounded-full bg-red-500/10 animate-ping" />
+            <span className="absolute w-32 h-32 rounded-full bg-gradient-to-b from-red-50 to-zinc-50 border border-zinc-100" />
+
+            {!imgError ? (
+              <div className="relative z-10 w-36 h-36">
+                <Image
+                  src="/images/driver/orders-empty.png?v=1"
+                  alt="Menunggu Orderan Masuk"
+                  fill
+                  unoptimized
+                  sizes="144px"
+                  onError={() => setImgError(true)}
+                  className="object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.1)]"
+                />
+              </div>
+            ) : (
+              <div className="relative z-10 w-16 h-16 rounded-2xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center">
+                <Radio className="w-8 h-8 animate-pulse" />
+              </div>
+            )}
+          </div>
+
+          <p className="text-sm font-extrabold text-zinc-900">
+            Belum ada orderan baru masuk saat ini.
+          </p>
+          <p className="text-xs text-zinc-400 font-medium mt-1 max-w-xs leading-relaxed">
+            Radar aktif memantau pesanan di sekitarmu secara otomatis. Tetap standby ya!
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">
           {orders.map((o) => {

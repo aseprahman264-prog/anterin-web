@@ -135,11 +135,11 @@ export default function DriverHomeClient() {
     };
   }, [driver?.id, fetchHomeData]);
 
-  const isBalanceSufficient = walletBalance >= minBalance;
+  const isBalanceSufficient = loading ? true : walletBalance >= minBalance;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const takeOrder = async (order: any) => {
-    if (!driver) return;
+    if (!driver || loading) return;
     if (!isBalanceSufficient) {
       setModal({
         isOpen: true,
@@ -178,6 +178,7 @@ export default function DriverHomeClient() {
   return (
     <div className="space-y-4">
       <DriverStatusSummary
+        loading={loading}
         walletBalance={walletBalance}
         minBalance={minBalance}
         isBalanceSufficient={isBalanceSufficient}

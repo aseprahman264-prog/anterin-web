@@ -6,6 +6,7 @@ import { Lock } from 'lucide-react';
 import { DRIVER_GRID_MENUS, DRIVER_STAT_ICONS } from './driverMenu';
 
 interface DriverStatusSummaryProps {
+  loading?: boolean;
   walletBalance: number;
   minBalance: number;
   isBalanceSufficient: boolean;
@@ -16,6 +17,7 @@ interface DriverStatusSummaryProps {
 }
 
 export default function DriverStatusSummary({
+  loading = false,
   walletBalance,
   minBalance,
   isBalanceSufficient,
@@ -46,13 +48,17 @@ export default function DriverStatusSummary({
             className="w-14 h-14 object-contain mb-1"
           />
           <span className="text-[10px] font-bold text-zinc-500 leading-tight">Saldo Deposit</span>
-          <span
-            className={`text-xs sm:text-sm font-black tracking-tight mt-0.5 truncate max-w-full ${
-              isBalanceSufficient ? 'text-zinc-950' : 'text-red-600'
-            }`}
-          >
-            Rp {walletBalance.toLocaleString('id-ID')}
-          </span>
+          {loading ? (
+            <span className="h-4 w-16 mt-1 rounded-md bg-zinc-200/80 animate-pulse" />
+          ) : (
+            <span
+              className={`text-xs sm:text-sm font-black tracking-tight mt-0.5 truncate max-w-full ${
+                isBalanceSufficient ? 'text-zinc-950' : 'text-red-600'
+              }`}
+            >
+              Rp {walletBalance.toLocaleString('id-ID')}
+            </span>
+          )}
         </Link>
 
         <Link
@@ -67,9 +73,13 @@ export default function DriverStatusSummary({
             className="w-14 h-14 object-contain mb-1"
           />
           <span className="text-[10px] font-bold text-zinc-500 leading-tight">Total Ongkir</span>
-          <span className="text-xs sm:text-sm font-black tracking-tight text-green-600 mt-0.5 truncate max-w-full">
-            Rp {totalEarnings.toLocaleString('id-ID')}
-          </span>
+          {loading ? (
+            <span className="h-4 w-16 mt-1 rounded-md bg-zinc-200/80 animate-pulse" />
+          ) : (
+            <span className="text-xs sm:text-sm font-black tracking-tight text-green-600 mt-0.5 truncate max-w-full">
+              Rp {totalEarnings.toLocaleString('id-ID')}
+            </span>
+          )}
         </Link>
 
         <Link
@@ -84,9 +94,13 @@ export default function DriverStatusSummary({
             className="w-14 h-14 object-contain mb-1"
           />
           <span className="text-[10px] font-bold text-zinc-500 leading-tight">Selesai Antar</span>
-          <span className="text-xs sm:text-sm font-black tracking-tight text-zinc-950 mt-0.5">
-            {completedCount} Order
-          </span>
+          {loading ? (
+            <span className="h-4 w-14 mt-1 rounded-md bg-zinc-200/80 animate-pulse" />
+          ) : (
+            <span className="text-xs sm:text-sm font-black tracking-tight text-zinc-950 mt-0.5">
+              {completedCount} Order
+            </span>
+          )}
         </Link>
       </div>
 
@@ -105,7 +119,7 @@ export default function DriverStatusSummary({
                     height={68}
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                   />
-                  {badge > 0 && (
+                  {!loading && badge > 0 && (
                     <span
                       className={`absolute -top-1.5 -right-1.5 min-w-[21px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-white ${item.badgeColor}`}
                     >
@@ -145,7 +159,7 @@ export default function DriverStatusSummary({
       </div>
 
       {/* BANNER PERINGATAN SALDO KURANG */}
-      {!isBalanceSufficient && (
+      {!loading && !isBalanceSufficient && (
         <div className="bg-red-50 border border-red-200 p-3.5 rounded-2xl flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">

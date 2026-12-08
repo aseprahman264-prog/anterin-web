@@ -1,7 +1,7 @@
-import MerchantOverviewClient from '@/components/merchant/overview/MerchantOverviewClient';
+import MerchantHomeClient from '@/components/merchant/home/MerchantHomeClient';
 
 export const instant = false;
 
-export default function MerchantOverviewPage() {
-  return <MerchantOverviewClient />;
+export default function MerchantHomePage() {
+  return <MerchantHomeClient />;
 }

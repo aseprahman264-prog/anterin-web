@@ -38,7 +38,7 @@ export const DRIVER_GRID_MENUS: DriverMenuItem[] = [
   {
     id: 'tarik-dana',
     label: 'Tarik Dana',
-    href: '/driver/wallet',
+    href: '/driver/withdraw',
     iconSrc: '/icons/driver/menu/tarik-dana.png',
   },
   {
@@ -50,19 +50,44 @@ export const DRIVER_GRID_MENUS: DriverMenuItem[] = [
   {
     id: 'pendapatan',
     label: 'Pendapatan',
-    href: '/driver/history',
+    href: '/driver/earnings',
     iconSrc: '/icons/driver/menu/pendapatan.png',
   },
   {
     id: 'peta-rute',
     label: 'Peta Rute',
-    href: '/driver/active',
+    href: '/driver/map',
     iconSrc: '/icons/driver/menu/peta-rute.png',
   },
   {
-    id: 'akun-mitra',
-    label: 'Akun Mitra',
-    href: '/driver/profile',
-    iconSrc: '/icons/driver/menu/akun-mitra.png',
+    id: 'performa',
+    label: 'Performa',
+    href: '/driver/performance',
+    iconSrc: '/icons/driver/menu/performa.png',
+  },
+  {
+    id: 'insentif',
+    label: 'Insentif',
+    href: '/driver/incentives',
+    iconSrc: '/icons/driver/menu/insentif.png',
+  },
+  {
+    id: 'dokumen',
+    label: 'Dokumen',
+    href: '/driver/documents',
+    iconSrc: '/icons/driver/menu/dokumen.png',
+  },
+  {
+   id: 'pengaturan',
+    label: 'Pengaturan',
+    href: '/driver/settings',
+    iconSrc: '/icons/driver/menu/pengaturan.png',
+  },
+  {
+    id: 'bantuan',
+    label: 'Pusat Bantuan',
+    href: '/driver/support',
+    iconSrc: '/icons/driver/menu/bantuan.png',
   },
 ];
+

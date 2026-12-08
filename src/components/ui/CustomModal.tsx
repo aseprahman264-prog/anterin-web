@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AlertTriangle, Check, Info, ShieldAlert } from 'lucide-react';
 
-export type ModalVariant = 'success' | 'warning' | 'danger' | 'info';
+export type ModalVariant = 'success' | 'warning' | 'danger' | 'info' | 'auth';
 
 interface CustomModalProps {
   isOpen: boolean;
@@ -19,6 +19,9 @@ interface CustomModalProps {
   onClose: () => void;
 }
 
+const CONFIRM_BTN_PRIMARY =
+  'bg-gradient-to-b from-[#ef2b2d] to-[#c91416] hover:from-[#f4383a] hover:to-[#d4191b] text-white shadow-[0_8px_20px_-4px_rgba(225,32,32,0.45)] border-t border-white/25';
+
 const VARIANT_CONFIG: Record<
   ModalVariant,
   {
@@ -30,29 +33,31 @@ const VARIANT_CONFIG: Record<
 > = {
   success: {
     mascotSrc: '/images/ui/modal-success.png?v=1',
-    confirmClass:
-      'bg-gradient-to-b from-[#ef2b2d] to-[#c91416] hover:from-[#f4383a] hover:to-[#d4191b] text-white shadow-[0_8px_20px_-4px_rgba(225,32,32,0.45)] border-t border-white/25',
+    confirmClass: CONFIRM_BTN_PRIMARY,
     fallbackIcon: Check,
     fallbackBg: 'bg-emerald-500 text-white shadow-emerald-500/30',
   },
   warning: {
     mascotSrc: '/images/ui/modal-warning.png?v=1',
-    confirmClass:
-      'bg-gradient-to-b from-[#ef2b2d] to-[#c91416] hover:from-[#f4383a] hover:to-[#d4191b] text-white shadow-[0_8px_20px_-4px_rgba(225,32,32,0.45)] border-t border-white/25',
+    confirmClass: CONFIRM_BTN_PRIMARY,
     fallbackIcon: AlertTriangle,
     fallbackBg: 'bg-amber-500 text-white shadow-amber-500/30',
   },
   danger: {
     mascotSrc: '/images/ui/modal-danger.png?v=1',
-    confirmClass:
-      'bg-gradient-to-b from-[#ef2b2d] to-[#c91416] hover:from-[#f4383a] hover:to-[#d4191b] text-white shadow-[0_8px_20px_-4px_rgba(225,32,32,0.45)] border-t border-white/25',
+    confirmClass: CONFIRM_BTN_PRIMARY,
     fallbackIcon: ShieldAlert,
     fallbackBg: 'bg-[#E12020] text-white shadow-red-600/30',
   },
   info: {
     mascotSrc: '/images/ui/modal-info.png?v=1',
-    confirmClass:
-      'bg-gradient-to-b from-[#ef2b2d] to-[#c91416] hover:from-[#f4383a] hover:to-[#d4191b] text-white shadow-[0_8px_20px_-4px_rgba(225,32,32,0.45)] border-t border-white/25',
+    confirmClass: CONFIRM_BTN_PRIMARY,
+    fallbackIcon: Info,
+    fallbackBg: 'bg-zinc-900 text-white shadow-zinc-900/25',
+  },
+  auth: {
+    mascotSrc: '/images/ui/modal-info.png?v=1',
+    confirmClass: CONFIRM_BTN_PRIMARY,
     fallbackIcon: Info,
     fallbackBg: 'bg-zinc-900 text-white shadow-zinc-900/25',
   },

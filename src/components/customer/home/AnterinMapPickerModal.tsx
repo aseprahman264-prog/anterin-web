@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { supabase } from '@/lib/supabase';
 import {
   ArrowLeft,
   MapPin,
@@ -10,6 +11,8 @@ import {
   Loader2,
   X,
   Home,
+  MoreVertical,
+  Store,
 } from 'lucide-react';
 
 const GEOAPIFY_KEY =
@@ -32,6 +35,24 @@ interface SearchPlaceItem {
   display_name: string;
 }
 
+interface NearbyPoiItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  lat: number;
+  lng: number;
+  distanceKm: number;
+  isMerchant?: boolean;
+}
+
+interface MerchantPinRow {
+  id: string;
+  store_name: string;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 function calculateDistanceKm(
   lat1: number,
   lon1: number,
@@ -52,9 +73,24 @@ function calculateDistanceKm(
   return R * c;
 }
 
+function formatDistanceLabel(km: number): string {
+  if (km < 0.03) return '0km';
+  if (km < 1) return `${km.toFixed(2)}km`;
+  return `${km.toFixed(1)}km`;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 export default function AnterinMapPickerModal({
   open,
-  initialAddress = 'Kp. Cihamerang, Desa Cihamerang, Kec. Kabandungan, Kabupaten Sukabumi, Jawa Barat',
+  initialAddress = 'Cihamerang, Kabandungan, Sukabumi, Jawa Barat',
   initialLat = -6.7745,
   initialLng = 106.6472,
   onClose,
@@ -68,10 +104,15 @@ export default function AnterinMapPickerModal({
   const mapInstanceRef = useRef<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const userBlueDotRef = useRef<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const userAccuracyCircleRef = useRef<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const merchantLayerRef = useRef<any>(null);
   const watchIdRef = useRef<number | null>(null);
 
   const [lat, setLat] = useState<number>(initialLat);
   const [lng, setLng] = useState<number>(initialLng);
+  const [isDraggingMap, setIsDraggingMap] = useState(false);
   const [userGpsCoords, setUserGpsCoords] = useState<{
     lat: number;
     lng: number;
@@ -82,7 +123,10 @@ export default function AnterinMapPickerModal({
     initialAddress.split(',')[0].trim() || 'Cihamerang'
   );
   const [fullAddress, setFullAddress] = useState<string>(initialAddress);
+  const [nearbyPois, setNearbyPois] = useState<NearbyPoiItem[]>([]);
+  const [merchantList, setMerchantList] = useState<MerchantPinRow[]>([]);
   const [landmarkNote, setLandmarkNote] = useState<string>('');
+  const [showLandmarkInput, setShowLandmarkInput] = useState(false);
   const [loadingAddress, setLoadingAddress] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
 
@@ -127,6 +171,39 @@ export default function AnterinMapPickerModal({
     };
   }, [rendered]);
 
+  // Ambil titik toko UMKM terdaftar dari Supabase sesuai koordinat GPS aslinya
+  useEffect(() => {
+    if (!rendered) return;
+    let active = true;
+
+    const loadMerchants = async () => {
+      const { data } = await supabase
+        .from('merchants')
+        .select('id, store_name, address, latitude, longitude')
+        .not('latitude', 'is', null)
+        .not('longitude', 'is', null)
+        .limit(150);
+
+      if (active && Array.isArray(data)) {
+        const validMerchants = (data as MerchantPinRow[]).filter(
+          (m) =>
+            typeof m.latitude === 'number' &&
+            typeof m.longitude === 'number' &&
+            !Number.isNaN(m.latitude) &&
+            !Number.isNaN(m.longitude) &&
+            m.latitude !== 0 &&
+            m.longitude !== 0
+        );
+        setMerchantList(validMerchants);
+      }
+    };
+
+    void loadMerchants();
+    return () => {
+      active = false;
+    };
+  }, [rendered]);
+
   const stopGpsWatch = () => {
     if (
       typeof navigator !== 'undefined' &&
@@ -142,63 +219,176 @@ export default function AnterinMapPickerModal({
     return () => stopGpsWatch();
   }, []);
 
-  // Reverse Geocoding cepat via Geoapify (dengan fallback ke Nominatim)
-  const lookupAddress = async (targetLat: number, targetLng: number) => {
+  // Reverse Geocoding + POI & Toko Terdekat di Bawah Pin
+  const lookupAddressAndNearbyPois = async (
+    targetLat: number,
+    targetLng: number,
+    refGps: { lat: number; lng: number } | null = userGpsCoords,
+    knownMerchants: MerchantPinRow[] = merchantList
+  ) => {
     setLoadingAddress(true);
     try {
-      const res = await fetch(
-        `https://api.geoapify.com/v1/geocode/reverse?lat=${targetLat}&lon=${targetLng}&lang=id&format=json&apiKey=${GEOAPIFY_KEY}`
-      );
-      if (res.ok) {
-        const data = await res.json();
-        const first = data?.results?.[0];
+      const [revRes, placesRes] = await Promise.all([
+        fetch(
+          `https://api.geoapify.com/v1/geocode/reverse?lat=${targetLat}&lon=${targetLng}&lang=id&format=json&apiKey=${GEOAPIFY_KEY}`
+        ),
+        fetch(
+          `https://api.geoapify.com/v2/places?categories=commercial,catering,service,education,healthcare,religion,public_transport&filter=circle:${targetLng},${targetLat},600&bias=proximity:${targetLng},${targetLat}&lang=id&limit=4&apiKey=${GEOAPIFY_KEY}`
+        ),
+      ]);
+
+      let resolvedTitle = placeTitle;
+      let resolvedFull = fullAddress;
+
+      if (revRes.ok) {
+        const revData = await revRes.json();
+        const first = revData?.results?.[0];
         if (first?.formatted) {
-          const shortName: string =
+          resolvedTitle =
             first.name ||
             first.street ||
             first.village ||
             first.suburb ||
             first.formatted.split(',')[0].trim();
-          setPlaceTitle(shortName);
-          setFullAddress(first.formatted);
-          setLoadingAddress(false);
-          return;
+          resolvedFull = first.formatted;
+          setPlaceTitle(resolvedTitle);
+          setFullAddress(resolvedFull);
+        }
+      } else {
+        const fallbackRes = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${targetLat}&lon=${targetLng}&zoom=18&accept-language=id`
+        );
+        const fallbackData = await fallbackRes.json();
+        if (fallbackData?.display_name) {
+          resolvedFull = fallbackData.display_name;
+          resolvedTitle =
+            fallbackData.name ||
+            fallbackData.address?.village ||
+            fallbackData.address?.suburb ||
+            fallbackData.address?.road ||
+            resolvedFull.split(',')[0].trim();
+          setPlaceTitle(resolvedTitle);
+          setFullAddress(resolvedFull);
         }
       }
 
-      // Fallback otomatis ke Nominatim jika kuota Geoapify penuh
-      const fallbackRes = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${targetLat}&lon=${targetLng}&zoom=18&accept-language=id`
-      );
-      const fallbackData = await fallbackRes.json();
-      if (fallbackData?.display_name) {
-        const display: string = fallbackData.display_name;
-        const shortName: string =
-          fallbackData.name ||
-          fallbackData.address?.village ||
-          fallbackData.address?.suburb ||
-          fallbackData.address?.road ||
-          display.split(',')[0].trim();
-        setPlaceTitle(shortName);
-        setFullAddress(display);
+      const originLat = refGps ? refGps.lat : targetLat;
+      const originLng = refGps ? refGps.lng : targetLng;
+
+      // Toko UMKM terdaftar di sekitar titik pin
+      const nearbyMerchants: NearbyPoiItem[] = knownMerchants
+        .filter((m) => m.latitude !== null && m.longitude !== null)
+        .filter(
+          (m) =>
+            calculateDistanceKm(
+              targetLat,
+              targetLng,
+              Number(m.latitude),
+              Number(m.longitude)
+            ) <= 1.5
+        )
+        .sort(
+          (a, b) =>
+            calculateDistanceKm(
+              targetLat,
+              targetLng,
+              Number(a.latitude),
+              Number(a.longitude)
+            ) -
+            calculateDistanceKm(
+              targetLat,
+              targetLng,
+              Number(b.latitude),
+              Number(b.longitude)
+            )
+        )
+        .slice(0, 2)
+        .map((m) => {
+          const mLat = Number(m.latitude);
+          const mLng = Number(m.longitude);
+          return {
+            id: `merch-${m.id}`,
+            title: m.store_name,
+            subtitle: m.address || resolvedFull,
+            lat: mLat,
+            lng: mLng,
+            distanceKm: calculateDistanceKm(originLat, originLng, mLat, mLng),
+            isMerchant: true,
+          };
+        });
+
+      // POI umum dari Geoapify Places
+      const geoPois: NearbyPoiItem[] = [];
+      if (placesRes.ok) {
+        const placesData = await placesRes.json();
+        if (Array.isArray(placesData?.features)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          placesData.features.forEach((feat: any, idx: number) => {
+            const props = feat?.properties;
+            const coords = feat?.geometry?.coordinates;
+            if (!props?.name || !Array.isArray(coords)) return;
+            const pLng = Number(coords[0]);
+            const pLat = Number(coords[1]);
+            geoPois.push({
+              id: props.place_id || `poi-${idx}`,
+              title: props.name,
+              subtitle: props.formatted || resolvedFull,
+              lat: pLat,
+              lng: pLng,
+              distanceKm: calculateDistanceKm(originLat, originLng, pLat, pLng),
+            });
+          });
+        }
       }
+
+      const mergedPois = [...nearbyMerchants, ...geoPois]
+        .filter(
+          (item, index, self) =>
+            item.title.toLowerCase() !== resolvedTitle.toLowerCase() &&
+            index === self.findIndex((t) => t.title.toLowerCase() === item.title.toLowerCase())
+        )
+        .slice(0, 2);
+
+      setNearbyPois(mergedPois);
     } catch {
-      // Tetap gunakan alamat terakhir jika jaringan lambat
+      // Abaikan jika jaringan lambat
     } finally {
       setLoadingAddress(false);
     }
   };
 
-  const renderUserBlueDot = async (targetLat: number, targetLng: number) => {
+  // Render Titik Biru User + Lingkaran Radius Akurasi GPS
+  const renderUserBlueDotWithHalo = async (
+    targetLat: number,
+    targetLng: number,
+    accuracyMeters: number
+  ) => {
     if (!mapInstanceRef.current) return;
     const L = (await import('leaflet')).default;
     if (!mapInstanceRef.current) return;
+
+    const clampedRadius = Math.min(Math.max(accuracyMeters, 18), 85);
+
+    if (userAccuracyCircleRef.current) {
+      userAccuracyCircleRef.current.setLatLng([targetLat, targetLng]);
+      userAccuracyCircleRef.current.setRadius(clampedRadius);
+    } else {
+      userAccuracyCircleRef.current = L.circle([targetLat, targetLng], {
+        radius: clampedRadius,
+        color: '#2563EB',
+        weight: 1.5,
+        opacity: 0.3,
+        fillColor: '#3B82F6',
+        fillOpacity: 0.14,
+        interactive: false,
+      }).addTo(mapInstanceRef.current);
+    }
 
     if (userBlueDotRef.current) {
       userBlueDotRef.current.setLatLng([targetLat, targetLng]);
     } else {
       userBlueDotRef.current = L.circleMarker([targetLat, targetLng], {
-        radius: 7,
+        radius: 7.5,
         fillColor: '#2563EB',
         color: '#FFFFFF',
         weight: 2.5,
@@ -207,6 +397,68 @@ export default function AnterinMapPickerModal({
       }).addTo(mapInstanceRef.current);
     }
   };
+
+  // Render Ikon Toko UMKM Rapi (Storefront SVG + Label Nama Toko) Sesuai Titik GPS
+  useEffect(() => {
+    if (!mapInstanceRef.current || merchantList.length === 0) return;
+    let cancelled = false;
+
+    const drawMerchantPins = async () => {
+      const L = (await import('leaflet')).default;
+      if (cancelled || !mapInstanceRef.current) return;
+
+      if (merchantLayerRef.current) {
+        merchantLayerRef.current.clearLayers();
+      } else {
+        merchantLayerRef.current = L.layerGroup().addTo(mapInstanceRef.current);
+      }
+
+      merchantList.forEach((m) => {
+        if (m.latitude === null || m.longitude === null) return;
+        const mLat = Number(m.latitude);
+        const mLng = Number(m.longitude);
+        const safeName = escapeHtml(m.store_name);
+
+        const storeIcon = L.divIcon({
+          className: '',
+          html: `
+            <div style="display:inline-flex;align-items:center;gap:5px;transform:translate(-13px,-13px);cursor:pointer;white-space:nowrap;">
+              <div style="width:26px;height:26px;border-radius:9999px;background:#2ECC71;border:2.5px solid #FFFFFF;box-shadow:0 3px 8px rgba(22,163,74,0.38);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+                  <path d="M2 7h20"/>
+                </svg>
+              </div>
+              <span style="padding:2px 7px;border-radius:9999px;background:rgba(255,255,255,0.95);border:1px solid rgba(46,204,113,0.4);box-shadow:0 2px 6px rgba(0,0,0,0.1);font-size:11px;font-weight:800;color:#15803D;line-height:1.2;">
+                ${safeName}
+              </span>
+            </div>
+          `,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+
+        const marker = L.marker([mLat, mLng], { icon: storeIcon });
+        marker.on('click', () => {
+          setLat(mLat);
+          setLng(mLng);
+          setPlaceTitle(m.store_name);
+          setFullAddress(m.address || `${m.store_name}, Kabandungan, Sukabumi`);
+          if (mapInstanceRef.current) {
+            mapInstanceRef.current.flyTo([mLat, mLng], 18, { duration: 0.65 });
+          }
+        });
+        marker.addTo(merchantLayerRef.current);
+      });
+    };
+
+    void drawMerchantPins();
+    return () => {
+      cancelled = true;
+    };
+  }, [merchantList]);
 
   const lockHighAccuracyGps = (flyMap = true) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return;
@@ -222,7 +474,12 @@ export default function AnterinMapPickerModal({
       stopGpsWatch();
       setLocatingGps(false);
       if (bestAccuracy < Infinity) {
-        void lookupAddress(lockedLat, lockedLng);
+        const gpsSnapshot = {
+          lat: lockedLat,
+          lng: lockedLng,
+          accuracy: Math.round(bestAccuracy),
+        };
+        void lookupAddressAndNearbyPois(lockedLat, lockedLng, gpsSnapshot);
       }
     };
 
@@ -243,7 +500,7 @@ export default function AnterinMapPickerModal({
           });
           setLat(latitude);
           setLng(longitude);
-          void renderUserBlueDot(latitude, longitude);
+          void renderUserBlueDotWithHalo(latitude, longitude, accuracy);
 
           if (flyMap && mapInstanceRef.current) {
             mapInstanceRef.current.flyTo([latitude, longitude], 17, {
@@ -290,9 +547,8 @@ export default function AnterinMapPickerModal({
       const map = L.map(mapContainerRef.current, {
         zoomControl: false,
         attributionControl: false,
-      }).setView([lat, lng], 16);
+      }).setView([lat, lng], 17);
 
-      // Ubin Peta Geoapify OSM Bright (Bersih & Modern)
       const tileLayer = L.tileLayer(
         `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_KEY}`,
         { maxZoom: 20 }
@@ -306,11 +562,16 @@ export default function AnterinMapPickerModal({
 
       tileLayer.addTo(map);
 
+      map.on('movestart', () => {
+        setIsDraggingMap(true);
+      });
+
       map.on('moveend', () => {
+        setIsDraggingMap(false);
         const center = map.getCenter();
         setLat(center.lat);
         setLng(center.lng);
-        void lookupAddress(center.lat, center.lng);
+        void lookupAddressAndNearbyPois(center.lat, center.lng);
       });
 
       mapInstanceRef.current = map;
@@ -330,6 +591,8 @@ export default function AnterinMapPickerModal({
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
         userBlueDotRef.current = null;
+        userAccuracyCircleRef.current = null;
+        merchantLayerRef.current = null;
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -372,7 +635,7 @@ export default function AnterinMapPickerModal({
           }
         }
       } catch {
-        // Abaikan jika dibatalkan
+        // Abaikan
       } finally {
         setSearching(false);
       }
@@ -404,14 +667,9 @@ export default function AnterinMapPickerModal({
 
   const distanceFromGps = userGpsCoords
     ? calculateDistanceKm(userGpsCoords.lat, userGpsCoords.lng, lat, lng)
-    : null;
+    : 0;
 
-  const formattedDistance =
-    distanceFromGps !== null
-      ? distanceFromGps < 1
-        ? `${distanceFromGps.toFixed(2)}km`
-        : `${distanceFromGps.toFixed(1)}km`
-      : null;
+  const formattedMainDistance = formatDistanceLabel(distanceFromGps);
 
   return createPortal(
     <div
@@ -441,7 +699,7 @@ export default function AnterinMapPickerModal({
               value={searchQuery}
               onChange={(e) => handleSearchInput(e.target.value)}
               placeholder="ANTERiN ke..."
-              className="w-full text-xs sm:text-sm font-semibold text-[#1F1F1F] placeholder:text-zinc-400 focus:outline-none bg-transparent"
+              className="w-full text-xs sm:text-sm font-semibold text-[#1F1F1F] placeholder:text-zinc-500 focus:outline-none bg-transparent"
             />
             {searching ? (
               <Loader2 className="w-4 h-4 text-[#2ECC71] animate-spin shrink-0" />
@@ -458,7 +716,7 @@ export default function AnterinMapPickerModal({
                 type="button"
                 onClick={() => lockHighAccuracyGps(true)}
                 title="Kunci ulang GPS akurat"
-                className="text-zinc-500 hover:text-[#2ECC71] cursor-pointer shrink-0"
+                className="text-zinc-600 hover:text-[#2ECC71] cursor-pointer shrink-0"
               >
                 <Globe className="w-4 h-4" />
               </button>
@@ -503,39 +761,31 @@ export default function AnterinMapPickerModal({
       <div className="relative flex-1 w-full h-full">
         <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-        {/* PIN MERAH DI TENGAH PETA */}
+        {/* PIN TUJUAN TEARDROP RAPI DI TENGAH PETA */}
         <div className="absolute inset-0 z-[500] pointer-events-none flex items-center justify-center">
-          <div className="-mt-10 flex flex-col items-center">
-            <div className="relative flex items-center justify-center">
-              <div className="w-11 h-11 rounded-full bg-[#E60023] border-4 border-white shadow-lg flex items-center justify-center">
-                <div className="w-3 h-3 rounded-full bg-white" />
-              </div>
-              <div className="w-3 h-3 bg-[#E60023] rotate-45 -mt-2 border-r-2 border-b-2 border-white" />
-            </div>
-            <div className="w-3 h-1.5 rounded-full bg-black/25 blur-[1px] mt-1" />
+          <div
+            className={`-mt-11 flex flex-col items-center transition-transform duration-150 ${
+              isDraggingMap ? '-translate-y-2.5 scale-105' : 'translate-y-0 scale-100'
+            }`}
+          >
+            <svg
+              width="42"
+              height="50"
+              viewBox="0 0 42 50"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="drop-shadow-[0_6px_10px_rgba(230,0,35,0.35)]"
+            >
+              <path
+                d="M21 2C10.5066 2 2 10.5066 2 21C2 33.75 21 47 21 47C21 47 40 33.75 40 21C40 10.5066 31.4934 2 21 2Z"
+                fill="#E60023"
+                stroke="#FFFFFF"
+                strokeWidth="3"
+              />
+              <circle cx="21" cy="20" r="6.5" fill="#FFFFFF" />
+            </svg>
+            <div className="w-2 h-1 rounded-full bg-black/25 blur-[0.5px] -mt-0.5" />
           </div>
-        </div>
-
-        {/* BADGE AKURASI GPS REAL-TIME KIRI BAWAH */}
-        <div className="absolute bottom-4 left-3.5 sm:left-6 z-[500] pointer-events-none flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs border border-zinc-200/80 text-[10px] font-extrabold text-[#1F1F1F] shadow-2xs flex items-center gap-1.5">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                locatingGps
-                  ? 'bg-amber-400 animate-ping'
-                  : userGpsCoords
-                  ? 'bg-[#2ECC71]'
-                  : 'bg-zinc-400'
-              }`}
-            />
-            <span>
-              {locatingGps
-                ? 'Mengunci satelit GPS...'
-                : userGpsCoords
-                ? `GPS Akurat ±${userGpsCoords.accuracy}m`
-                : 'Peta ANTERiN'}
-            </span>
-          </span>
         </div>
 
         {/* TOMBOL BULAT GPS KANAN BAWAH */}
@@ -553,50 +803,116 @@ export default function AnterinMapPickerModal({
         </button>
       </div>
 
-      {/* BOTTOM SHEET KONFIRMASI LOKASI & PATOKAN */}
-      <div className="relative z-[1001] bg-white rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.08)] border-t border-zinc-200/80 px-4 sm:px-6 pt-3 pb-5">
-        <div className="max-w-3xl mx-auto space-y-3.5">
+      {/* BOTTOM SHEET KONFIRMASI LOKASI & TOKO / POI TERDEKAT */}
+      <div className="relative z-[1001] bg-white rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.08)] border-t border-zinc-200/80 px-4 sm:px-6 pt-2.5 pb-5">
+        <div className="max-w-3xl mx-auto space-y-2.5">
           <div className="w-10 h-1 rounded-full bg-zinc-300 mx-auto" />
 
-          <div className="flex items-start gap-3">
-            <span className="w-8 h-8 rounded-full bg-emerald-50 border border-[#2ECC71]/30 text-[#2ECC71] flex items-center justify-center shrink-0 mt-0.5">
-              <MapPin className="w-4 h-4 fill-[#2ECC71]/20" />
-            </span>
+          <div className="divide-y divide-zinc-100">
+            {/* Titik Utama Pin */}
+            <div className="py-2 flex items-start justify-between gap-2.5">
+              <div className="flex items-start gap-3 min-w-0 flex-1">
+                <span className="w-8 h-8 rounded-full bg-[#FFF5F6] border border-[#E60023]/25 text-[#E60023] flex items-center justify-center shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4 fill-[#E60023]/20" />
+                </span>
 
-            <div className="flex-1 min-w-0">
-              <p className="text-sm sm:text-base font-extrabold text-[#1F1F1F] truncate">
-                {loadingAddress ? 'Mencari titik lokasi...' : placeTitle}
-              </p>
-              <p className="text-[11px] sm:text-xs text-zinc-500 mt-0.5 leading-relaxed line-clamp-2">
-                {formattedDistance ? (
-                  <>
-                    <strong className="text-[#1F1F1F]">{formattedDistance}</strong> •{' '}
-                  </>
-                ) : null}
-                {fullAddress}
-              </p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-extrabold text-[#1F1F1F] truncate">
+                    {loadingAddress ? 'Mencari titik lokasi...' : placeTitle}
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-zinc-500 mt-0.5 line-clamp-1">
+                    <strong className="text-[#1F1F1F]">{formattedMainDistance}</strong> •{' '}
+                    {fullAddress}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowLandmarkInput((prev) => !prev)}
+                title="Tambah patokan rumah"
+                className="w-7 h-7 rounded-full hover:bg-zinc-100 text-zinc-500 flex items-center justify-center shrink-0 cursor-pointer transition"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
             </div>
+
+            {/* Daftar Toko UMKM Terdaftar & POI Terdekat */}
+            {nearbyPois.map((poi) => (
+              <button
+                key={poi.id}
+                type="button"
+                onClick={() => {
+                  setLat(poi.lat);
+                  setLng(poi.lng);
+                  setPlaceTitle(poi.title);
+                  setFullAddress(poi.subtitle);
+                  if (mapInstanceRef.current) {
+                    mapInstanceRef.current.flyTo([poi.lat, poi.lng], 18, {
+                      duration: 0.65,
+                    });
+                  }
+                }}
+                className="w-full py-2.5 flex items-start justify-between gap-2.5 text-left hover:bg-zinc-50/80 transition cursor-pointer"
+              >
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  {poi.isMerchant ? (
+                    <span className="w-8 h-8 rounded-full bg-emerald-50 border border-[#2ECC71]/30 text-[#2ECC71] flex items-center justify-center shrink-0 mt-0.5">
+                      <Store className="w-4 h-4" />
+                    </span>
+                  ) : (
+                    <span className="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#1F1F1F] truncate">
+                        {poi.title}
+                      </p>
+                      {poi.isMerchant && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-extrabold shrink-0">
+                          Toko ANTERiN
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-1">
+                      <strong className="text-zinc-700">
+                        {formatDistanceLabel(poi.distanceKm)}
+                      </strong>{' '}
+                      • {poi.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <MoreVertical className="w-4 h-4 text-zinc-400 shrink-0 mt-1" />
+              </button>
+            ))}
           </div>
 
-          {/* CATATAN PATOKAN RUMAH OPSIONAL */}
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200/80 focus-within:border-[#2ECC71] focus-within:bg-white transition">
-            <Home className="w-4 h-4 text-zinc-400 shrink-0" />
-            <input
-              type="text"
-              value={landmarkNote}
-              onChange={(e) => setLandmarkNote(e.target.value)}
-              placeholder="Tambah patokan rumah (opsional, misal: pagar hijau)"
-              className="w-full text-xs font-medium text-[#1F1F1F] placeholder:text-zinc-400 focus:outline-none bg-transparent"
-            />
-          </div>
+          {(showLandmarkInput || landmarkNote.trim().length > 0) && (
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200/80 focus-within:border-[#2ECC71] focus-within:bg-white transition">
+              <Home className="w-4 h-4 text-zinc-400 shrink-0" />
+              <input
+                type="text"
+                value={landmarkNote}
+                onChange={(e) => setLandmarkNote(e.target.value)}
+                placeholder="Tambah patokan rumah (misal: pagar hijau / depan musala)"
+                className="w-full text-xs font-medium text-[#1F1F1F] placeholder:text-zinc-400 focus:outline-none bg-transparent"
+              />
+            </div>
+          )}
 
           <button
             type="button"
             disabled={loadingAddress}
             onClick={() => {
+              const baseLabel =
+                placeTitle && !fullAddress.toLowerCase().startsWith(placeTitle.toLowerCase())
+                  ? `${placeTitle}, ${fullAddress}`
+                  : fullAddress;
               const finalAddress = landmarkNote.trim()
-                ? `${fullAddress} (Patokan: ${landmarkNote.trim()})`
-                : fullAddress;
+                ? `${baseLabel} (Patokan: ${landmarkNote.trim()})`
+                : baseLabel;
               onConfirmLocation(finalAddress, lat, lng);
               handleSmoothClose();
             }}

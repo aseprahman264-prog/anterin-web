@@ -2,13 +2,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import {
-  Bike,
-  Wallet,
-  History,
   UserCircle2,
   Radio,
   Navigation,
@@ -16,9 +12,9 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
+import DriverBottomNav from './DriverBottomNav';
 
 export default function DriverShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const router = useRouter();
   const [loadingProfile, setLoadingProfile] = useState(true);
 
@@ -138,13 +134,6 @@ export default function DriverShell({ children }: { children: React.ReactNode })
     }
   };
 
-  const navItems = [
-    { href: '/driver', label: 'Beranda', icon: Bike },
-    { href: '/driver/wallet', label: 'Dompet', icon: Wallet },
-    { href: '/driver/history', label: 'Riwayat', icon: History },
-    { href: '/driver/profile', label: 'Akun', icon: UserCircle2 },
-  ];
-
   const effectiveGpsActive = Boolean(driver?.is_online && gpsActive);
 
   return (
@@ -262,41 +251,7 @@ export default function DriverShell({ children }: { children: React.ReactNode })
       </main>
 
       {/* BOTTOM NAVIGATION PUTIH BERSIH */}
-      <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-zinc-200/85 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-50">
-        <div className="max-w-2xl mx-auto px-2 grid grid-cols-4">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="relative flex flex-col items-center justify-center gap-1 pt-2.5 pb-2 transition active:scale-95"
-              >
-                <span
-                  className={`absolute top-0 inset-x-5 h-[3px] rounded-b-full transition-opacity ${
-                    active ? 'bg-red-600 opacity-100' : 'opacity-0'
-                  }`}
-                />
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                    active ? 'bg-red-600 text-white shadow-xs shadow-red-600/30' : 'text-zinc-500'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 stroke-[2.3]" />
-                </div>
-                <span
-                  className={`text-[11px] leading-none ${
-                    active ? 'font-extrabold text-red-600' : 'font-semibold text-zinc-500'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      <DriverBottomNav avatarUrl={driver?.avatar_url} />
     </div>
   );
 }

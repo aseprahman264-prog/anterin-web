@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Lock } from 'lucide-react';
+import { DRIVER_GRID_MENUS, DRIVER_STAT_ICONS } from './driverMenu';
 
 interface DriverStatusSummaryProps {
   walletBalance: number;
@@ -23,83 +24,22 @@ export default function DriverStatusSummary({
   totalEarnings,
   completedCount,
 }: DriverStatusSummaryProps) {
-  const menuItems = [
-    {
-      label: 'Order Masuk',
-      href: '#radar-order',
-      isAnchor: true,
-      iconSrc: '/icons/driver/order-masuk.png',
-      badge: availableCount,
-      badgeColor: 'bg-red-600 text-white',
-    },
-    {
-      label: 'Sedang Antar',
-      href: '/driver/active',
-      isAnchor: false,
-      iconSrc: '/icons/driver/sedang-antar.png',
-      badge: activeCount,
-      badgeColor: 'bg-green-600 text-white',
-    },
-    {
-      label: 'Top Up Saldo',
-      href: '/driver/wallet',
-      isAnchor: false,
-      iconSrc: '/icons/driver/top-up.png',
-      badge: 0,
-      badgeColor: '',
-    },
-    {
-      label: 'Tarik Dana',
-      href: '/driver/wallet',
-      isAnchor: false,
-      iconSrc: '/icons/driver/tarik-dana.png',
-      badge: 0,
-      badgeColor: '',
-    },
-    {
-      label: 'Riwayat Order',
-      href: '/driver/history',
-      isAnchor: false,
-      iconSrc: '/icons/driver/riwayat-order.png',
-      badge: 0,
-      badgeColor: '',
-    },
-    {
-      label: 'Pendapatan',
-      href: '/driver/history',
-      isAnchor: false,
-      iconSrc: '/icons/driver/pendapatan.png',
-      badge: 0,
-      badgeColor: '',
-    },
-    {
-      label: 'Peta Rute',
-      href: '/driver/active',
-      isAnchor: false,
-      iconSrc: '/icons/driver/peta-rute.png',
-      badge: 0,
-      badgeColor: '',
-    },
-    {
-      label: 'Akun Mitra',
-      href: '/driver/profile',
-      isAnchor: false,
-      iconSrc: '/icons/driver/akun-mitra.png',
-      badge: 0,
-      badgeColor: '',
-    },
-  ];
+  const getBadgeCount = (id: string) => {
+    if (id === 'order-masuk') return availableCount;
+    if (id === 'sedang-antar') return activeCount;
+    return 0;
+  };
 
   return (
     <div className="space-y-4">
-      {/* 3 KARTU RINGKAS ATAS DENGAN IKON MASKOT PNG LEBIH BESAR */}
+      {/* 3 KARTU RINGKAS ATAS */}
       <div className="grid grid-cols-3 gap-2.5">
         <Link
           href="/driver/wallet"
           className="bg-white rounded-2xl p-3 shadow-md shadow-zinc-950/5 border border-zinc-200/80 hover:border-red-400 flex flex-col items-center text-center transition active:scale-95"
         >
           <Image
-            src="/icons/driver/saldo-deposit.png"
+            src={DRIVER_STAT_ICONS.saldoDeposit}
             alt="Saldo Deposit"
             width={60}
             height={60}
@@ -120,7 +60,7 @@ export default function DriverStatusSummary({
           className="bg-white rounded-2xl p-3 shadow-md shadow-zinc-950/5 border border-zinc-200/80 hover:border-green-400 flex flex-col items-center text-center transition active:scale-95"
         >
           <Image
-            src="/icons/driver/total-ongkir.png"
+            src={DRIVER_STAT_ICONS.totalOngkir}
             alt="Total Ongkir"
             width={60}
             height={60}
@@ -137,7 +77,7 @@ export default function DriverStatusSummary({
           className="bg-white rounded-2xl p-3 shadow-md shadow-zinc-950/5 border border-zinc-200/80 hover:border-zinc-400 flex flex-col items-center text-center transition active:scale-95"
         >
           <Image
-            src="/icons/driver/selesai-antar.png"
+            src={DRIVER_STAT_ICONS.selesaiAntar}
             alt="Selesai Antar"
             width={60}
             height={60}
@@ -150,10 +90,11 @@ export default function DriverStatusSummary({
         </Link>
       </div>
 
-      {/* GRID MENU 4 KOLOM × 2 BARIS DENGAN IKON MASKOT PNG LEBIH BESAR */}
+      {/* GRID MENU 4 KOLOM × 2 BARIS */}
       <div className="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/70">
         <div className="grid grid-cols-4 gap-x-2 gap-y-4">
-          {menuItems.map((item) => {
+          {DRIVER_GRID_MENUS.map((item) => {
+            const badge = getBadgeCount(item.id);
             const cardContent = (
               <>
                 <div className="relative w-[72px] h-[72px] rounded-2xl bg-[#f9fafb] border border-zinc-200/75 group-hover:border-red-400 group-hover:bg-white group-hover:shadow-sm flex items-center justify-center p-0.5 transition">
@@ -164,11 +105,11 @@ export default function DriverStatusSummary({
                     height={68}
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                   />
-                  {item.badge > 0 && (
+                  {badge > 0 && (
                     <span
                       className={`absolute -top-1.5 -right-1.5 min-w-[21px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-white ${item.badgeColor}`}
                     >
-                      {item.badge}
+                      {badge}
                     </span>
                   )}
                 </div>
@@ -181,7 +122,7 @@ export default function DriverStatusSummary({
             if (item.isAnchor) {
               return (
                 <a
-                  key={item.label}
+                  key={item.id}
                   href={item.href}
                   className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform"
                 >
@@ -192,7 +133,7 @@ export default function DriverStatusSummary({
 
             return (
               <Link
-                key={item.label}
+                key={item.id}
                 href={item.href}
                 className="flex flex-col items-center gap-1.5 group active:scale-95 transition-transform"
               >

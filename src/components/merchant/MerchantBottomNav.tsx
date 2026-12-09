@@ -1,45 +1,60 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import {
-  Home,
-  BellRing,
-  MessageCircle,
-  Package,
-  Store,
-  LucideIcon,
-} from 'lucide-react';
 
 interface MerchantNavConfig {
   href: string;
   label: string;
   iconSrc: string;
-  FallbackIcon: LucideIcon;
+  isActive: (pathname: string) => boolean;
 }
 
-const LEFT_NAV_ITEMS: MerchantNavConfig[] = [
+const MAIN_NAV_ITEMS: MerchantNavConfig[] = [
   {
     href: '/merchant',
     label: 'Beranda',
-    iconSrc: '/icons/merchant/nav/beranda.png',
-    FallbackIcon: Home,
+    iconSrc: '/icons/merchant/nav/nav_beranda_3d.png',
+    isActive: (pathname) => pathname === '/merchant',
   },
   {
     href: '/merchant/orders',
     label: 'Pesanan',
-    iconSrc: '/icons/merchant/nav/pesanan.png',
-    FallbackIcon: BellRing,
+    iconSrc: '/icons/merchant/nav/nav_pesanan_3d.png',
+    isActive: (pathname) =>
+      pathname.startsWith('/merchant/orders') || pathname.startsWith('/merchant/history'),
   },
+  {
+    href: '/merchant/chat',
+    label: 'Pesan',
+    iconSrc: '/icons/merchant/nav/nav_chat_3d.png',
+    isActive: (pathname) => pathname.startsWith('/merchant/chat'),
+  },
+  {
+    href: '/merchant/products',
+    label: 'Katalog',
+    iconSrc: '/icons/merchant/nav/nav_katalog_3d.png',
+    isActive: (pathname) => pathname.startsWith('/merchant/products'),
+  },
+];
+
+const TOKO_SUBROUTES = [
+  '/merchant/profile',
+  '/merchant/promos',
+  '/merchant/withdraw',
+  '/merchant/reports',
+  '/merchant/reviews',
+  '/merchant/help',
 ];
 
 interface MerchantBottomNavProps {
   logoUrl?: string | null;
   pendingOrdersCount?: number;
+  unreadMessagesCount?: number;
 }
 
 const emptySubscribe = () => () => {};
@@ -47,6 +62,7 @@ const emptySubscribe = () => () => {};
 export default function MerchantBottomNav({
   logoUrl,
   pendingOrdersCount = 0,
+  unreadMessagesCount = 0,
 }: MerchantBottomNavProps) {
   const pathname = usePathname();
   const mounted = useSyncExternalStore(
@@ -54,75 +70,16 @@ export default function MerchantBottomNav({
     () => true,
     () => false
   );
-  const [failedIcons, setFailedIcons] = useState<Record<string, boolean>>({});
 
-  const markFailed = (key: string) => {
-    setFailedIcons((prev) => ({ ...prev, [key]: true }));
+  const getBadgeCount = (href: string) => {
+    if (href === '/merchant/orders') return pendingOrdersCount;
+    if (href === '/merchant/chat') return unreadMessagesCount;
+    return 0;
   };
 
-  const renderNavItem = (item: MerchantNavConfig, badgeCount = 0) => {
-    const active =
-      item.href === '/merchant/products'
-        ? pathname.startsWith('/merchant/products') && pathname !== '/merchant/products/new'
-        : item.href === '/merchant/chat'
-          ? pathname.startsWith('/merchant/chat')
-          : pathname === item.href;
-    const FallbackIcon = item.FallbackIcon;
-    const isFailed = Boolean(failedIcons[item.href]);
-
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        className="relative flex flex-col items-center justify-center gap-1 pt-2 pb-2 transition active:scale-95"
-      >
-        <span
-          className={`absolute top-0 inset-x-3 h-[3px] rounded-b-full transition-opacity ${
-            active ? 'bg-emerald-600 opacity-100' : 'opacity-0'
-          }`}
-        />
-        <div
-          className={`relative w-9 h-9 rounded-2xl flex items-center justify-center p-1 transition-all ${
-            active
-              ? 'bg-emerald-50 ring-1 ring-emerald-200 scale-105'
-              : 'opacity-85 hover:opacity-100'
-          }`}
-        >
-          {!isFailed ? (
-            <Image
-              src={item.iconSrc}
-              alt={item.label}
-              width={32}
-              height={32}
-              unoptimized
-              onError={() => markFailed(item.href)}
-              className="w-full h-full object-contain"
-            />
-          ) : (
-            <FallbackIcon
-              className={`w-5 h-5 ${active ? 'text-emerald-600' : 'text-zinc-500'}`}
-            />
-          )}
-
-          {badgeCount > 0 && (
-            <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-600 text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white shadow-xs">
-              {badgeCount > 9 ? '9+' : badgeCount}
-            </span>
-          )}
-        </div>
-        <span
-          className={`text-[11px] leading-none ${
-            active ? 'font-extrabold text-emerald-600' : 'font-semibold text-zinc-500'
-          }`}
-        >
-          {item.label}
-        </span>
-      </Link>
-    );
-  };
-
-  const isProfileActive =
-    pathname === '/merchant/profile' || pathname === '/merchant/settings';
+  const isProfileActive = TOKO_SUBROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
 
   const navContent = (
     <nav
@@ -135,38 +92,75 @@ export default function MerchantBottomNav({
       className="w-full bg-white border-t border-zinc-200/85 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-[999] pb-[env(safe-area-inset-bottom)]"
     >
       <div className="max-w-2xl mx-auto px-2 grid grid-cols-5 items-center">
-        {LEFT_NAV_ITEMS.map((item) =>
-          renderNavItem(item, item.href === '/merchant/orders' ? pendingOrdersCount : 0)
-        )}
+        {MAIN_NAV_ITEMS.map((item) => {
+          const active = item.isActive(pathname);
+          const badgeCount = getBadgeCount(item.href);
 
-        {renderNavItem({
-          href: '/merchant/chat',
-          label: 'Pesan',
-          iconSrc: '/icons/merchant/nav/chat.png',
-          FallbackIcon: MessageCircle,
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="relative flex flex-col items-center justify-center gap-1 pt-2.5 pb-2 transition active:scale-95"
+            >
+              {/* Indikator garis atas hijau Gojek */}
+              <span
+                className={`absolute top-0 inset-x-4 h-[3.5px] rounded-b-full transition-opacity ${
+                  active ? 'bg-[#00AA13] opacity-100' : 'opacity-0'
+                }`}
+              />
+
+              {/* Wadah Ikon 3D */}
+              <div
+                className={`relative w-11 h-11 rounded-2xl flex items-center justify-center p-0.5 transition-all ${
+                  active ? 'bg-[#E6F7E8] scale-105 shadow-2xs' : 'bg-transparent'
+                }`}
+              >
+                <Image
+                  src={item.iconSrc}
+                  alt={item.label}
+                  width={38}
+                  height={38}
+                  unoptimized
+                  className={`w-full h-full object-contain transition-all duration-200 ${
+                    active ? 'scale-105 saturate-110' : 'opacity-85 saturate-90'
+                  }`}
+                />
+
+                {/* Badge Angka Notifikasi */}
+                {badgeCount > 0 && (
+                  <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E60023] text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white shadow-xs">
+                    {badgeCount > 9 ? '9+' : badgeCount}
+                  </span>
+                )}
+              </div>
+
+              <span
+                className={`text-[11px] leading-none ${
+                  active ? 'font-extrabold text-[#00AA13]' : 'font-bold text-zinc-600'
+                }`}
+              >
+                {item.label}
+              </span>
+            </Link>
+          );
         })}
 
-        {renderNavItem({
-          href: '/merchant/products',
-          label: 'Katalog',
-          iconSrc: '/icons/merchant/nav/katalog.png',
-          FallbackIcon: Package,
-        })}
-
+        {/* Tab ke-5: Toko / Profil */}
         <Link
           href="/merchant/profile"
-          className="relative flex flex-col items-center justify-center gap-1 pt-2 pb-2 transition active:scale-95"
+          className="relative flex flex-col items-center justify-center gap-1 pt-2.5 pb-2 transition active:scale-95"
         >
           <span
-            className={`absolute top-0 inset-x-3 h-[3px] rounded-b-full transition-opacity ${
-              isProfileActive ? 'bg-emerald-600 opacity-100' : 'opacity-0'
+            className={`absolute top-0 inset-x-4 h-[3.5px] rounded-b-full transition-opacity ${
+              isProfileActive ? 'bg-[#00AA13] opacity-100' : 'opacity-0'
             }`}
           />
+
           {logoUrl ? (
             <div
-              className={`w-9 h-9 rounded-full overflow-hidden bg-white transition-all ${
+              className={`w-11 h-11 rounded-full overflow-hidden bg-white transition-all ${
                 isProfileActive
-                  ? 'ring-2 ring-emerald-600 ring-offset-1 shadow-xs shadow-emerald-600/30'
+                  ? 'ring-2 ring-[#00AA13] ring-offset-1 shadow-xs scale-105'
                   : 'ring-1 ring-zinc-300'
               }`}
             >
@@ -178,32 +172,26 @@ export default function MerchantBottomNav({
             </div>
           ) : (
             <div
-              className={`w-9 h-9 rounded-2xl flex items-center justify-center p-1 transition-all ${
-                isProfileActive
-                  ? 'bg-emerald-50 ring-1 ring-emerald-200 scale-105'
-                  : 'opacity-85 hover:opacity-100'
+              className={`relative w-11 h-11 rounded-2xl flex items-center justify-center p-0.5 transition-all ${
+                isProfileActive ? 'bg-[#E6F7E8] scale-105 shadow-2xs' : 'bg-transparent'
               }`}
             >
-              {!failedIcons.toko ? (
-                <Image
-                  src="/icons/merchant/nav/toko-mitra.png"
-                  alt="Toko"
-                  width={32}
-                  height={32}
-                  unoptimized
-                  onError={() => markFailed('toko')}
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <Store
-                  className={`w-5 h-5 ${isProfileActive ? 'text-emerald-600' : 'text-zinc-500'}`}
-                />
-              )}
+              <Image
+                src="/icons/merchant/nav/nav_toko_3d.png"
+                alt="Toko"
+                width={38}
+                height={38}
+                unoptimized
+                className={`w-full h-full object-contain transition-all duration-200 ${
+                  isProfileActive ? 'scale-105 saturate-110' : 'opacity-85 saturate-90'
+                }`}
+              />
             </div>
           )}
+
           <span
             className={`text-[11px] leading-none ${
-              isProfileActive ? 'font-extrabold text-emerald-600' : 'font-semibold text-zinc-500'
+              isProfileActive ? 'font-extrabold text-[#00AA13]' : 'font-bold text-zinc-600'
             }`}
           >
             Toko

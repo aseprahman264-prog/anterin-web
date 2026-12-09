@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -12,11 +12,15 @@ import {
   Bike,
   ChevronRight,
   ShoppingBag,
+  CalendarClock,
+  Banknote,
+  QrCode,
 } from 'lucide-react';
 
 interface CustomerOrderListItem {
   id: string;
   status: string;
+  payment_method?: string | null;
   total_amount: number;
   created_at: string;
   merchants?: {
@@ -40,8 +44,23 @@ interface CustomerOrderListItem {
 export default function CustomerOrdersListClient() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
   const [orders, setOrders] = useState<CustomerOrderListItem[]>([]);
   const [tab, setTab] = useState<'active' | 'history'>('active');
+
+  const fetchCustomerOrders = useCallback(async (uid: string, showSpinner = false) => {
+    if (showSpinner) setLoading(true);
+    const { data } = await supabase
+      .from('orders')
+      .select(
+        '*, merchants(store_name, logo_url), drivers(plate_number, profiles(full_name)), order_items(quantity, products(name))'
+      )
+      .eq('customer_id', uid)
+      .order('created_at', { ascending: false });
+
+    if (data) setOrders(data as CustomerOrderListItem[]);
+    if (showSpinner) setLoading(false);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -59,18 +78,9 @@ export default function CustomerOrdersListClient() {
         return;
       }
 
-      const { data } = await supabase
-        .from('orders')
-        .select(
-          '*, merchants(store_name, logo_url), drivers(plate_number, profiles(full_name)), order_items(quantity, products(name))'
-        )
-        .eq('customer_id', user.id)
-        .order('created_at', { ascending: false });
-
-      if (!isMounted) return;
-
-      if (data) setOrders(data as CustomerOrderListItem[]);
-      setLoading(false);
+      setUserId(user.id);
+      await fetchCustomerOrders(user.id, false);
+      if (isMounted) setLoading(false);
     };
 
     void loadOrders();
@@ -78,7 +88,31 @@ export default function CustomerOrdersListClient() {
     return () => {
       isMounted = false;
     };
-  }, [router]);
+  }, [router, fetchCustomerOrders]);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = supabase
+      .channel(`customer-orders-list-${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'orders',
+          filter: `customer_id=eq.${userId}`,
+        },
+        () => {
+          void fetchCustomerOrders(userId, false);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [userId, fetchCustomerOrders]);
 
   const activeOrders = orders.filter((o) => !['completed', 'cancelled'].includes(o.status));
   const historyOrders = orders.filter((o) => ['completed', 'cancelled'].includes(o.status));
@@ -88,34 +122,34 @@ export default function CustomerOrdersListClient() {
     switch (status) {
       case 'pending_merchant':
         return {
-          text: 'Menunggu Toko',
-          cls: 'bg-[#FFF5F6] text-[#E60023] border border-[#E60023]/20',
+          text: 'Menunggu Konfirmasi Resto',
+          cls: 'bg-amber-500 text-white shadow-2xs',
         };
       case 'finding_driver':
         return {
           text: 'Mencari Kurir',
-          cls: 'bg-[#E60023]/10 text-[#E60023]',
+          cls: 'bg-sky-50 text-sky-700 border border-sky-200',
         };
       case 'driver_assigned':
         return {
-          text: 'Kurir ke Toko',
-          cls: 'bg-[#E60023] text-white',
+          text: 'Kurir Menuju Resto',
+          cls: 'bg-cyan-50 text-cyan-700 border border-cyan-200',
         };
       case 'picked_up':
       case 'delivering':
         return {
-          text: 'Diantar Kurir',
-          cls: 'bg-[#2ECC71] text-white',
+          text: 'Pesanan Diantar',
+          cls: 'bg-teal-600 text-white shadow-2xs',
         };
       case 'completed':
         return {
           text: 'Selesai',
-          cls: 'bg-[#2ECC71]/15 text-emerald-700',
+          cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
         };
       case 'cancelled':
         return {
           text: 'Dibatalkan',
-          cls: 'bg-rose-100 text-rose-700',
+          cls: 'bg-rose-50 text-rose-700 border border-rose-200',
         };
       default:
         return {
@@ -140,7 +174,7 @@ export default function CustomerOrdersListClient() {
           <div>
             <h1 className="text-sm font-extrabold text-[#1F1F1F]">Pesanan Saya</h1>
             <p className="text-[10px] text-zinc-500">
-              Ketuk pesanan untuk lacak kurir & beri ulasan
+              Ketuk pesanan untuk lacak kurir &amp; beri ulasan
             </p>
           </div>
         </div>
@@ -165,8 +199,8 @@ export default function CustomerOrdersListClient() {
             onClick={() => setTab('history')}
             className={`py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
               tab === 'history'
-                ? 'bg-[#E60023] text-white shadow-xs shadow-[#E60023]/20'
-                : 'text-zinc-600 hover:bg-[#FFF5F6] hover:text-[#E60023]'
+                ? 'bg-[#2ECC71] text-white shadow-xs shadow-[#2ECC71]/20'
+                : 'text-zinc-600 hover:bg-emerald-50 hover:text-emerald-700'
             }`}
           >
             Riwayat Selesai ({historyOrders.length})
@@ -196,6 +230,18 @@ export default function CustomerOrdersListClient() {
           <div className="space-y-3">
             {displayed.map((o) => {
               const badge = getBadge(o.status);
+              const isCod = o.payment_method?.toLowerCase() === 'cod';
+              const orderDate = new Date(o.created_at);
+              const dateLabel = orderDate.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              });
+              const timeLabel = orderDate.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+              });
+
               return (
                 <Link
                   key={o.id}
@@ -222,22 +268,48 @@ export default function CustomerOrdersListClient() {
                       .join(', ')}
                   </p>
 
-                  {o.drivers && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#2ECC71]/10 border border-[#2ECC71]/25 text-[11px] font-bold text-[#1F1F1F]">
-                      <Bike className="w-3.5 h-3.5 text-[#2ECC71]" />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200/75 text-[10px] font-bold text-sky-700">
+                      <CalendarClock className="w-3 h-3 text-sky-600" />
                       <span>
-                        Kurir: {o.drivers.profiles?.full_name || 'Mitra Kurir'} (
-                        {o.drivers.plate_number})
+                        {dateLabel} • {timeLabel}
                       </span>
-                    </div>
-                  )}
+                    </span>
+
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${
+                        isCod
+                          ? 'bg-amber-50 border-amber-200/80 text-amber-800'
+                          : 'bg-cyan-50 border-cyan-200/80 text-cyan-700'
+                      }`}
+                    >
+                      {isCod ? (
+                        <>
+                          <Banknote className="w-3 h-3 text-amber-600" /> COD Tunai
+                        </>
+                      ) : (
+                        <>
+                          <QrCode className="w-3 h-3 text-cyan-600" /> Non-Tunai
+                        </>
+                      )}
+                    </span>
+
+                    {o.drivers && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[10px] font-bold text-emerald-800">
+                        <Bike className="w-3 h-3 text-emerald-600" />
+                        <span>
+                          {o.drivers.profiles?.full_name || 'Kurir'} ({o.drivers.plate_number})
+                        </span>
+                      </span>
+                    )}
+                  </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
                     <span className="text-xs font-extrabold text-[#E60023]">
                       Rp {o.total_amount.toLocaleString('id-ID')}
                     </span>
                     <span className="text-[11px] font-extrabold text-[#1F1F1F] flex items-center gap-0.5">
-                      {o.status === 'completed' ? 'Detail & Ulasan' : 'Lacak Kurir'}
+                      {o.status === 'completed' ? 'Detail & Ulasan' : 'Lacak Pesanan'}
                       <ChevronRight className="w-3.5 h-3.5 text-[#E60023]" />
                     </span>
                   </div>

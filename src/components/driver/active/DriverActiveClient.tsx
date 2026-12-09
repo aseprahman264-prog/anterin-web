@@ -67,6 +67,8 @@ export default function DriverActiveClient() {
     let active = true;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let gpsChannel: any = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let ordersChannel: any = null;
 
     loadDriverActiveData().then((res) => {
       if (!active) return;
@@ -99,6 +101,26 @@ export default function DriverActiveClient() {
             }
           )
           .subscribe();
+
+        // Sinkronisasi realtime jika status order berubah dari sisi resto/admin
+        ordersChannel = supabase
+          .channel(`driver-active-orders-${res.userId}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'orders',
+              filter: `driver_id=eq.${res.userId}`,
+            },
+            async () => {
+              const latest = await loadDriverActiveData();
+              if (!active) return;
+              setDriver(latest.driver);
+              setMyOrders(latest.orders);
+            }
+          )
+          .subscribe();
       }
     });
 
@@ -107,14 +129,22 @@ export default function DriverActiveClient() {
       if (gpsChannel) {
         supabase.removeChannel(gpsChannel);
       }
+      if (ordersChannel) {
+        supabase.removeChannel(ordersChannel);
+      }
     };
   }, []);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const updateOrderStatus = async (order: any, nextStatus: string) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const payload: any = { status: nextStatus };
-    if (nextStatus === 'completed') payload.payment_status = 'paid';
+    const payload: any = {
+      status: nextStatus,
+      updated_at: new Date().toISOString(),
+    };
+    if (nextStatus === 'completed') {
+      payload.payment_status = 'paid';
+    }
 
     const { error } = await supabase.from('orders').update(payload).eq('id', order.id);
     if (!error) {
@@ -123,15 +153,18 @@ export default function DriverActiveClient() {
       setMyOrders(res.orders);
 
       if (nextStatus === 'completed') {
+        const deliveryFee = order.delivery_fee || 0;
+        const menuTotal = order.subtotal_amount || order.subtotal || 0;
         const commission = order.app_commission || 0;
+        const isCod = order.payment_method?.toLowerCase() === 'cod';
+
         setModal({
           isOpen: true,
           variant: 'success',
-          title: 'Pengantaran Selesai!',
-          message:
-            order.payment_method?.toLowerCase() === 'cod'
-              ? `Order COD selesai. Saldo deposit terpotong Rp ${commission.toLocaleString('id-ID')} untuk komisi aplikasi.`
-              : 'Order Transfer selesai. Terima kasih atas pengantaran cepatmu!',
+          title: 'Pesanan Selesai!',
+          message: isCod
+            ? `Pembayaran COD Rp ${(menuTotal + deliveryFee).toLocaleString('id-ID')} diterima. Ongkir Rp ${deliveryFee.toLocaleString('id-ID')} tercatat sebagai pendapatanmu (potong komisi aplikasi Rp ${commission.toLocaleString('id-ID')}).`
+            : `Dana otomatis terbagi: harga makanan Rp ${menuTotal.toLocaleString('id-ID')} masuk ke saldo penjual, dan ongkir Rp ${deliveryFee.toLocaleString('id-ID')} masuk ke saldo kurir.`,
           confirmText: 'Kembali ke Beranda',
           onConfirm: () => {
             closeModal();
@@ -144,7 +177,7 @@ export default function DriverActiveClient() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl px-4 py-3 shadow-sm border border-zinc-200 flex items-center justify-between">
+      <div className="bg-white rounded-2xl px-4 py-3 shadow-2xs border border-zinc-200/85 flex items-center justify-between">
         <Link
           href="/driver"
           className="inline-flex items-center gap-1.5 text-xs font-extrabold text-zinc-800 hover:text-red-600 transition"
@@ -152,7 +185,7 @@ export default function DriverActiveClient() {
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Beranda</span>
         </Link>
-        <span className="text-[11px] font-extrabold text-green-600">
+        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-extrabold text-emerald-700">
           {myOrders.length} Pengantaran
         </span>
       </div>
@@ -168,8 +201,8 @@ export default function DriverActiveClient() {
           onUpdateStatus={updateOrderStatus}
         />
       ) : (
-        <div className="bg-white rounded-3xl p-8 text-center border border-zinc-200 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto">
+        <div className="bg-white rounded-3xl p-8 text-center border border-zinc-200/85 space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center mx-auto">
             <Navigation className="w-6 h-6" />
           </div>
           <p className="text-sm font-extrabold text-zinc-900">Belum Ada Pengantaran Aktif</p>

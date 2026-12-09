@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Navigation, Clock } from 'lucide-react';
+import { Navigation, Clock, ExternalLink, AlertCircle } from 'lucide-react';
 
 interface DriverRouteMapProps {
   merchantName: string;
@@ -37,19 +37,39 @@ export default function DriverRouteMap({
 
   const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY || '';
 
+  // Cek apakah koordinat toko & pembeli tersedia lengkap di database
+  const hasExactCoords = Boolean(
+    merchantLat &&
+      merchantLng &&
+      customerLat &&
+      customerLng &&
+      Number(merchantLat) !== 0 &&
+      Number(customerLat) !== 0
+  );
+
+  // Fallback koordinat area Cihamerang / Kabandungan agar peta tidak pernah return null
+  const safeMerchantLat = Number(merchantLat) || -6.7536;
+  const safeMerchantLng = Number(merchantLng) || 106.5356;
+  const safeCustomerLat = Number(customerLat) || -6.7485;
+  const safeCustomerLng = Number(customerLng) || 106.5412;
+
+  const isGoingToMerchant = status === 'driver_assigned';
+  const startLat =
+    isGoingToMerchant && driverLat && Number(driverLat) !== 0
+      ? Number(driverLat)
+      : safeMerchantLat;
+  const startLng =
+    isGoingToMerchant && driverLng && Number(driverLng) !== 0
+      ? Number(driverLng)
+      : safeMerchantLng;
+  const endLat = isGoingToMerchant ? safeMerchantLat : safeCustomerLat;
+  const endLng = isGoingToMerchant ? safeMerchantLng : safeCustomerLng;
+
   useEffect(() => {
     let cancelled = false;
-    if (!containerRef.current || !merchantLat || !merchantLng || !customerLat || !customerLng) {
-      return;
-    }
+    if (!containerRef.current) return;
 
-    const isGoingToMerchant = status === 'driver_assigned';
-    const startLat = isGoingToMerchant && driverLat ? driverLat : merchantLat;
-    const startLng = isGoingToMerchant && driverLng ? driverLng : merchantLng;
-    const endLat = isGoingToMerchant ? merchantLat : customerLat;
-    const endLng = isGoingToMerchant ? merchantLng : customerLng;
-
-    const currentRouteKey = `${status}-${merchantLat},${merchantLng}-${customerLat},${customerLng}`;
+    const currentRouteKey = `${status}-${safeMerchantLat},${safeMerchantLng}-${safeCustomerLat},${safeCustomerLng}`;
     if (routeKeyRef.current === currentRouteKey && mapRef.current) return;
     routeKeyRef.current = currentRouteKey;
 
@@ -90,7 +110,7 @@ export default function DriverRouteMap({
 
       L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
 
-      // 1. Pin Toko (Bulat Merah + Ikon Store SVG + Badge Putih Bersih)
+      // 1. Pin Toko
       const merchantIcon = L.divIcon({
         className: '',
         html: `
@@ -110,11 +130,11 @@ export default function DriverRouteMap({
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       });
-      L.marker([merchantLat, merchantLng], { icon: merchantIcon })
+      L.marker([safeMerchantLat, safeMerchantLng], { icon: merchantIcon })
         .addTo(map)
         .bindPopup(`<b>${merchantName}</b>`);
 
-      // 2. Pin Pembeli (Bulat Hijau + Ikon Home SVG + Badge Putih Bersih)
+      // 2. Pin Pembeli
       const customerIcon = L.divIcon({
         className: '',
         html: `
@@ -134,11 +154,11 @@ export default function DriverRouteMap({
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       });
-      L.marker([customerLat, customerLng], { icon: customerIcon }).addTo(map);
+      L.marker([safeCustomerLat, safeCustomerLng], { icon: customerIcon }).addTo(map);
 
       // 3. Pin Maskot Skuter Kurir ANTERiN Live
-      const initialMotorLat = driverLat || startLat;
-      const initialMotorLng = driverLng || startLng;
+      const initialMotorLat = driverLat && Number(driverLat) !== 0 ? Number(driverLat) : startLat;
+      const initialMotorLng = driverLng && Number(driverLng) !== 0 ? Number(driverLng) : startLng;
       prevLngRef.current = initialMotorLng;
 
       const initialFlip = endLng > initialMotorLng ? -1 : 1;
@@ -165,7 +185,7 @@ export default function DriverRouteMap({
         zIndexOffset: 1000,
       }).addTo(map);
 
-      // 4. Ambil Rute Mengikuti Jalan (Utama: Geoapify, Cadangan: OSRM)
+      // 4. Rute Jalan (Utama: Geoapify Motorcycle, Cadangan: OSRM)
       let routeCoords: [number, number][] = [];
 
       if (apiKey) {
@@ -200,7 +220,7 @@ export default function DriverRouteMap({
             }
           }
         } catch {
-          // Lanjut ke OSRM cadangan
+          // Lanjut ke OSRM
         }
       }
 
@@ -254,7 +274,16 @@ export default function DriverRouteMap({
         opacity: 0.95,
       }).addTo(map);
 
-      map.fitBounds(mainLine.getBounds(), { padding: [45, 45] });
+      const bounds = mainLine.getBounds();
+      bounds.extend([safeMerchantLat, safeMerchantLng]);
+      bounds.extend([safeCustomerLat, safeCustomerLng]);
+      map.fitBounds(bounds, { padding: [45, 45] });
+
+      setTimeout(() => {
+        if (mapRef.current) {
+          mapRef.current.invalidateSize();
+        }
+      }, 250);
     };
 
     void initMap();
@@ -262,13 +291,13 @@ export default function DriverRouteMap({
     return () => {
       cancelled = true;
     };
-  }, [
+}, [
     apiKey,
     merchantName,
-    merchantLat,
-    merchantLng,
-    customerLat,
-    customerLng,
+    safeMerchantLat,
+    safeMerchantLng,
+    safeCustomerLat,
+    safeCustomerLng,
     status,
     driverLat,
     driverLng,
@@ -276,22 +305,23 @@ export default function DriverRouteMap({
 
   // Geser maskot skuter & balik arah hadap kiri/kanan secara otomatis saat bergerak
   useEffect(() => {
-    if (driverMarkerRef.current && driverLat && driverLng) {
-      driverMarkerRef.current.setLatLng([driverLat, driverLng]);
+    if (driverMarkerRef.current && driverLat && driverLng && Number(driverLat) !== 0) {
+      const latNum = Number(driverLat);
+      const lngNum = Number(driverLng);
+      driverMarkerRef.current.setLatLng([latNum, lngNum]);
 
-      if (prevLngRef.current !== null && prevLngRef.current !== driverLng) {
+      if (prevLngRef.current !== null && prevLngRef.current !== lngNum) {
         const markerEl = driverMarkerRef.current.getElement?.();
         const imgEl = markerEl?.querySelector?.('.anterin-scooter-img') as HTMLElement | null;
         if (imgEl) {
-          const movingRight = driverLng > prevLngRef.current;
+          const movingRight = lngNum > prevLngRef.current;
           imgEl.style.transform = `scaleX(${movingRight ? -1 : 1})`;
         }
       }
-      prevLngRef.current = driverLng;
+      prevLngRef.current = lngNum;
     }
   }, [driverLat, driverLng]);
 
-  // Bersihkan peta saat komponen di-unmount
   useEffect(() => {
     return () => {
       if (mapRef.current) {
@@ -305,9 +335,7 @@ export default function DriverRouteMap({
     };
   }, []);
 
-  if (!merchantLat || !merchantLng || !customerLat || !customerLng) {
-    return null;
-  }
+  const navMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${endLat},${endLng}`;
 
   return (
     <div className="relative z-0 rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100">
@@ -316,17 +344,41 @@ export default function DriverRouteMap({
           transition: transform 0.6s linear !important;
         }
       `}</style>
-      {routeInfo && (
-        <div className="bg-zinc-950 text-white px-3.5 py-2 text-[11px] font-bold flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
-            <Navigation className="w-3.5 h-3.5 text-red-500" />
-            Rute Jalan: {routeInfo.distanceKm} km
+
+      <div className="bg-zinc-950 text-white px-3.5 py-2 text-[11px] font-bold flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 truncate">
+          <Navigation className="w-3.5 h-3.5 text-red-500 shrink-0" />
+          <span className="truncate">
+            {isGoingToMerchant ? 'Rute ke Resto' : 'Rute ke Pembeli'}
+            {routeInfo ? `: ${routeInfo.distanceKm} km` : ''}
           </span>
-          <span className="flex items-center gap-1 text-green-400">
-            <Clock className="w-3.5 h-3.5" /> ~{routeInfo.durationMin} mnt
-          </span>
+        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {routeInfo && (
+            <span className="flex items-center gap-1 text-emerald-400">
+              <Clock className="w-3.5 h-3.5" /> ~{routeInfo.durationMin} mnt
+            </span>
+          )}
+          <a
+            href={navMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-600 hover:bg-red-700 text-white text-[10px] font-extrabold transition"
+          >
+            <span>Maps</span>
+            <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
+      </div>
+
+      {!hasExactCoords && (
+        <div className="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-[10px] font-bold text-amber-800 flex items-center gap-1.5">
+          <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+          <span>Titik koordinat resto/pembeli belum disetel di database (menampilkan area sekitar).</span>
         </div>
       )}
+
       <div ref={containerRef} className="w-full h-56 z-0" />
     </div>
   );

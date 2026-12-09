@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +27,8 @@ import {
   Navigation,
   PackageCheck,
   Route,
+  Timer,
+  CalendarClock,
 } from 'lucide-react';
 
 interface OrderDetailItem {
@@ -47,6 +49,7 @@ interface OrderDetailData {
   driver_id?: string | null;
   status: string;
   cancel_reason?: string | null;
+  created_at: string;
   delivery_address: string;
   delivery_lat?: number | null;
   delivery_lng?: number | null;
@@ -80,6 +83,8 @@ interface OrderDetailData {
   order_items?: OrderDetailItem[];
 }
 
+const MERCHANT_CONFIRM_TIMEOUT_SECONDS = 300;
+
 function calculateDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -107,6 +112,8 @@ function OrderTrackingDetailContent() {
   const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
   const [confirmingComplete, setConfirmingComplete] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState<number>(MERCHANT_CONFIRM_TIMEOUT_SECONDS);
+  const autoExpireCalledRef = useRef(false);
 
   const [modal, setModal] = useState<{
     isOpen: boolean;
@@ -265,6 +272,37 @@ function OrderTrackingDetailContent() {
     };
   }, [order?.driver_id]);
 
+  // Timer 5 menit menunggu konfirmasi resto (Tahap 2)
+  useEffect(() => {
+    if (!order || order.status !== 'pending_merchant') return;
+
+    const tick = async () => {
+      const elapsed = Math.floor((Date.now() - new Date(order.created_at).getTime()) / 1000);
+      const remaining = Math.max(0, MERCHANT_CONFIRM_TIMEOUT_SECONDS - elapsed);
+      setSecondsLeft(remaining);
+
+      if (remaining === 0 && !autoExpireCalledRef.current) {
+        autoExpireCalledRef.current = true;
+        await supabase
+          .from('orders')
+          .update({
+            status: 'cancelled',
+            cancel_reason: 'Batas waktu konfirmasi resto (5 menit) telah habis',
+          })
+          .eq('id', order.id)
+          .eq('status', 'pending_merchant');
+        void loadOrderDetail(true);
+      }
+    };
+
+    void tick();
+    const interval = setInterval(() => {
+      void tick();
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [order, loadOrderDetail]);
+
   const handleConfirmReceived = () => {
     if (!order) return;
     setModal({
@@ -293,11 +331,14 @@ function OrderTrackingDetailContent() {
 
   const handleCancelOrder = () => {
     if (!order) return;
+    const isCod = order.payment_method?.toLowerCase() === 'cod';
     setModal({
       isOpen: true,
       variant: 'warning',
       title: 'Batalkan Pesanan?',
-      message: 'Pesanan masih menunggu konfirmasi toko. Yakin ingin membatalkannya?',
+      message: isCod
+        ? 'Pesanan masih menunggu konfirmasi resto. Yakin ingin membatalkannya?'
+        : 'Pesanan masih menunggu konfirmasi resto. Dana non-tunai kamu akan otomatis dikembalikan ke saldo.',
       confirmText: 'Ya, Batalkan',
       cancelText: 'Tidak',
       onConfirm: async () => {
@@ -373,10 +414,10 @@ function OrderTrackingDetailContent() {
   }
 
   const steps = [
-    { key: 'pending_merchant', label: 'Menunggu Konfirmasi Toko', short: 'Konfirmasi', icon: Store },
-    { key: 'finding_driver', label: 'Toko Memproses & Mencari Kurir', short: 'Diproses', icon: ChefHat },
-    { key: 'driver_assigned', label: 'Kurir Menuju ke Toko', short: 'Ke Toko', icon: Bike },
-    { key: 'delivering', label: 'Pesanan Sedang Diantar Kurir', short: 'Diantar', icon: Navigation },
+    { key: 'pending_merchant', label: 'Menunggu Konfirmasi Resto', short: 'Konfirmasi', icon: Store },
+    { key: 'finding_driver', label: 'Resto Masak & Cari Kurir', short: 'Cari Kurir', icon: ChefHat },
+    { key: 'driver_assigned', label: 'Kurir Menuju ke Resto', short: 'Ke Resto', icon: Bike },
+    { key: 'delivering', label: 'Pesanan Sedang Diantar', short: 'Diantar', icon: Navigation },
     { key: 'completed', label: 'Pesanan Selesai Diterima', short: 'Selesai', icon: PackageCheck },
   ];
 
@@ -402,6 +443,21 @@ function OrderTrackingDetailContent() {
   const driverPhone = driverProfile?.phone || '';
   const waPhone = driverPhone.replace(/^0/, '62').replace(/[^0-9]/g, '');
 
+  const isCod = order.payment_method?.toLowerCase() === 'cod';
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = secondsLeft % 60;
+  const countdownText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  const orderDate = new Date(order.created_at);
+  const formattedDateTime = `${orderDate.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })} • ${orderDate.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })}`;
+
   return (
     <div className="min-h-screen bg-anterin-canvas pb-12 animate-page-enter">
       {/* Top Bar Navigasi Putih Bersih */}
@@ -419,8 +475,10 @@ function OrderTrackingDetailContent() {
               <h1 className="text-sm font-extrabold text-[#1F1F1F] truncate">
                 Lacak Pengantaran
               </h1>
-              <p className="text-[10px] text-zinc-500">
-                Order #{order.id.slice(0, 8).toUpperCase()}
+              <p className="text-[10px] text-zinc-500 flex items-center gap-1">
+                <span>#{order.id.slice(0, 8).toUpperCase()}</span>
+                <span>•</span>
+                <span>{formattedDateTime}</span>
               </p>
             </div>
           </div>
@@ -456,18 +514,18 @@ function OrderTrackingDetailContent() {
                   Status Terkini
                 </p>
                 <p className="text-sm sm:text-base font-extrabold text-[#1F1F1F] truncate">
-                  {order.status === 'pending_merchant' && 'Menunggu Toko Menerima Pesanan...'}
+                  {order.status === 'pending_merchant' && 'Menunggu Konfirmasi Resto...'}
                   {order.status === 'finding_driver' && 'Mencari Kurir Terdekat untukmu...'}
-                  {order.status === 'driver_assigned' && 'Kurir Sedang Menuju ke Toko'}
+                  {order.status === 'driver_assigned' && 'Kurir Menuju Resto & Pesanan Dimasak'}
                   {(order.status === 'picked_up' || order.status === 'delivering') &&
-                    'Kurir Sedang Dalam Perjalanan!'}
+                    'Pesanan Sedang Diantar ke Lokasimu!'}
                   {order.status === 'completed' && 'Pesanan Telah Tiba & Selesai!'}
                 </p>
                 {storeToCustomerKm !== null && (
                   <p className="text-[11px] text-zinc-600 flex items-center gap-1 pt-0.5">
                     <Route className="w-3 h-3 text-[#E60023] shrink-0" />
                     <span>
-                      Jarak Toko ke Tujuan: <strong>{storeToCustomerKm.toFixed(1)} km</strong>
+                      Jarak Resto ke Tujuan: <strong>{storeToCustomerKm.toFixed(1)} km</strong>
                       {driverToCustomerKm !== null && order.status !== 'completed' && (
                         <>
                           {' '}
@@ -487,6 +545,30 @@ function OrderTrackingDetailContent() {
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* BANNER TIMER KONFIRMASI RESTO (TAHAP 2) */}
+        {order.status === 'pending_merchant' && (
+          <div className="bg-amber-50 border border-amber-200 p-4 rounded-3xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <Timer className="w-4.5 h-4.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-amber-950">
+                  Menunggu Resto Menerima Pesanan
+                </p>
+                <p className="text-[11px] text-amber-800">
+                  {isCod
+                    ? 'Otomatis dibatalkan jika resto tidak merespons.'
+                    : 'Dana non-tunai otomatis di-refund jika resto menolak atau waktu habis.'}
+                </p>
+              </div>
+            </div>
+            <span className="px-3 py-1.5 rounded-xl bg-amber-500 text-white font-mono text-xs font-black tabular-nums shrink-0">
+              {countdownText}
+            </span>
           </div>
         )}
 
@@ -563,6 +645,7 @@ function OrderTrackingDetailContent() {
               <h3 className="text-sm font-extrabold text-rose-900">Pesanan Dibatalkan</h3>
               <p className="text-xs text-rose-700 mt-0.5">
                 {order.cancel_reason || 'Pesanan ini telah dibatalkan.'}
+                {!isCod ? ' Dana pembayaranmu otomatis dikembalikan ke saldo.' : ''}
               </p>
             </div>
           </div>
@@ -577,7 +660,6 @@ function OrderTrackingDetailContent() {
               </span>
             </div>
 
-            {/* 5 Ikon Menyamping Sejajar + Garis Progres Horizontal */}
             <div className="relative pt-1">
               <div className="absolute left-[10%] right-[10%] top-5 h-1 bg-zinc-100 rounded-full" />
               <div
@@ -639,7 +721,7 @@ function OrderTrackingDetailContent() {
               </div>
             )}
 
-            {/* Tombol Batalkan jika belum dikonfirmasi toko */}
+            {/* Tombol Batalkan jika belum dikonfirmasi resto */}
             {order.status === 'pending_merchant' && (
               <div className="pt-1">
                 <button
@@ -673,11 +755,17 @@ function OrderTrackingDetailContent() {
               </div>
             </div>
 
-            {storeToCustomerKm !== null && (
-              <span className="px-2.5 py-1 rounded-xl bg-[#FFF5F6] border border-[#E60023]/20 text-[#E60023] text-[10px] font-extrabold shrink-0">
-                {storeToCustomerKm.toFixed(1)} km
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              {storeToCustomerKm !== null && (
+                <span className="px-2.5 py-0.5 rounded-xl bg-[#FFF5F6] border border-[#E60023]/20 text-[#E60023] text-[10px] font-extrabold">
+                  {storeToCustomerKm.toFixed(1)} km
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 font-semibold">
+                <CalendarClock className="w-3 h-3 text-sky-600" />
+                {formattedDateTime}
               </span>
-            )}
+            </div>
           </div>
 
           {/* Daftar Item Menu + Tombol Beri Rating setelah Pesanan Selesai */}

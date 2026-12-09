@@ -1,9 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { useEffect, useRef } from 'react';
 
 interface RealLeafletMapProps {
   merchantName: string;
@@ -14,77 +12,7 @@ interface RealLeafletMapProps {
   driverLat?: number | null;
   driverLng?: number | null;
   status: string;
-  onRouteLoaded?: (coords: [number, number][]) => void;
-}
-
-// Pin Ikon Vektor Toko (Penjual) - Merah ANTERiN
-const storeIcon = L.divIcon({
-  className: 'custom-map-pin',
-  html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translateY(-6px);">
-    <div style="background:#E60023;color:#ffffff;width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(230,0,35,0.35);">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
-        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-        <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
-        <path d="M2 7h20"/>
-        <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>
-      </svg>
-    </div>
-    <span style="margin-top:2px;background:#E60023;color:#ffffff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.2);">Toko</span>
-  </div>`,
-  iconSize: [44, 52],
-  iconAnchor: [22, 24],
-});
-
-// Pin Ikon Vektor Rumah (Pembeli) - Hijau ANTERiN
-const customerIcon = L.divIcon({
-  className: 'custom-map-pin',
-  html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translateY(-6px);">
-    <div style="background:#2ECC71;color:#ffffff;width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(46,204,113,0.35);">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-      </svg>
-    </div>
-    <span style="margin-top:2px;background:#15803d;color:#ffffff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.2);">Rumah</span>
-  </div>`,
-  iconSize: [48, 52],
-  iconAnchor: [24, 24],
-});
-
-// Pin Ikon Vektor Motor (Kurir)
-const driverIcon = L.divIcon({
-  className: 'custom-map-pin',
-  html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translateY(-8px);">
-    <div style="position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;">
-      <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(230,0,35,0.35);animation:ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
-      <div style="position:relative;background:#ffffff;color:#E60023;width:38px;height:38px;border-radius:9999px;display:flex;align-items:center;justify-content:center;border:2.5px solid #E60023;box-shadow:0 6px 14px rgba(0,0,0,0.25);">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="18.5" cy="17.5" r="3.5"/>
-          <circle cx="5.5" cy="17.5" r="3.5"/>
-          <circle cx="15" cy="5" r="1"/>
-          <path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
-        </svg>
-      </div>
-    </div>
-    <span style="margin-top:1px;background:#1F1F1F;color:#ffffff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">Kurir</span>
-  </div>`,
-  iconSize: [48, 58],
-  iconAnchor: [24, 26],
-});
-
-function FitBoundsController({ points }: { points: [number, number][] }) {
-  const map = useMap();
-  const pointsKey = JSON.stringify(points);
-
-  useEffect(() => {
-    const parsedPoints: [number, number][] = JSON.parse(pointsKey);
-    if (parsedPoints.length === 0) return;
-    const bounds = L.latLngBounds(parsedPoints);
-    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 16 });
-  }, [map, pointsKey]);
-
-  return null;
+  onRouteLoaded?: (coords: [number, number][], distanceKm?: number, durationMin?: number) => void;
 }
 
 export default function RealLeafletMap({
@@ -98,95 +26,342 @@ export default function RealLeafletMap({
   status,
   onRouteLoaded,
 }: RealLeafletMapProps) {
-  const [routeCoords, setRouteCoords] = useState<[number, number][]>([
-    [merchantLat, merchantLng],
-    [customerLat, customerLng],
-  ]);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<any>(null);
+  const driverMarkerRef = useRef<any>(null);
+  const prevLngRef = useRef<number | null>(null);
+  const routeKeyRef = useRef<string>('');
+  const onRouteLoadedRef = useRef(onRouteLoaded);
+  const latestDriverPosRef = useRef<{ lat?: number | null; lng?: number | null }>({
+    lat: driverLat,
+    lng: driverLng,
+  });
 
   useEffect(() => {
-    const controller = new AbortController();
-    const fetchRoadRoute = async () => {
-      try {
-        const res = await fetch(
-          `https://router.project-osrm.org/route/v1/driving/${merchantLng},${merchantLat};${customerLng},${customerLat}?overview=full&geometries=geojson`,
-          { signal: controller.signal }
-        );
-        const data = await res.json();
-        if (data?.routes?.[0]?.geometry?.coordinates) {
-          const latLngs: [number, number][] = data.routes[0].geometry.coordinates.map(
-            (coord: [number, number]) => [coord[1], coord[0]]
-          );
-          setRouteCoords(latLngs);
-          onRouteLoaded?.(latLngs);
+    onRouteLoadedRef.current = onRouteLoaded;
+  }, [onRouteLoaded]);
+
+  useEffect(() => {
+    latestDriverPosRef.current = { lat: driverLat, lng: driverLng };
+  }, [driverLat, driverLng]);
+
+  const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY || '';
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!containerRef.current) return;
+
+    const currentRouteKey = `${status}-${merchantLat},${merchantLng}-${customerLat},${customerLng}`;
+    if (routeKeyRef.current === currentRouteKey && mapRef.current) return;
+    routeKeyRef.current = currentRouteKey;
+
+    const isGoingToMerchant = status === 'driver_assigned';
+
+    const initMap = async () => {
+      const L = (await import('leaflet')).default;
+
+      if (!document.getElementById('leaflet-css-cdn')) {
+        const link = document.createElement('link');
+        link.id = 'leaflet-css-cdn';
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(link);
+      }
+
+      if (cancelled || !containerRef.current) return;
+
+      if (mapRef.current) {
+        try {
+          mapRef.current.remove();
+        } catch {
+          // Aman
         }
-      } catch {
-        const fallback: [number, number][] = [
+        mapRef.current = null;
+        driverMarkerRef.current = null;
+      }
+
+      const map = L.map(containerRef.current, {
+        zoomControl: true,
+        attributionControl: false,
+      }).setView([merchantLat, merchantLng], 15);
+
+      mapRef.current = map;
+
+      // Tile peta Geoapify (fallback ke OSM jika key kosong)
+      const tileUrl = apiKey
+        ? `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${apiKey}`
+        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+      L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
+
+      // 1. Pin Toko
+      const merchantIcon = L.divIcon({
+        className: '',
+        html: `
+          <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
+            <div style="position:relative;width:36px;height:36px;border-radius:9999px;background:linear-gradient(135deg,#ef4444,#b91c1c);border:3px solid #ffffff;box-shadow:0 6px 14px rgba(220,38,38,0.45);display:flex;align-items:center;justify-content:center;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l2.4-4.8A2 2 0 0 1 7.2 3h9.6a2 2 0 0 1 1.8 1.2L21 9"/>
+                <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>
+              </svg>
+            </div>
+            <span style="margin-top:3px;background:#09090b;color:#ffffff;font-size:9px;font-weight:800;letter-spacing:0.03em;padding:2px 7px;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.3);white-space:nowrap;">
+              TOKO
+            </span>
+          </div>
+        `,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+      L.marker([merchantLat, merchantLng], { icon: merchantIcon })
+        .addTo(map)
+        .bindPopup(`<b>${merchantName}</b><br/><small>Titik Penjemputan Toko</small>`);
+
+      // 2. Pin Pembeli
+      const customerIcon = L.divIcon({
+        className: '',
+        html: `
+          <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
+            <div style="position:relative;width:36px;height:36px;border-radius:9999px;background:linear-gradient(135deg,#22c55e,#15803d);border:3px solid #ffffff;box-shadow:0 6px 14px rgba(22,163,74,0.45);display:flex;align-items:center;justify-content:center;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5"/>
+                <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/>
+                <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"/>
+              </svg>
+            </div>
+            <span style="margin-top:3px;background:#ffffff;color:#15803d;border:1px solid #bbf7d0;font-size:9px;font-weight:800;letter-spacing:0.03em;padding:2px 7px;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.18);white-space:nowrap;">
+              PEMBELI
+            </span>
+          </div>
+        `,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+      L.marker([customerLat, customerLng], { icon: customerIcon })
+        .addTo(map)
+        .bindPopup('<b>Lokasi Pengantaran Kamu</b>');
+
+      // 3. Pin Maskot Skuter Kurir ANTERiN Live
+      const initLat = latestDriverPosRef.current.lat;
+      const initLng = latestDriverPosRef.current.lng;
+      const showDriver =
+        Boolean(initLat && initLng) &&
+        ['driver_assigned', 'picked_up', 'delivering', 'completed'].includes(status);
+
+      if (showDriver && initLat && initLng) {
+        prevLngRef.current = initLng;
+        const initialFlip = customerLng > initLng ? -1 : 1;
+
+        const motorIcon = L.divIcon({
+          className: 'anterin-motor-marker',
+          html: `
+            <div style="position:relative;width:54px;height:54px;transform:translate(-27px,-44px);display:flex;align-items:center;justify-content:center;">
+              <span style="position:absolute;bottom:2px;width:34px;height:14px;border-radius:9999px;background:rgba(220,38,38,0.35);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+              <img
+                src="/images/kurir-skuter.png"
+                alt="Kurir ANTERiN"
+                class="anterin-scooter-img"
+                style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.38));transform:scaleX(${initialFlip});transition:transform 0.3s ease;"
+              />
+            </div>
+          `,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+
+        driverMarkerRef.current = L.marker([initLat, initLng], {
+          icon: motorIcon,
+          zIndexOffset: 1000,
+        })
+          .addTo(map)
+          .bindPopup('<b>Kurir ANTERiN</b><br/><small>Sedang dalam perjalanan</small>');
+      }
+
+      // 4. Rute Jalan (Utama: Geoapify Motorcycle, Cadangan: OSRM)
+      let routeCoords: [number, number][] = [];
+      let distKm: number | undefined;
+      let durMin: number | undefined;
+
+      if (apiKey) {
+        try {
+          const controller = new AbortController();
+          const t = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(
+            `https://api.geoapify.com/v1/routing?waypoints=${merchantLat},${merchantLng}|${customerLat},${customerLng}&mode=motorcycle&apiKey=${apiKey}`,
+            { signal: controller.signal }
+          );
+          clearTimeout(t);
+
+          if (res.ok) {
+            const json = await res.json();
+            const feature = json?.features?.[0];
+            if (feature) {
+              distKm = Number(((feature.properties?.distance || 0) / 1000).toFixed(1));
+              durMin = Math.max(1, Math.round((feature.properties?.time || 0) / 60));
+
+              const geom = feature.geometry;
+              if (geom?.type === 'MultiLineString' && Array.isArray(geom.coordinates)) {
+                routeCoords = geom.coordinates
+                  .flat()
+                  .map((c: [number, number]) => [c[1], c[0]]);
+              } else if (geom?.type === 'LineString' && Array.isArray(geom.coordinates)) {
+                routeCoords = geom.coordinates.map((c: [number, number]) => [c[1], c[0]]);
+              }
+            }
+          }
+        } catch {
+          // Lanjut ke OSRM
+        }
+      }
+
+      if (routeCoords.length === 0) {
+        try {
+          const controller = new AbortController();
+          const t = setTimeout(() => controller.abort(), 5000);
+          const osrmRes = await fetch(
+            `https://router.project-osrm.org/route/v1/driving/${merchantLng},${merchantLat};${customerLng},${customerLat}?overview=full&geometries=geojson`,
+            { signal: controller.signal }
+          );
+          clearTimeout(t);
+
+          if (osrmRes.ok) {
+            const osrmJson = await osrmRes.json();
+            const route = osrmJson?.routes?.[0];
+            if (route?.geometry?.coordinates?.length) {
+              distKm = Number(((route.distance || 0) / 1000).toFixed(1));
+              durMin = Math.max(1, Math.round((route.duration || 0) / 60));
+              routeCoords = route.geometry.coordinates.map((c: [number, number]) => [
+                c[1],
+                c[0],
+              ]);
+            }
+          }
+        } catch {
+          // Fallback garis lurus
+        }
+      }
+
+      if (routeCoords.length === 0) {
+        routeCoords = [
           [merchantLat, merchantLng],
           [customerLat, customerLng],
         ];
-        setRouteCoords(fallback);
-        onRouteLoaded?.(fallback);
       }
+
+      if (cancelled || !mapRef.current) return;
+
+      onRouteLoadedRef.current?.(routeCoords, distKm, durMin);
+
+      L.polyline(routeCoords, {
+        color: '#ffffff',
+        weight: 7,
+        opacity: 0.9,
+      }).addTo(map);
+
+      const mainLine = L.polyline(routeCoords, {
+        color: isGoingToMerchant ? '#dc2626' : '#16a34a',
+        weight: 4.5,
+        opacity: 0.95,
+      }).addTo(map);
+
+      const bounds = mainLine.getBounds();
+      bounds.extend([merchantLat, merchantLng]);
+      bounds.extend([customerLat, customerLng]);
+      if (showDriver && initLat && initLng) {
+        bounds.extend([initLat, initLng]);
+      }
+      map.fitBounds(bounds, { padding: [48, 48] });
+
+      setTimeout(() => {
+        if (mapRef.current) {
+          mapRef.current.invalidateSize();
+        }
+      }, 250);
     };
 
-    void fetchRoadRoute();
-    return () => controller.abort();
-  }, [merchantLat, merchantLng, customerLat, customerLng, onRouteLoaded]);
+    void initMap();
 
-  const hasDriverCoords = Boolean(driverLat && driverLng);
-  const showDriver =
-    hasDriverCoords && ['driver_assigned', 'picked_up', 'delivering', 'completed'].includes(status);
+    return () => {
+      cancelled = true;
+    };
+  }, [apiKey, merchantName, merchantLat, merchantLng, customerLat, customerLng, status]);
 
-  const boundPoints: [number, number][] = [
-    [merchantLat, merchantLng],
-    [customerLat, customerLng],
-  ];
-  if (showDriver && driverLat && driverLng) {
-    boundPoints.push([driverLat, driverLng]);
-  }
+  // Geser maskot skuter & balik arah hadap kiri/kanan secara live
+  useEffect(() => {
+    const showDriver =
+      Boolean(driverLat && driverLng) &&
+      ['driver_assigned', 'picked_up', 'delivering', 'completed'].includes(status);
+
+    if (!mapRef.current || !showDriver || !driverLat || !driverLng) return;
+
+    const updateMarker = async () => {
+      const L = (await import('leaflet')).default;
+      if (!mapRef.current) return;
+
+      if (!driverMarkerRef.current) {
+        const initialFlip = customerLng > driverLng ? -1 : 1;
+        const motorIcon = L.divIcon({
+          className: 'anterin-motor-marker',
+          html: `
+            <div style="position:relative;width:54px;height:54px;transform:translate(-27px,-44px);display:flex;align-items:center;justify-content:center;">
+              <span style="position:absolute;bottom:2px;width:34px;height:14px;border-radius:9999px;background:rgba(220,38,38,0.35);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+              <img
+                src="/images/kurir-skuter.png"
+                alt="Kurir ANTERiN"
+                class="anterin-scooter-img"
+                style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.38));transform:scaleX(${initialFlip});transition:transform 0.3s ease;"
+              />
+            </div>
+          `,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+
+        driverMarkerRef.current = L.marker([driverLat, driverLng], {
+          icon: motorIcon,
+          zIndexOffset: 1000,
+        }).addTo(mapRef.current);
+      } else {
+        driverMarkerRef.current.setLatLng([driverLat, driverLng]);
+
+        if (prevLngRef.current !== null && prevLngRef.current !== driverLng) {
+          const markerEl = driverMarkerRef.current.getElement?.();
+          const imgEl = markerEl?.querySelector?.('.anterin-scooter-img') as HTMLElement | null;
+          if (imgEl) {
+            const movingRight = driverLng > prevLngRef.current;
+            imgEl.style.transform = `scaleX(${movingRight ? -1 : 1})`;
+          }
+        }
+      }
+
+      prevLngRef.current = driverLng;
+    };
+
+    void updateMarker();
+  }, [driverLat, driverLng, status, customerLng]);
+
+  useEffect(() => {
+    return () => {
+      if (mapRef.current) {
+        try {
+          mapRef.current.remove();
+        } catch {
+          // Aman
+        }
+        mapRef.current = null;
+      }
+    };
+  }, []);
 
   return (
-    <MapContainer
-      center={[merchantLat, merchantLng]}
-      zoom={15}
-      scrollWheelZoom={false}
-      className="w-full h-full z-0"
-    >
-      <TileLayer
-        attribution='&copy; OpenStreetMap'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-
-      <FitBoundsController points={boundPoints} />
-
-      <Polyline
-        positions={routeCoords}
-        pathOptions={{ color: '#E60023', weight: 5, opacity: 0.85 }}
-      />
-
-      <Marker position={[merchantLat, merchantLng]} icon={storeIcon}>
-        <Popup>
-          <strong>{merchantName}</strong>
-          <br />
-          Titik Penjemputan Toko
-        </Popup>
-      </Marker>
-
-      <Marker position={[customerLat, customerLng]} icon={customerIcon}>
-        <Popup>
-          <strong>Lokasi Pengantaran Kamu</strong>
-        </Popup>
-      </Marker>
-
-      {showDriver && driverLat && driverLng && (
-        <Marker position={[driverLat, driverLng]} icon={driverIcon}>
-          <Popup>
-            <strong>Kurir Pengantar</strong>
-            <br />
-            Sedang bergerak di rute pengantaran
-          </Popup>
-        </Marker>
-      )}
-    </MapContainer>
+    <div className="relative w-full h-full z-0">
+      <style>{`
+        .anterin-motor-marker {
+          transition: transform 0.6s linear !important;
+        }
+      `}</style>
+      <div ref={containerRef} className="w-full h-full z-0" />
+    </div>
   );
 }

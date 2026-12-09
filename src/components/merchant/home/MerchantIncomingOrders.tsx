@@ -1,18 +1,20 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Store,
-  ShoppingBag,
-  Clock,
-  CheckCircle2,
-  ChevronRight,
   Utensils,
-  PackageCheck,
-  Sparkles,
-  BellOff,
+  CheckCircle2,
+  Flame,
+  Lightbulb,
+  BellRing,
+  ShoppingBag,
+  Banknote,
+  QrCode,
+  Clock,
+  ChevronRight,
 } from 'lucide-react';
 
 export interface MerchantHomeOrderItem {
@@ -36,8 +38,17 @@ export interface MerchantHomeOrder {
   order_items?: MerchantHomeOrderItem[] | null;
 }
 
+export interface TopSellingProduct {
+  id: string;
+  name: string;
+  imageUrl?: string | null;
+  soldCount: number;
+  revenue: number;
+}
+
 interface MerchantIncomingOrdersProps {
   orders: MerchantHomeOrder[];
+  topProducts?: TopSellingProduct[];
   acceptingId: string | null;
   onAcceptOrder: (order: MerchantHomeOrder) => void;
 }
@@ -46,158 +57,267 @@ const EMPTY_ORDER_ICON_SRC = '/images/merchant/orders-empty.png';
 
 export default function MerchantIncomingOrders({
   orders,
+  topProducts = [],
   acceptingId,
   onAcceptOrder,
 }: MerchantIncomingOrdersProps) {
   const [imgError, setImgError] = useState(false);
 
-  const pendingOrders = orders.filter((o) => o.status === 'pending_merchant');
+  const incomingOrders = orders.filter((o) => o.status === 'pending_merchant');
 
   return (
-    <div
-      id="pesanan-masuk"
-      className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-xs space-y-4"
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-            <Store className="w-4 h-4" />
-          </span>
-          <div>
-            <h2 className="font-extrabold text-zinc-950 text-sm sm:text-base leading-none">
-              Antrean Pesanan ({pendingOrders.length})
-            </h2>
-            <p className="text-[10px] font-semibold text-zinc-400 mt-1">
-              Konfirmasi pesanan untuk memanggil kurir
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/merchant/orders"
-          className="px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/70 text-[11px] font-extrabold text-zinc-700 flex items-center gap-0.5 transition"
-        >
-          <span>Semua</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      {pendingOrders.length === 0 ? (
-        <div className="py-7 px-4 rounded-2xl bg-emerald-50/40 border border-dashed border-emerald-200/80 flex flex-col items-center text-center">
-          {!imgError ? (
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2.5">
-              <Image
-                src={EMPTY_ORDER_ICON_SRC}
-                alt="Belum ada antrean pesanan baru"
-                fill
-                unoptimized
-                sizes="112px"
-                onError={() => setImgError(true)}
-                className="object-contain drop-shadow-[0_8px_14px_rgba(16,185,129,0.16)]"
-              />
-            </div>
-          ) : (
-            <div className="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center mb-3 shadow-lg shadow-emerald-500/25">
-              <ShoppingBag className="w-10 h-10 stroke-[2.2]" />
-              <span className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-amber-400 text-zinc-950 flex items-center justify-center ring-2 ring-white shadow-xs">
-                <Sparkles className="w-4 h-4" />
-              </span>
-            </div>
-          )}
-
-          <p className="text-sm font-extrabold text-zinc-900 inline-flex items-center gap-1.5">
-            <BellOff className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Belum ada antrean pesanan baru</span>
-          </p>
-
-          <p className="text-xs text-zinc-500 font-medium mt-1.5 max-w-xs leading-relaxed inline-flex items-start justify-center gap-1.5">
-            <span>
-              Pastikan stok menu di katalog selalu update agar pelanggan mudah memesan.
+    <div className="space-y-3.5">
+      {/* 1. PESANAN MASUK */}
+      <div
+        id="pesanan-masuk"
+        className="bg-white rounded-3xl p-4 sm:p-5 border border-zinc-200/80 shadow-2xs space-y-3.5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
+              <BellRing className="w-4.5 h-4.5" />
             </span>
-          </p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-extrabold text-zinc-950 truncate">
+                  Pesanan Masuk
+                </h2>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-black tabular-nums ${
+                    incomingOrders.length > 0
+                      ? 'bg-rose-600 text-white shadow-2xs'
+                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  }`}
+                >
+                  {incomingOrders.length}
+                </span>
+              </div>
+              <p className="text-[11px] text-zinc-500 font-medium truncate">
+                Konfirmasi pesanan baru untuk memanggil kurir
+              </p>
+            </div>
+          </div>
 
           <Link
-            href="/merchant/products"
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200/90 text-[11px] font-extrabold shadow-2xs transition active:scale-95"
+            href="/merchant/orders"
+            className="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-0.5 shrink-0"
           >
-            <PackageCheck className="w-4 h-4 text-emerald-600" />
-            <span>Cek &amp; Update Stok Menu</span>
+            <span>Semua Order</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-      ) : (
-        <div className="space-y-3">
-          {pendingOrders.map((o) => {
-            const subtotal = o.subtotal_amount ?? o.subtotal ?? 0;
-            const isCod = o.payment_method?.toLowerCase() === 'cod';
-            const isBusy = acceptingId === o.id;
 
-            return (
-              <div
-                key={o.id}
-                className="p-4 bg-zinc-50/60 hover:bg-white border border-zinc-200/90 hover:border-emerald-400 rounded-2xl space-y-3 transition"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="font-extrabold text-sm text-zinc-950">
-                        {o.profiles?.full_name || 'Pelanggan'}
-                      </p>
-                      <span
-                        className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${
-                          isCod
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-100 text-emerald-800'
-                        }`}
-                      >
-                        {!isCod ? 'Non-Tunai' : 'COD Tunai'}
-                      </span>
+        {incomingOrders.length === 0 ? (
+          <div className="py-7 px-4 rounded-2xl bg-zinc-50/80 border border-dashed border-zinc-200 flex flex-col items-center text-center">
+            {!imgError ? (
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2.5">
+                <Image
+                  src={EMPTY_ORDER_ICON_SRC}
+                  alt="Belum ada pesanan masuk"
+                  fill
+                  unoptimized
+                  sizes="112px"
+                  onError={() => setImgError(true)}
+                  className="object-contain"
+                />
+              </div>
+            ) : (
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center mb-2.5">
+                <ShoppingBag className="w-6 h-6" />
+              </div>
+            )}
+
+            <p className="text-sm font-extrabold text-zinc-900">
+              Belum ada pesanan masuk
+            </p>
+            <p className="text-xs text-zinc-500 max-w-xs mx-auto leading-relaxed mt-1">
+              Pesanan baru dari pelanggan akan langsung muncul di sini untuk segera Anda terima.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {incomingOrders.map((o) => {
+              const subtotal = o.subtotal_amount ?? o.subtotal ?? 0;
+              const firstItemImage = o.order_items?.[0]?.products?.image_url;
+              const isCod = o.payment_method?.toLowerCase() === 'cod';
+              const isBusy = acceptingId === o.id;
+
+              return (
+                <div
+                  key={o.id}
+                  className="p-3.5 rounded-2xl bg-amber-50/35 border border-amber-300/80 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      {firstItemImage ? (
+                        <img
+                          src={firstItemImage}
+                          alt="Menu"
+                          className="w-12 h-12 rounded-2xl object-cover border border-zinc-200/80 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                          <Utensils className="w-5 h-5" />
+                        </div>
+                      )}
+
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-black text-zinc-900 font-mono">
+                            #ORD-{o.id.slice(0, 4).toUpperCase()}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
+                            Baru
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                              isCod
+                                ? 'bg-zinc-900 text-white'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {isCod ? (
+                              <>
+                                <Banknote className="w-3 h-3" /> COD
+                              </>
+                            ) : (
+                              <>
+                                <QrCode className="w-3 h-3" /> Transfer
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        <p className="text-xs sm:text-sm font-extrabold text-zinc-950 truncate">
+                          {o.profiles?.full_name || 'Pelanggan'}
+                        </p>
+
+                        <p className="text-[11px] text-zinc-500 font-medium inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-amber-600" />
+                          {new Date(o.created_at).toLocaleTimeString('id-ID', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[11px] font-semibold text-zinc-400 inline-flex items-center gap-1 mt-0.5">
-                      <Clock className="w-3 h-3" />
-                      Masuk pukul{' '}
-                      {new Date(o.created_at).toLocaleTimeString('id-ID', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+
+                    <div className="text-right shrink-0">
+                      <span className="text-[10px] font-bold text-zinc-400 block">
+                        Pendapatan
+                      </span>
+                      <p className="text-sm sm:text-base font-black text-emerald-600 tabular-nums">
+                        Rp {subtotal.toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {o.order_items?.map((item, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-zinc-200/90 text-xs font-bold text-zinc-800"
+                      >
+                        <span>{item.products?.name || 'Menu'}</span>
+                        <span className="text-emerald-700 font-black">×{item.quantity}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onAcceptOrder(o)}
+                    disabled={isBusy}
+                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-200 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{isBusy ? 'Memproses...' : 'Terima Pesanan Sekarang'}</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 2. MENU TERLARIS */}
+      {topProducts.length > 0 && (
+        <div className="rounded-3xl bg-[#161B2E] p-4 sm:p-5 text-white shadow-md space-y-3.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Flame className="w-4 h-4 text-amber-400" />
+              <h2 className="text-sm sm:text-base font-extrabold">Menu Terlaris</h2>
+            </div>
+            <Link
+              href="/merchant/products"
+              className="text-xs font-bold text-emerald-300 hover:text-emerald-200"
+            >
+              Lihat semua
+            </Link>
+          </div>
+
+          <div className="divide-y divide-white/10">
+            {topProducts.slice(0, 3).map((item, idx) => (
+              <div
+                key={item.id}
+                className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
+                      idx === 0
+                        ? 'bg-amber-400 text-zinc-950'
+                        : idx === 1
+                        ? 'bg-zinc-300 text-zinc-950'
+                        : 'bg-amber-700 text-white'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-10 h-10 rounded-xl object-cover border border-white/15 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                      <Utensils className="w-4 h-4 text-white/70" />
+                    </div>
+                  )}
+
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                      {item.name}
+                    </p>
+                    <p className="text-[11px] text-white/60 font-medium">
+                      {item.soldCount} terjual
                     </p>
                   </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] font-bold text-zinc-400 block">Pendapatan</span>
-                    <span className="text-sm font-black text-emerald-600">
-                      Rp {subtotal.toLocaleString('id-ID')}
-                    </span>
-                  </div>
                 </div>
 
-                {/* Daftar Item dalam Pill Tag Kasir */}
-                <div className="flex flex-wrap gap-1.5">
-                  {o.order_items?.map((item, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-zinc-200 text-xs font-bold text-zinc-800"
-                    >
-                      <Utensils className="w-3 h-3 text-emerald-600 shrink-0" />
-                      <span>{item.products?.name || 'Menu'}</span>
-                      <span className="text-emerald-700 font-black">×{item.quantity}</span>
-                    </span>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onAcceptOrder(o)}
-                  disabled={isBusy}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-200 disabled:text-zinc-500 text-white shadow-sm"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{isBusy ? 'Memproses Pesanan...' : 'Terima & Panggil Kurir'}</span>
-                </button>
+                <span className="text-xs font-extrabold text-emerald-400 tabular-nums shrink-0">
+                  Rp {item.revenue.toLocaleString('id-ID')}
+                </span>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       )}
+
+      {/* 3. TIPS SUKSES */}
+      <div className="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-3.5 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0">
+          <Lightbulb className="w-5 h-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-extrabold text-zinc-900">Tips Sukses</p>
+          <p className="text-[11px] text-zinc-600 leading-snug mt-0.5">
+            Pastikan foto menu menarik dan deskripsi lengkap untuk meningkatkan penjualan!
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

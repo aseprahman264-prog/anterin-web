@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import CustomModal, { ModalVariant } from '@/components/ui/CustomModal';
@@ -13,12 +13,46 @@ import MerchantOrderStats from './MerchantOrderStats';
 import MerchantOrderCard from './MerchantOrderCard';
 import MerchantTrackingModal from './MerchantTrackingModal';
 
+function playIncomingOrderChime() {
+  if (typeof window === 'undefined') return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const notes = [587.33, 880]; // D5 -> A5
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.16);
+      osc.stop(ctx.currentTime + idx * 0.16 + 0.36);
+    });
+  } catch {
+    // Abaikan jika browser memblokir autoplay audio sebelum interaksi pengguna
+  }
+}
+
 export default function MerchantOrdersClient() {
   const [merchant, setMerchant] = useState<MerchantInfo | null>(null);
   const [orders, setOrders] = useState<MerchantOrder[]>([]);
   const [filter, setFilter] = useState<OrderFilterType>('all');
   const [loading, setLoading] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
+  const soundEnabledRef = useRef(true);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   const [modal, setModal] = useState<{
     isOpen: boolean;
@@ -165,7 +199,15 @@ export default function MerchantOrdersClient() {
           table: 'orders',
           filter: `merchant_id=eq.${merchant.id}`,
         },
-        () => {
+        (payload) => {
+          const newStatus = (payload.new as { status?: string } | null)?.status;
+          if (
+            payload.eventType === 'INSERT' &&
+            newStatus === 'pending_merchant' &&
+            soundEnabledRef.current
+          ) {
+            playIncomingOrderChime();
+          }
           void fetchOrdersData(false);
         }
       )
@@ -196,10 +238,50 @@ export default function MerchantOrdersClient() {
     []
   );
 
+  // Tahap 2 -> Tahap 3: Penjual konfirmasi pesanan & memicu Auto-Dispatch pencarian kurir
   const acceptOrder = async (orderId: string) => {
-    await supabase.from('orders').update({ status: 'finding_driver' }).eq('id', orderId);
+    await supabase
+      .from('orders')
+      .update({
+        status: 'finding_driver',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', orderId)
+      .eq('status', 'pending_merchant');
+
     void fetchOrdersData(false);
   };
+
+  // Memicu ulang timestamp agar radar kurir online terdekat kembali memprioritaskan order ini
+  const retryDispatchDriver = async (orderId: string) => {
+    await supabase
+      .from('orders')
+      .update({
+        status: 'finding_driver',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', orderId)
+      .eq('status', 'finding_driver');
+
+    void fetchOrdersData(false);
+  };
+
+  // Auto-Cancel jika timer konfirmasi 5 menit habis
+  const handleAutoExpireOrder = useCallback(
+    async (orderId: string) => {
+      await supabase
+        .from('orders')
+        .update({
+          status: 'cancelled',
+          cancel_reason: 'Batas waktu konfirmasi resto (5 menit) telah habis',
+        })
+        .eq('id', orderId)
+        .eq('status', 'pending_merchant');
+
+      void fetchOrdersData(false);
+    },
+    [fetchOrdersData]
+  );
 
   const rejectOrder = (orderId: string) => {
     setModal({
@@ -207,7 +289,7 @@ export default function MerchantOrdersClient() {
       variant: 'danger',
       title: 'Tolak Pesanan Ini?',
       message:
-        'Pesanan akan dibatalkan dan pembeli akan mendapat pemberitahuan pembatalan dari toko.',
+        'Pesanan akan dibatalkan. Jika pembayaran non-tunai, dana pembeli otomatis dikembalikan ke saldo pembeli.',
       confirmText: 'Ya, Tolak Pesanan',
       cancelText: 'Batal',
       onConfirm: async () => {
@@ -216,7 +298,7 @@ export default function MerchantOrdersClient() {
           .from('orders')
           .update({
             status: 'cancelled',
-            cancel_reason: 'Pesanan ditolak oleh pihak toko (stok/operasional)',
+            cancel_reason: 'Pesanan ditolak oleh pihak penjual',
           })
           .eq('id', orderId)
           .eq('status', 'pending_merchant');
@@ -257,6 +339,8 @@ export default function MerchantOrdersClient() {
         filter={filter}
         onFilterChange={setFilter}
         onRefresh={() => void fetchOrdersData(true)}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((prev) => !prev)}
         totalCount={orders.length}
         pendingCount={pendingCount}
         findingCount={findingCount}
@@ -266,15 +350,15 @@ export default function MerchantOrdersClient() {
       />
 
       {filteredOrders.length === 0 ? (
-        <div className="bg-white p-10 rounded-2xl border border-zinc-200/85 text-center space-y-2 shadow-2xs">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-600 flex items-center justify-center mx-auto">
+        <div className="bg-white p-10 rounded-3xl border border-zinc-200/85 text-center space-y-2 shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-sky-50/80 border border-sky-200/80 text-sky-600 flex items-center justify-center mx-auto">
             <ShoppingBag className="w-6 h-6" />
           </div>
           <p className="text-sm font-extrabold text-zinc-900">
             Tidak ada pesanan pada filter ini
           </p>
           <p className="text-xs text-zinc-500">
-            Pesanan baru dari pelanggan akan muncul otomatis di sini.
+            Pesanan baru dari pelanggan akan muncul otomatis di sini dengan notifikasi suara.
           </p>
         </div>
       ) : (
@@ -285,6 +369,8 @@ export default function MerchantOrdersClient() {
               order={order}
               onAccept={acceptOrder}
               onReject={rejectOrder}
+              onAutoExpire={handleAutoExpireOrder}
+              onRetryDispatch={retryDispatchDriver}
               onTrack={(item) => setTrackingOrderId(item.id)}
             />
           ))}

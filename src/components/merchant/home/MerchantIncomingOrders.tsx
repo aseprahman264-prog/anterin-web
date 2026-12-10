@@ -86,7 +86,7 @@ export default function MerchantIncomingOrders({
                   className={`px-2 py-0.5 rounded-full text-[11px] font-black tabular-nums ${
                     incomingOrders.length > 0
                       ? 'bg-rose-600 text-white shadow-2xs'
-                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-[#E6F7E8] text-[#00AA13] border border-[#00AA13]/25'
                   }`}
                 >
                   {incomingOrders.length}
@@ -100,7 +100,7 @@ export default function MerchantIncomingOrders({
 
           <Link
             href="/merchant/orders"
-            className="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-0.5 shrink-0"
+            className="text-xs font-bold text-[#00AA13] hover:text-[#00880F] inline-flex items-center gap-0.5 shrink-0"
           >
             <span>Semua Order</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -108,26 +108,26 @@ export default function MerchantIncomingOrders({
         </div>
 
         {incomingOrders.length === 0 ? (
-          <div className="py-7 px-4 rounded-2xl bg-zinc-50/80 border border-dashed border-zinc-200 flex flex-col items-center text-center">
+          <div className="py-5 px-4 rounded-2xl bg-zinc-50/80 border border-dashed border-zinc-200 flex flex-col items-center text-center">
             {!imgError ? (
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-2.5">
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 -mt-2 mb-0 flex items-center justify-center overflow-visible">
                 <Image
                   src={EMPTY_ORDER_ICON_SRC}
                   alt="Belum ada pesanan masuk"
                   fill
                   unoptimized
-                  sizes="112px"
+                  sizes="144px"
                   onError={() => setImgError(true)}
-                  className="object-contain"
+                  className="object-contain scale-125 drop-shadow-[0_6px_10px_rgba(0,0,0,0.06)]"
                 />
               </div>
             ) : (
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center mb-2.5">
+              <div className="w-12 h-12 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center mb-2">
                 <ShoppingBag className="w-6 h-6" />
               </div>
             )}
 
-            <p className="text-sm font-extrabold text-zinc-900">
+            <p className="-mt-2 text-sm font-extrabold text-zinc-900">
               Belum ada pesanan masuk
             </p>
             <p className="text-xs text-zinc-500 max-w-xs mx-auto leading-relaxed mt-1">
@@ -156,7 +156,7 @@ export default function MerchantIncomingOrders({
                           className="w-12 h-12 rounded-2xl object-cover border border-zinc-200/80 shrink-0"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-2xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
                           <Utensils className="w-5 h-5" />
                         </div>
                       )}
@@ -173,7 +173,7 @@ export default function MerchantIncomingOrders({
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
                               isCod
                                 ? 'bg-zinc-900 text-white'
-                                : 'bg-emerald-100 text-emerald-800'
+                                : 'bg-[#E6F7E8] text-[#00AA13]'
                             }`}
                           >
                             {isCod ? (
@@ -206,7 +206,7 @@ export default function MerchantIncomingOrders({
                       <span className="text-[10px] font-bold text-zinc-400 block">
                         Pendapatan
                       </span>
-                      <p className="text-sm sm:text-base font-black text-emerald-600 tabular-nums">
+                      <p className="text-sm sm:text-base font-black text-[#00AA13] tabular-nums">
                         Rp {subtotal.toLocaleString('id-ID')}
                       </p>
                     </div>
@@ -219,7 +219,7 @@ export default function MerchantIncomingOrders({
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-zinc-200/90 text-xs font-bold text-zinc-800"
                       >
                         <span>{item.products?.name || 'Menu'}</span>
-                        <span className="text-emerald-700 font-black">×{item.quantity}</span>
+                        <span className="text-[#00AA13] font-black">×{item.quantity}</span>
                       </span>
                     ))}
                   </div>
@@ -228,7 +228,7 @@ export default function MerchantIncomingOrders({
                     type="button"
                     onClick={() => onAcceptOrder(o)}
                     disabled={isBusy}
-                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-200 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#00AA13] hover:bg-[#00880F] disabled:bg-zinc-200 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{isBusy ? 'Memproses...' : 'Terima Pesanan Sekarang'}</span>
@@ -250,7 +250,7 @@ export default function MerchantIncomingOrders({
             </div>
             <Link
               href="/merchant/products"
-              className="text-xs font-bold text-emerald-300 hover:text-emerald-200"
+              className="text-xs font-bold text-[#00AA13] hover:text-emerald-300"
             >
               Lihat semua
             </Link>

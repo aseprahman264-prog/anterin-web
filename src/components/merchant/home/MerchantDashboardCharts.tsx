@@ -106,24 +106,24 @@ export default function MerchantDashboardCharts({
     <div className="space-y-3.5">
       {/* 1. HERO CARD PUTIH BERSIH DENGAN WATERMARK ICON */}
       <div className="relative rounded-3xl bg-white p-5 border border-zinc-200/85 shadow-xs overflow-hidden">
-        {/* Watermark Ikon Halus */}
+        {/* Watermark Ikon Halus Hijau Gojek */}
         <Wallet
           aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -bottom-5 w-32 h-32 text-emerald-600/[0.045] -rotate-12"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-32 h-32 text-[#00AA13]/[0.055] -rotate-12"
         />
 
         <div className="relative z-10 grid grid-cols-2 divide-x divide-zinc-200/80">
           {/* Kolom Kiri: Total Penjualan Hari Ini */}
           <div className="pr-3.5 space-y-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-extrabold">
-              <Banknote className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25 text-[11px] font-extrabold">
+              <Banknote className="w-3.5 h-3.5 text-[#00AA13] shrink-0" />
               <span className="truncate">Penjualan Hari Ini</span>
             </span>
 
             {loading ? (
               <div className="h-8 w-32 rounded-xl bg-zinc-200/80 animate-pulse" />
             ) : (
-              <p className="text-xl sm:text-2xl font-black tracking-tight text-emerald-600 tabular-nums leading-tight truncate">
+              <p className="text-xl sm:text-2xl font-black tracking-tight text-[#00AA13] tabular-nums leading-tight truncate">
                 {formatRupiah(todayRevenue)}
               </p>
             )}
@@ -132,7 +132,7 @@ export default function MerchantDashboardCharts({
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                   growthPercent >= 0
-                    ? 'bg-emerald-100 text-emerald-700'
+                    ? 'bg-[#E6F7E8] text-[#00880F]'
                     : 'bg-rose-100 text-rose-700'
                 }`}
               >
@@ -160,46 +160,46 @@ export default function MerchantDashboardCharts({
               {loading ? (
                 <div className="h-8 w-32 rounded-xl bg-zinc-200/80 animate-pulse" />
               ) : (
-                <p className="text-xl sm:text-2xl font-black tracking-tight text-zinc-950 tabular-nums leading-tight truncate">
+                <p className="text-xl sm:text-2xl font-black tracking-tight text-[#1F1F1F] tabular-nums leading-tight truncate">
                   {formatRupiah(totalRevenue)}
                 </p>
               )}
             </div>
 
-            <p className="text-[11px] text-sky-700 font-semibold pt-0.5 truncate">
+            <p className="text-[11px] text-[#00880F] font-semibold pt-0.5 truncate">
               Pendapatan bersih toko
             </p>
           </div>
         </div>
       </div>
 
-      {/* 2. GRAFIK PERFORMA PENJUALAN DENGAN ICON PADA 7 HARI TERAKHIR & WATERMARK ICON */}
+      {/* 2. GRAFIK PERFORMA PENJUALAN DENGAN HIJAU GOJEK */}
       <div className="relative bg-white rounded-3xl p-4 sm:p-5 border border-zinc-200/80 shadow-2xs space-y-3 overflow-hidden">
         {/* Watermark Ikon Halus */}
         <TrendingUp
           aria-hidden="true"
-          className="pointer-events-none absolute -right-3 -top-3 w-28 h-28 text-indigo-600/[0.045] -rotate-6"
+          className="pointer-events-none absolute -right-3 -top-3 w-28 h-28 text-[#00AA13]/[0.055] -rotate-6"
         />
 
         <div className="relative z-10 flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200/70 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0 mt-0.5">
               <TrendingUp className="w-4.5 h-4.5" />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm sm:text-base font-extrabold text-zinc-950">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#1F1F1F]">
                   Performa Penjualan
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[10px] font-extrabold">
-                  <CalendarDays className="w-3 h-3 text-indigo-600 shrink-0" />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00880F] text-[10px] font-extrabold">
+                  <CalendarDays className="w-3 h-3 text-[#00AA13] shrink-0" />
                   <span>7 Hari Terakhir</span>
                 </span>
               </div>
               {loading ? (
                 <div className="h-6 w-32 rounded bg-zinc-200/80 animate-pulse mt-1" />
               ) : (
-                <p className="text-lg sm:text-xl font-black text-zinc-950 tabular-nums mt-0.5">
+                <p className="text-lg sm:text-xl font-black text-[#1F1F1F] tabular-nums mt-0.5">
                   {formatRupiah(weeklyTotal)}
                 </p>
               )}
@@ -214,8 +214,8 @@ export default function MerchantDashboardCharts({
           >
             <defs>
               <linearGradient id="merchantSalesArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10B981" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#10B981" stopOpacity="0.01" />
+                <stop offset="0%" stopColor="#00AA13" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#00AA13" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
@@ -235,7 +235,7 @@ export default function MerchantDashboardCharts({
             <path
               d={chartGeometry.linePath}
               fill="none"
-              stroke="#059669"
+              stroke="#00AA13"
               strokeWidth="2.75"
               strokeLinecap="round"
             />
@@ -253,7 +253,7 @@ export default function MerchantDashboardCharts({
                       y1={pt.y}
                       x2={pt.x}
                       y2={chartGeometry.height - 8}
-                      stroke="#059669"
+                      stroke="#00AA13"
                       strokeWidth="1.2"
                       strokeDasharray="3 3"
                     />
@@ -262,8 +262,8 @@ export default function MerchantDashboardCharts({
                     cx={pt.x}
                     cy={pt.y}
                     r={isPeak ? 4.5 : 3}
-                    fill={isPeak ? '#059669' : '#FFFFFF'}
-                    stroke="#059669"
+                    fill={isPeak ? '#00AA13' : '#FFFFFF'}
+                    stroke="#00AA13"
                     strokeWidth="2"
                   />
                 </g>

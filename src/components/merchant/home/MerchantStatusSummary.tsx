@@ -95,7 +95,7 @@ export default function MerchantStatusSummary({
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-x-2 gap-y-5">
+      <div className="grid grid-cols-4 gap-x-1.5 gap-y-4 sm:gap-x-3 sm:gap-y-5">
         {MERCHANT_GRID_MENUS.map((item) => {
           const badge = getBadgeCount(item.id);
           const { Icon: FallbackIcon, color } = getFallbackIconStyle(item.id);
@@ -103,25 +103,25 @@ export default function MerchantStatusSummary({
 
           const content = (
             <>
-              {/* Ikon 3D langsung melayang tanpa background kotak */}
-              <div className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center transition-transform duration-200 group-hover:scale-108 group-active:scale-95">
+              {/* Ikon 3D diperbesar & melayang tanpa background kotak */}
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center transition-transform duration-200 group-hover:scale-108 group-active:scale-95">
                 {!isFailed ? (
                   <Image
                     src={item.iconSrc}
                     alt={item.label}
-                    width={64}
-                    height={64}
+                    width={80}
+                    height={80}
                     unoptimized
                     onError={() => markFailed(item.id)}
-                    className="w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.08)]"
+                    className="w-full h-full object-contain scale-105 drop-shadow-[0_4px_8px_rgba(0,0,0,0.08)]"
                   />
                 ) : (
-                  <FallbackIcon className={`w-8 h-8 stroke-[2.1] ${color}`} />
+                  <FallbackIcon className={`w-9 h-9 stroke-[2.1] ${color}`} />
                 )}
 
                 {!loading && badge > 0 && (
                   <span
-                    className={`absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-black flex items-center justify-center ring-2 ring-white shadow-2xs ${
+                    className={`absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-black flex items-center justify-center ring-2 ring-white shadow-2xs ${
                       item.badgeColor || 'bg-[#E60023] text-white'
                     }`}
                   >
@@ -129,7 +129,7 @@ export default function MerchantStatusSummary({
                   </span>
                 )}
               </div>
-              <span className="text-[11px] font-extrabold text-[#1F1F1F] group-hover:text-[#00AA13] text-center leading-tight line-clamp-1 transition-colors">
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#1F1F1F] group-hover:text-[#00AA13] text-center leading-tight line-clamp-1 transition-colors">
                 {item.label}
               </span>
             </>
@@ -140,7 +140,7 @@ export default function MerchantStatusSummary({
               <a
                 key={item.id}
                 href={item.href}
-                className="group flex flex-col items-center gap-1.5"
+                className="group flex flex-col items-center gap-1"
               >
                 {content}
               </a>
@@ -151,7 +151,7 @@ export default function MerchantStatusSummary({
             <Link
               key={item.id}
               href={item.href}
-              className="group flex flex-col items-center gap-1.5"
+              className="group flex flex-col items-center gap-1"
             >
               {content}
             </Link>

@@ -22,6 +22,8 @@ import {
   X,
   UserCog,
   CalendarDays,
+  SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -56,7 +58,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     let isMounted = true;
 
-    // Pengaman agar loader tidak pernah nyangkut lebih dari 6 detik
     const safetyTimer = setTimeout(() => {
       if (isMounted) {
         setCheckingAuth(false);
@@ -185,10 +186,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       iconColor: 'text-[#E60023]',
     },
     {
+      href: '/admin/quick-actions',
+      label: 'Menu Cepat',
+      icon: Sparkles,
+      iconColor: 'text-[#2ECC71]',
+    },
+    {
       href: '/admin/merchants',
       label: 'Penjual',
       icon: Store,
       iconColor: 'text-[#E60023]',
+    },
+    {
+      href: '/admin/merchant-features',
+      label: 'Fitur Mitra',
+      icon: SlidersHorizontal,
+      iconColor: 'text-[#2ECC71]',
     },
     {
       href: '/admin/drivers',
@@ -230,12 +243,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const primaryMobileItems = [
     navItems[0], // Dashboard
-    navItems[1], // Penjual
-    navItems[2], // Kurir
-    navItems[4], // Pesanan
+    navItems[2], // Penjual
+    navItems[4], // Kurir
+    navItems[6], // Pesanan
   ];
 
   const isExtraMenuActive = [
+    '/admin/quick-actions',
+    '/admin/merchant-features',
     '/admin/customers',
     '/admin/finance',
     '/admin/broadcasts',

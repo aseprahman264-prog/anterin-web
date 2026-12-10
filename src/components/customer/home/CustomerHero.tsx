@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import {
@@ -22,11 +22,21 @@ export interface HeroBannerItem {
   show_text?: boolean;
 }
 
+export interface QuickActionItem {
+  id: string;
+  action_key: string;
+  top_label: string;
+  bottom_label: string;
+  badge?: string | null;
+  image_url?: string | null;
+}
+
 interface CustomerHeroProps {
   appName: string;
   logoUrl: string | null;
   tagline: string;
   banners?: HeroBannerItem[];
+  quickActions?: QuickActionItem[];
   loadingBanners?: boolean;
   user: SupabaseUser | null;
   avatarUrl?: string | null;
@@ -45,130 +55,85 @@ interface CustomerHeroProps {
 const DEFAULT_HERO_FOOD =
   'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=85';
 
-function QuickActionArt({ id }: { id: string }) {
-  switch (id) {
-    case 'nearest':
-      return (
-        <svg viewBox="0 0 48 48" className="w-10 h-10">
-          <path d="M8 14L19 10L29 14L40 10V36L29 40L19 36L8 40V14Z" fill="#A3E635" />
-          <path d="M19 10L29 14V40L19 36V10Z" fill="#84CC16" />
-          <path d="M8 25L40 21" stroke="#FEF9C3" strokeWidth="3.5" strokeLinecap="round" />
-          <path
-            d="M27 7C22.6 7 19 10.6 19 15C19 20.8 27 29 27 29C27 29 35 20.8 35 15C35 10.6 31.4 7 27 7Z"
-            fill="#E60023"
-          />
-          <circle cx="27" cy="15" r="3.2" fill="#FFFFFF" />
-        </svg>
-      );
-    case 'cheap_delivery':
-      return (
-        <svg viewBox="0 0 48 48" className="w-10 h-10">
-          <circle cx="14" cy="35" r="5" fill="#1F1F1F" />
-          <circle cx="14" cy="35" r="2" fill="#E4E4E7" />
-          <circle cx="35" cy="35" r="5" fill="#1F1F1F" />
-          <circle cx="35" cy="35" r="2" fill="#E4E4E7" />
-          <rect x="9" y="13" width="12" height="12" rx="3" fill="#FACC15" />
-          <path
-            d="M12 19L14.5 21.5L18.5 16.5"
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-          <path
-            d="M11 26H27L31 18H35L38 30H29L25 34H13L11 26Z"
-            fill="#E60023"
-          />
-          <rect x="28" y="13" width="7" height="4" rx="2" fill="#E60023" />
-        </svg>
-      );
-    case 'under_20k':
-      return (
-        <svg viewBox="0 0 48 48" className="w-10 h-10">
-          <circle cx="24" cy="25" r="16" fill="#E60023" />
-          <circle
-            cx="24"
-            cy="25"
-            r="12.5"
-            fill="none"
-            stroke="#FACC15"
-            strokeWidth="1.8"
-            strokeDasharray="3 2"
-          />
-          <text
-            x="24"
-            y="21"
-            textAnchor="middle"
-            fill="#FEF08A"
-            fontSize="6.5"
-            fontWeight="800"
-            fontFamily="sans-serif"
-          >
-            HEMAT
-          </text>
-          <text
-            x="24"
-            y="32"
-            textAnchor="middle"
-            fill="#2ECC71"
-            stroke="#FFFFFF"
-            strokeWidth="0.6"
-            fontSize="13"
-            fontWeight="900"
-            fontFamily="sans-serif"
-          >
-            50%
-          </text>
-        </svg>
-      );
-    case 'top_rated':
-      return (
-        <svg viewBox="0 0 48 48" className="w-10 h-10">
-          <circle cx="24" cy="14" r="7" fill="#F4F4F5" stroke="#D4D4D8" strokeWidth="1.5" />
-          <path d="M18 10L16 5L21 8Z" fill="#F4F4F5" stroke="#D4D4D8" strokeWidth="1.2" />
-          <path d="M30 10L32 5L27 8Z" fill="#F4F4F5" stroke="#D4D4D8" strokeWidth="1.2" />
-          <circle cx="21.5" cy="13.5" r="1.2" fill="#1F1F1F" />
-          <circle cx="26.5" cy="13.5" r="1.2" fill="#1F1F1F" />
-          <rect x="11" y="18" width="26" height="20" rx="4" fill="#E60023" />
-          <text
-            x="24"
-            y="32"
-            textAnchor="middle"
-            fill="#FFFFFF"
-            fontSize="13"
-            fontWeight="900"
-            fontFamily="sans-serif"
-          >
-            %
-          </text>
-        </svg>
-      );
-    default:
-      return (
-        <svg viewBox="0 0 48 48" className="w-10 h-10">
-          <rect x="9" y="16" width="30" height="22" rx="4" fill="#FCA5A5" />
-          <path d="M7 16L11 9H37L41 16H7Z" fill="#E60023" />
-          <rect x="15" y="24" width="8" height="14" rx="2" fill="#FFFFFF" />
-          <rect x="26" y="24" width="8" height="8" rx="2" fill="#2ECC71" />
-        </svg>
-      );
-  }
-}
+const FALLBACK_ICON_MAP: Record<string, string> = {
+  nearest: '/icons/nearest.png',
+  cheap_delivery: '/icons/cheap_delivery.png',
+  under_20k: '/icons/under_20k.png',
+  top_rated: '/icons/top_rated.png',
+  open_now: '/icons/open_now.png',
+};
 
-const QUICK_ACTIONS = [
-  { id: 'nearest', topLabel: 'Resto', bottomLabel: 'Terdekat', badge: null },
-  { id: 'cheap_delivery', topLabel: 'Ongkir', bottomLabel: 'MURAAAH', badge: null },
-  { id: 'under_20k', topLabel: 'Menu', bottomLabel: 'Hemat', badge: '-50%' },
-  { id: 'top_rated', topLabel: 'Serba', bottomLabel: 'Promo', badge: null },
-  { id: 'open_now', topLabel: 'Warung', bottomLabel: 'Buka', badge: null },
+const DEFAULT_QUICK_ACTIONS: QuickActionItem[] = [
+  {
+    id: 'default-1',
+    action_key: 'nearest',
+    top_label: 'Resto',
+    bottom_label: 'Terdekat',
+    badge: null,
+    image_url: '/icons/nearest.png',
+  },
+  {
+    id: 'default-2',
+    action_key: 'cheap_delivery',
+    top_label: 'Ongkir',
+    bottom_label: 'MURAAAH',
+    badge: null,
+    image_url: '/icons/cheap_delivery.png',
+  },
+  {
+    id: 'default-3',
+    action_key: 'under_20k',
+    top_label: 'Menu',
+    bottom_label: 'Hemat',
+    badge: '-50%',
+    image_url: '/icons/under_20k.png',
+  },
+  {
+    id: 'default-4',
+    action_key: 'top_rated',
+    top_label: 'Serba',
+    bottom_label: 'Promo',
+    badge: null,
+    image_url: '/icons/top_rated.png',
+  },
+  {
+    id: 'default-5',
+    action_key: 'open_now',
+    top_label: 'Warung',
+    bottom_label: 'Buka',
+    badge: null,
+    image_url: '/icons/open_now.png',
+  },
 ];
+
+function QuickActionArt({
+  actionKey,
+  imageUrl,
+  alt,
+}: {
+  actionKey: string;
+  imageUrl?: string | null;
+  alt: string;
+}) {
+  const src =
+    imageUrl || FALLBACK_ICON_MAP[actionKey] || FALLBACK_ICON_MAP.open_now;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className="w-16 h-16 sm:w-20 sm:h-20 scale-110 object-contain drop-shadow-sm transition-transform duration-200 group-hover:scale-115 pointer-events-none select-none"
+    />
+  );
+}
 
 export default function CustomerHero({
   appName,
   logoUrl,
   tagline,
   banners = [],
+  quickActions = [],
   loadingBanners = false,
   user,
   locationLabel,
@@ -181,6 +146,15 @@ export default function CustomerHero({
 }: CustomerHeroProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
 
+  // Ref untuk fitur geser (drag) mulus di HP maupun Desktop tanpa scrollbar
+  const quickScrollRef = useRef<HTMLDivElement | null>(null);
+  const dragState = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false,
+  });
+
   useEffect(() => {
     if (banners.length <= 1) return;
     const timer = setInterval(() => {
@@ -192,8 +166,37 @@ export default function CustomerHero({
   const activeBanner =
     banners.length > 0 ? banners[currentIdx % banners.length] : null;
 
+  const displayedQuickActions =
+    quickActions.length > 0 ? quickActions : DEFAULT_QUICK_ACTIONS;
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = quickScrollRef.current;
+    if (!el) return;
+    dragState.current = {
+      isDown: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = quickScrollRef.current;
+    if (!el || !dragState.current.isDown) return;
+    const x = e.pageX - el.offsetLeft;
+    const walk = x - dragState.current.startX;
+    if (Math.abs(walk) > 5) {
+      dragState.current.moved = true;
+    }
+    el.scrollLeft = dragState.current.scrollLeft - walk;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    dragState.current.isDown = false;
   };
 
   return (
@@ -456,27 +459,45 @@ export default function CustomerHero({
         </div>
       </div>
 
-      {/* BARIS 5 QUICK ACTIONS: SEMUA KARTU PUTIH BERSIH SERAGAM */}
+      {/* BARIS QUICK ACTIONS: 1 BARIS SEJAJAR KE SAMPING, BISA DIGESER TANPA SCROLLBAR */}
       <div className="max-w-3xl mx-auto mt-3.5">
-        <div className="no-scrollbar flex sm:grid sm:grid-cols-5 items-stretch gap-2.5 overflow-x-auto flex-nowrap px-4 sm:px-6 pt-2 pb-1">
-          {QUICK_ACTIONS.map((item) => (
+        <div
+          ref={quickScrollRef}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUpOrLeave}
+          onMouseLeave={handleMouseUpOrLeave}
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          className="no-scrollbar [&::-webkit-scrollbar]:hidden flex items-stretch gap-2.5 overflow-x-auto flex-nowrap px-4 sm:px-6 pt-2 pb-1 select-none cursor-grab active:cursor-grabbing"
+        >
+          {displayedQuickActions.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => onQuickActionClick(item.id)}
-              className="relative flex flex-col items-center justify-center min-w-[92px] sm:min-w-0 py-3 px-2 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs hover:border-[#E60023]/40 active:scale-95 transition shrink-0 cursor-pointer"
+              onClick={() => {
+                if (dragState.current.moved) {
+                  dragState.current.moved = false;
+                  return;
+                }
+                onQuickActionClick(item.action_key);
+              }}
+              className="group relative flex flex-col items-center justify-center w-[96px] sm:w-[134px] py-2.5 px-2 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs hover:border-[#2ECC71]/50 active:scale-95 transition shrink-0 cursor-pointer"
             >
               {item.badge && (
-                <span className="top-0 left-0 absolute px-2 py-0.5 rounded-tl-2xl rounded-br-lg bg-[#1F1F1F] text-white text-[10px] font-extrabold leading-none">
+                <span className="top-0 left-0 absolute z-10 px-2 py-0.5 rounded-tl-2xl rounded-br-lg bg-[#1F1F1F] text-white text-[10px] font-extrabold leading-none">
                   {item.badge}
                 </span>
               )}
-              <QuickActionArt id={item.id} />
-              <span className="mt-1.5 text-[11px] font-medium text-zinc-500 leading-none">
-                {item.topLabel}
+              <QuickActionArt
+                actionKey={item.action_key}
+                imageUrl={item.image_url}
+                alt={`${item.top_label} ${item.bottom_label}`}
+              />
+              <span className="mt-1 text-[11px] font-medium text-zinc-500 leading-none">
+                {item.top_label}
               </span>
-              <span className="mt-1 text-xs font-extrabold text-[#1F1F1F] leading-none whitespace-nowrap">
-                {item.bottomLabel}
+              <span className="mt-0.5 text-xs font-extrabold text-[#1F1F1F] leading-none whitespace-nowrap">
+                {item.bottom_label}
               </span>
             </button>
           ))}

@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import CustomerHero, { HeroBannerItem } from '@/components/customer/home/CustomerHero';
+import CustomerHero, {
+  HeroBannerItem,
+  QuickActionItem,
+} from '@/components/customer/home/CustomerHero';
 import CategoryRoundGrid from '@/components/customer/home/CategoryRoundGrid';
 import ProductFeedCard, { getProductRatingInfo } from '@/components/customer/home/ProductFeedCard';
 import FilterRestoSheet from '@/components/customer/home/FilterRestoSheet';
@@ -124,6 +127,7 @@ export default function CustomerHomeClient() {
   });
 
   const [heroBanners, setHeroBanners] = useState<HeroBannerItem[]>([]);
+  const [quickActions, setQuickActions] = useState<QuickActionItem[]>([]);
   const [merchantPromos, setMerchantPromos] = useState<MerchantPromoBanner[]>([]);
   const [products, setProducts] = useState<FeedProduct[]>([]);
   const [soldCountMap, setSoldCountMap] = useState<Record<string, number>>({});
@@ -222,6 +226,7 @@ export default function CustomerHomeClient() {
           heroSettled,
           merchantsPromoSettled,
           completedItemsSettled,
+          quickActionsSettled,
         ] = await Promise.allSettled([
           supabase.auth.getUser(),
           supabase.from('app_settings').select('*').eq('id', 1).maybeSingle(),
@@ -246,6 +251,11 @@ export default function CustomerHomeClient() {
             .from('order_items')
             .select('product_id, quantity, orders!inner(status)')
             .eq('orders.status', 'completed'),
+          supabase
+            .from('quick_actions')
+            .select('*')
+            .eq('is_active', true)
+            .order('sort_order', { ascending: true }),
         ]);
 
         if (!isMounted) return;
@@ -289,6 +299,10 @@ export default function CustomerHomeClient() {
 
         const heroData = heroSettled.status === 'fulfilled' ? heroSettled.value.data : null;
         if (heroData) setHeroBanners(heroData as HeroBannerItem[]);
+
+        const quickActionsData =
+          quickActionsSettled.status === 'fulfilled' ? quickActionsSettled.value.data : null;
+        if (quickActionsData) setQuickActions(quickActionsData as QuickActionItem[]);
 
         const completedData =
           completedItemsSettled.status === 'fulfilled' ? completedItemsSettled.value.data : null;
@@ -481,6 +495,7 @@ export default function CustomerHomeClient() {
           logoUrl={settings.logoUrl}
           tagline={settings.appTagline}
           banners={heroBanners}
+          quickActions={quickActions}
           loadingBanners={loading}
           user={user}
           avatarUrl={avatarUrl}

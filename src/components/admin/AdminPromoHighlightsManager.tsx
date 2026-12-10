@@ -1,25 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import AnterinLoader from '@/components/ui/AnterinLoader';
 import {
-  Plus,
-  Pencil,
-  Trash2,
-  Upload,
-  Loader2,
-  X,
-  Check,
   BadgePercent,
-  Eye,
-  EyeOff,
-  ArrowUp,
-  ArrowDown,
-  ImageIcon,
+  Flame,
+  TrendingUp,
+  Utensils,
+  Zap,
+  Trophy,
+  Sparkles,
 } from 'lucide-react';
 
-interface PromoHighlightRow {
+export interface PromoHighlightItem {
   id: string;
   slug: string;
   label: string;
@@ -29,485 +22,340 @@ interface PromoHighlightRow {
   is_active: boolean;
 }
 
-export default function AdminPromoHighlightsManager() {
-  const [items, setItems] = useState<PromoHighlightRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploadingImg, setUploadingImg] = useState(false);
-
-  const [showModal, setShowModal] = useState(false);
-  const [editingItem, setEditingItem] = useState<PromoHighlightRow | null>(null);
-
-  const [form, setForm] = useState({
-    label: '',
-    filter_tag: '',
-    image_url: '',
+const DEFAULT_PROMO_HIGHLIGHTS: PromoHighlightItem[] = [
+  {
+    id: 'ph-1',
+    slug: 'menu-murah',
+    label: 'Menu Murah',
+    filter_tag: 'Menu Murah',
+    image_url: '/icons/menu-murah.png',
     sort_order: 1,
     is_active: true,
-  });
+  },
+  {
+    id: 'ph-2',
+    slug: 'promo-hemat',
+    label: 'Promo hemat',
+    filter_tag: 'Promo hemat',
+    image_url: '/icons/promo-hemat.png',
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'ph-3',
+    slug: 'terlaris',
+    label: 'Terlaris',
+    filter_tag: 'Terlaris',
+    image_url: '/icons/terlaris.png',
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'ph-4',
+    slug: 'porsi-jumbo',
+    label: 'Porsi Jumbo',
+    filter_tag: 'Porsi Jumbo',
+    image_url: '/icons/porsi-jumbo.png',
+    sort_order: 4,
+    is_active: true,
+  },
+  {
+    id: 'ph-5',
+    slug: 'siap-cepat',
+    label: 'Siap Cepat',
+    filter_tag: 'Siap Cepat',
+    image_url: '/icons/siap-cepat.png',
+    sort_order: 5,
+    is_active: true,
+  },
+  {
+    id: 'ph-6',
+    slug: 'best-seller',
+    label: 'Best Seller',
+    filter_tag: 'Best Seller',
+    image_url: '/icons/best-seller.png',
+    sort_order: 6,
+    is_active: true,
+  },
+];
 
-  const refreshItems = async () => {
-    const { data } = await supabase
-      .from('promo_highlights')
-      .select('*')
-      .order('sort_order', { ascending: true });
-    setItems((data as PromoHighlightRow[]) || []);
-    setLoading(false);
+function PlaceholderBadgeIcon({ slug }: { slug: string }) {
+  switch (slug) {
+    case 'menu-murah':
+      return <BadgePercent className="w-7 h-7 text-[#2ECC71]" />;
+    case 'promo-hemat':
+      return <Flame className="w-7 h-7 text-[#E60023]" />;
+    case 'terlaris':
+      return <TrendingUp className="w-7 h-7 text-amber-500" />;
+    case 'porsi-jumbo':
+      return <Utensils className="w-7 h-7 text-[#E60023]" />;
+    case 'siap-cepat':
+      return <Zap className="w-7 h-7 text-amber-500" />;
+    case 'best-seller':
+      return <Trophy className="w-7 h-7 text-amber-500" />;
+    default:
+      return <Sparkles className="w-7 h-7 text-[#2ECC71]" />;
+  }
+}
+
+interface PromoHighlightsRowProps {
+  selectedTag?: string | null;
+  onSelectHighlight?: (tag: string | null) => void;
+}
+
+export default function PromoHighlightsRow({
+  selectedTag,
+  onSelectHighlight,
+}: PromoHighlightsRowProps) {
+  const [items, setItems] = useState<PromoHighlightItem[]>(
+    DEFAULT_PROMO_HIGHLIGHTS
+  );
+  const [internalSelectedTag, setInternalSelectedTag] = useState<string | null>(
+    null
+  );
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  const activeSelectedTag =
+    selectedTag !== undefined ? selectedTag : internalSelectedTag;
+
+  const handleSelectTag = (nextTag: string | null) => {
+    setInternalSelectedTag(nextTag);
+    onSelectHighlight?.(nextTag);
   };
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const isPausedRef = useRef(false);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragState = useRef({
+    isDown: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false,
+  });
 
   useEffect(() => {
     let isMounted = true;
 
-    const initFetch = async () => {
-      const { data } = await supabase
+    const loadHighlights = async () => {
+      const { data, error } = await supabase
         .from('promo_highlights')
         .select('*')
+        .eq('is_active', true)
         .order('sort_order', { ascending: true });
 
-      if (!isMounted) return;
-      setItems((data as PromoHighlightRow[]) || []);
-      setLoading(false);
+      if (!isMounted || error || !Array.isArray(data) || data.length === 0) return;
+      setItems(data as PromoHighlightItem[]);
     };
 
-    void initFetch();
+    void loadHighlights();
+
+    const channel = supabase
+      .channel('promo-highlights-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'promo_highlights' },
+        () => {
+          void loadHighlights();
+        }
+      )
+      .subscribe();
 
     return () => {
       isMounted = false;
+      supabase.removeChannel(channel);
     };
   }, []);
 
-  const openAddModal = () => {
-    setEditingItem(null);
-    setForm({
-      label: '',
-      filter_tag: '',
-      image_url: '',
-      sort_order: items.length + 1,
-      is_active: true,
-    });
-    setShowModal(true);
-  };
+  // Auto-scroll lembut infinite loop saat tidak disentuh user
+  useEffect(() => {
+    let animId: number;
+    let lastTime = performance.now();
+    const speedPxPerSec = 26;
 
-  const openEditModal = (item: PromoHighlightRow) => {
-    setEditingItem(item);
-    setForm({
-      label: item.label,
-      filter_tag: item.filter_tag,
-      image_url: item.image_url || '',
-      sort_order: item.sort_order,
-      is_active: item.is_active,
-    });
-    setShowModal(true);
-  };
+    const step = (now: number) => {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
 
-  const handleUploadPng = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+      const el = scrollRef.current;
+      if (
+        el &&
+        !isPausedRef.current &&
+        !dragState.current.isDown &&
+        !activeSelectedTag
+      ) {
+        const halfScroll = el.scrollWidth / 2;
+        if (halfScroll > 0) {
+          el.scrollLeft += speedPxPerSec * dt;
+          if (el.scrollLeft >= halfScroll) {
+            el.scrollLeft -= halfScroll;
+          }
+        }
+      }
 
-    setUploadingImg(true);
-    try {
-      const ext = file.name.split('.').pop() || 'png';
-      const cleanSlug = (form.label || 'promo-icon')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-');
-      const fileName = `promo-highlights/${cleanSlug}-${Date.now()}.${ext}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('banners')
-        .upload(fileName, file, { upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data: publicUrlData } = supabase.storage
-        .from('banners')
-        .getPublicUrl(fileName);
-
-      setForm((prev) => ({ ...prev, image_url: publicUrlData.publicUrl }));
-    } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'message' in err
-          ? String((err as { message: string }).message)
-          : 'Gagal mengunggah gambar ikon.';
-      alert(msg);
-    } finally {
-      setUploadingImg(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.label.trim()) return;
-
-    setSaving(true);
-    const cleanLabel = form.label.trim();
-    const generatedSlug = editingItem
-      ? editingItem.slug
-      : `${cleanLabel
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
-
-    const payload = {
-      slug: generatedSlug,
-      label: cleanLabel,
-      filter_tag: form.filter_tag.trim() || cleanLabel,
-      image_url: form.image_url.trim(),
-      sort_order: Number(form.sort_order) || 1,
-      is_active: form.is_active,
+      animId = requestAnimationFrame(step);
     };
 
-    if (editingItem) {
-      await supabase
-        .from('promo_highlights')
-        .update(payload)
-        .eq('id', editingItem.id);
-    } else {
-      await supabase.from('promo_highlights').insert(payload);
+    animId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(animId);
+  }, [items.length, activeSelectedTag]);
+
+  const pauseTemporarily = (delayMs = 2500) => {
+    isPausedRef.current = true;
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      isPausedRef.current = false;
+    }, delayMs);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    isPausedRef.current = true;
+    dragState.current = {
+      isDown: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el || !dragState.current.isDown) return;
+    const x = e.pageX - el.offsetLeft;
+    const walk = x - dragState.current.startX;
+    if (Math.abs(walk) > 5) {
+      dragState.current.moved = true;
     }
-
-    setSaving(false);
-    setShowModal(false);
-    await refreshItems();
+    el.scrollLeft = dragState.current.scrollLeft - walk;
   };
 
-  const handleToggleActive = async (item: PromoHighlightRow) => {
-    const next = !item.is_active;
-    setItems((prev) =>
-      prev.map((row) => (row.id === item.id ? { ...row, is_active: next } : row))
-    );
-    await supabase
-      .from('promo_highlights')
-      .update({ is_active: next })
-      .eq('id', item.id);
+  const handleMouseUp = () => {
+    dragState.current.isDown = false;
+    pauseTemporarily(2000);
   };
 
-  const handleMoveOrder = async (index: number, direction: 'up' | 'down') => {
-    const targetIdx = direction === 'up' ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= items.length) return;
+  if (items.length === 0) return null;
 
-    const current = items[index];
-    const target = items[targetIdx];
-
-    await Promise.all([
-      supabase
-        .from('promo_highlights')
-        .update({ sort_order: target.sort_order })
-        .eq('id', current.id),
-      supabase
-        .from('promo_highlights')
-        .update({ sort_order: current.sort_order })
-        .eq('id', target.id),
-    ]);
-
-    await refreshItems();
-  };
-
-  const handleDelete = async (item: PromoHighlightRow) => {
-    if (!confirm(`Hapus ikon sorotan "${item.label}"?`)) return;
-    await supabase.from('promo_highlights').delete().eq('id', item.id);
-    await refreshItems();
-  };
+  const loopItems = items.length > 2 ? [...items, ...items] : items;
 
   return (
-    <>
-      {/* HEADER CARD */}
-      <div className="bg-white rounded-3xl border border-zinc-200/80 p-5 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#FFF5F6] border border-[#E60023]/20 text-[#E60023] flex items-center justify-center shrink-0">
-            <BadgePercent className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F]">
-              Sorotan Promo Beranda
-            </h1>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Kelola ikon 3D di bawah Search Bar pelanggan (Menu Murah, Promo hemat, Terlaris, dll.)
-            </p>
-          </div>
-        </div>
+    <section
+      aria-label="Sorotan Kategori Promo"
+      className="-mx-4 sm:-mx-6 relative"
+    >
+      <style>{`
+        @keyframes promoFloat3D {
+          0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+          }
+          50% {
+            transform: translateY(-4px) rotate(1.5deg);
+          }
+        }
+        @keyframes promoShine {
+          0%, 65% {
+            transform: translateX(-140%) skewX(-20deg);
+          }
+          100% {
+            transform: translateX(220%) skewX(-20deg);
+          }
+        }
+      `}</style>
 
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#E60023] hover:bg-[#c8001e] text-white text-xs font-extrabold shadow-sm shadow-[#E60023]/20 cursor-pointer transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tambah Ikon Sorotan</span>
-        </button>
-      </div>
+      <div
+        ref={scrollRef}
+        onMouseEnter={() => {
+          isPausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          dragState.current.isDown = false;
+          isPausedRef.current = false;
+        }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onTouchStart={() => {
+          isPausedRef.current = true;
+        }}
+        onTouchEnd={() => pauseTemporarily(2500)}
+        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        className="no-scrollbar [&::-webkit-scrollbar]:hidden flex items-center gap-2.5 sm:gap-3.5 overflow-x-auto flex-nowrap px-4 sm:px-6 py-1.5 select-none cursor-grab active:cursor-grabbing"
+      >
+        {loopItems.map((item, idx) => {
+          const isActive = activeSelectedTag === item.filter_tag;
+          const hasImage =
+            Boolean(item.image_url?.trim()) && !brokenImages[item.id];
+          const floatDelay = `${(idx % items.length) * 0.35}s`;
 
-      {/* LIST GRID */}
-      {loading ? (
-        <div className="py-12">
-          <AnterinLoader transparent message="Memuat daftar sorotan promo..." />
-        </div>
-      ) : items.length === 0 ? (
-        <div className="bg-white rounded-3xl border-2 border-dashed border-zinc-200 p-10 text-center space-y-2">
-          <ImageIcon className="w-8 h-8 text-zinc-400 mx-auto" />
-          <p className="text-sm font-extrabold text-[#1F1F1F]">
-            Belum ada data sorotan promo di database
-          </p>
-          <p className="text-xs text-zinc-500">
-            Klik tombol &ldquo;Tambah Ikon Sorotan&rdquo; untuk memasukkan ikon PNG satu per satu.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((item, idx) => (
-            <div
-              key={item.id}
-              className={`bg-white rounded-3xl border p-4 flex items-center justify-between gap-3 transition ${
-                item.is_active
-                  ? 'border-zinc-200/90 shadow-2xs'
-                  : 'border-zinc-200/60 opacity-60 bg-zinc-50'
+          return (
+            <button
+              key={`${item.id}-${idx}`}
+              type="button"
+              onClick={() => {
+                if (dragState.current.moved) {
+                  dragState.current.moved = false;
+                  return;
+                }
+                handleSelectTag(isActive ? null : item.filter_tag);
+              }}
+              style={{
+                animation: isActive
+                  ? 'none'
+                  : `promoFloat3D 3.2s ease-in-out ${floatDelay} infinite`,
+              }}
+              className={`relative overflow-hidden shrink-0 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer group ${
+                isActive
+                  ? 'scale-110 -translate-y-1 drop-shadow-[0_8px_14px_rgba(230,0,35,0.32)]'
+                  : 'hover:scale-108 active:scale-95'
               }`}
             >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-20 h-16 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-center p-1.5 shrink-0">
-                  {item.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.image_url}
-                      alt={item.label}
-                      className="w-full h-full object-contain mix-blend-multiply"
-                    />
-                  ) : (
-                    <span className="text-[10px] font-bold text-zinc-400 text-center leading-tight">
-                      Belum ada PNG
-                    </span>
-                  )}
+              {/* Kilau halus lewat berkala */}
+              <span
+                aria-hidden="true"
+                style={{
+                  animation: `promoShine 4.5s ease-in-out ${floatDelay} infinite`,
+                }}
+                className="pointer-events-none absolute inset-y-0 w-8 bg-gradient-to-r from-transparent via-white/45 to-transparent z-10"
+              />
+
+              {hasImage ? (
+                <div className="w-24 h-20 sm:w-28 sm:h-24 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image_url}
+                    alt={item.label}
+                    draggable={false}
+                    onError={() =>
+                      setBrokenImages((prev) => ({ ...prev, [item.id]: true }))
+                    }
+                    className="w-full h-full object-contain mix-blend-multiply pointer-events-none"
+                  />
                 </div>
-
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 rounded-md bg-zinc-100 text-zinc-600 text-[10px] font-extrabold">
-                      #{item.sort_order}
-                    </span>
-                    <p className="text-sm font-extrabold text-[#1F1F1F] truncate">
-                      {item.label}
-                    </p>
-                  </div>
-
-                  <p className="text-[11px] text-zinc-500 truncate mt-0.5">
-                    Tag filter:{' '}
-                    <span className="font-bold text-zinc-700">{item.filter_tag}</span>
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleActive(item)}
-                    className={`mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer transition ${
-                      item.is_active
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-zinc-200 text-zinc-600'
+              ) : (
+                <div className="w-20 sm:w-24 flex flex-col items-center gap-1.5 py-1">
+                  <div
+                    className={`w-14 h-14 rounded-2xl border flex items-center justify-center transition ${
+                      isActive
+                        ? 'bg-[#FFF5F6] border-[#E60023]'
+                        : 'bg-emerald-50/80 border-emerald-200/80'
                     }`}
                   >
-                    {item.is_active ? (
-                      <>
-                        <Eye className="w-3 h-3" />
-                        <span>Aktif</span>
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff className="w-3 h-3" />
-                        <span>Nonaktif</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* AKSI */}
-              <div className="flex flex-col gap-1 shrink-0">
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => handleMoveOrder(idx, 'up')}
-                    title="Geser Naik"
-                    className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 disabled:opacity-30 cursor-pointer"
+                    <PlaceholderBadgeIcon slug={item.slug} />
+                  </div>
+                  <span
+                    className={`text-[11px] font-extrabold text-center leading-tight line-clamp-1 ${
+                      isActive ? 'text-[#E60023]' : 'text-[#1F1F1F]'
+                    }`}
                   >
-                    <ArrowUp className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === items.length - 1}
-                    onClick={() => handleMoveOrder(idx, 'down')}
-                    title="Geser Turun"
-                    className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 disabled:opacity-30 cursor-pointer"
-                  >
-                    <ArrowDown className="w-3 h-3" />
-                  </button>
+                    {item.label}
+                  </span>
                 </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(item)}
-                    title="Edit"
-                    className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 cursor-pointer"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item)}
-                    title="Hapus"
-                    className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[#E60023] cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* MODAL TAMBAH / EDIT */}
-      {showModal && (
-        <div
-          onClick={() => setShowModal(false)}
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-3xl border border-zinc-200 shadow-2xl overflow-hidden"
-          >
-            <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#1F1F1F]">
-                {editingItem ? `Edit "${editingItem.label}"` : 'Tambah Ikon Sorotan'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="p-5 space-y-4">
-              {/* Upload / Preview PNG */}
-              <div className="flex items-center gap-4">
-                <div className="w-24 h-20 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-center justify-center p-2 shrink-0">
-                  {form.image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={form.image_url}
-                      alt="Preview"
-                      className="w-full h-full object-contain mix-blend-multiply"
-                    />
-                  ) : (
-                    <span className="text-[11px] font-bold text-zinc-400 text-center">
-                      Preview PNG
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex-1 space-y-2">
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold cursor-pointer transition">
-                    {uploadingImg ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="w-3.5 h-3.5" />
-                    )}
-                    <span>{uploadingImg ? 'Mengunggah...' : 'Upload Ikon PNG'}</span>
-                    <input
-                      type="file"
-                      accept="image/png,image/webp,image/*"
-                      onChange={handleUploadPng}
-                      className="hidden"
-                    />
-                  </label>
-
-                  <input
-                    type="text"
-                    value={form.image_url}
-                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                    placeholder="/icons/menu-murah.png atau URL..."
-                    className="w-full px-3 py-1.5 rounded-xl border border-zinc-200 text-xs font-medium focus:outline-none focus:border-[#2ECC71]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-extrabold text-[#1F1F1F] mb-1">
-                  Nama Label Sorotan
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.label}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setForm((prev) => ({
-                      ...prev,
-                      label: val,
-                      filter_tag: editingItem ? prev.filter_tag : val,
-                    }));
-                  }}
-                  placeholder="Contoh: Menu Murah"
-                  className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-xs font-semibold focus:outline-none focus:border-[#E60023]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-extrabold text-[#1F1F1F] mb-1">
-                    Tag Filter Produk
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.filter_tag}
-                    onChange={(e) => setForm({ ...form, filter_tag: e.target.value })}
-                    placeholder="Contoh: Menu Murah"
-                    className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-xs font-semibold focus:outline-none focus:border-[#E60023]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-extrabold text-[#1F1F1F] mb-1">
-                    Urutan Tampil
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={form.sort_order}
-                    onChange={(e) =>
-                      setForm({ ...form, sort_order: Number(e.target.value) })
-                    }
-                    className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 text-xs font-semibold focus:outline-none focus:border-[#E60023]"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-extrabold text-zinc-600 cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#2ECC71] hover:bg-[#27ae60] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
-                >
-                  {saving ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Check className="w-3.5 h-3.5" />
-                  )}
-                  <span>Simpan</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }

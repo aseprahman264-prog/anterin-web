@@ -45,7 +45,7 @@ export default function MerchantProductsClient() {
   });
 
   const [storeCategories, setStoreCategories] = useState<string[]>([
-    'Makanan Berat',
+    'Makanan',
     'Minuman',
     'Cemilan',
   ]);

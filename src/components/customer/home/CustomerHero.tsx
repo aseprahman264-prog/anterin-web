@@ -48,6 +48,7 @@ interface CustomerHeroProps {
   onSearchChange: (val: string) => void;
   onQuickActionClick: (actionId: string) => void;
   onOpenAddressPicker?: () => void;
+  middleSlot?: React.ReactNode;
   stickyExtra?: React.ReactNode;
   showStickyHeader?: boolean;
 }
@@ -141,6 +142,7 @@ export default function CustomerHero({
   onSearchChange,
   onQuickActionClick,
   onOpenAddressPicker,
+  middleSlot,
   stickyExtra,
   showStickyHeader = false,
 }: CustomerHeroProps) {
@@ -459,8 +461,15 @@ export default function CustomerHero({
         </div>
       </div>
 
+      {/* SECTION FILE BARU (PROMO HIGHLIGHTS) TEPAT DI BAWAH BANNER & SEARCH BAR */}
+      {middleSlot && (
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 mt-3">
+          {middleSlot}
+        </div>
+      )}
+
       {/* BARIS QUICK ACTIONS: 1 BARIS SEJAJAR KE SAMPING, BISA DIGESER TANPA SCROLLBAR */}
-      <div className="max-w-3xl mx-auto mt-3.5">
+      <div className="max-w-3xl mx-auto mt-2.5">
         <div
           ref={quickScrollRef}
           onMouseDown={handleMouseDown}

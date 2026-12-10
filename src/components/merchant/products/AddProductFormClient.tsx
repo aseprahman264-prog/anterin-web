@@ -37,7 +37,7 @@ export default function AddProductFormClient() {
   const [badges, setBadges] = useState<string[]>(['Menu Murah', 'Promo hemat']);
 
   const [storeCategories, setStoreCategories] = useState<string[]>([
-    'Makanan Berat',
+    'Makanan',
     'Minuman',
     'Cemilan',
   ]);
@@ -88,7 +88,7 @@ export default function AddProductFormClient() {
           setStoreCategories(merchant.menu_categories);
           setSelectedCategories([merchant.menu_categories[0]]);
         } else {
-          setSelectedCategories(['Makanan Berat']);
+          setSelectedCategories(['Makanan']);
         }
         if (merchant.prep_time_minutes) {
           setDefaultStorePrep(Number(merchant.prep_time_minutes));

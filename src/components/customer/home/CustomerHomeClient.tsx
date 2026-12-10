@@ -9,6 +9,7 @@ import CustomerHero, {
   HeroBannerItem,
   QuickActionItem,
 } from '@/components/customer/home/CustomerHero';
+import PromoHighlightsRow from '@/components/customer/home/PromoHighlightsRow';
 import CategoryRoundGrid from '@/components/customer/home/CategoryRoundGrid';
 import ProductFeedCard, { getProductRatingInfo } from '@/components/customer/home/ProductFeedCard';
 import FilterRestoSheet from '@/components/customer/home/FilterRestoSheet';
@@ -134,6 +135,7 @@ export default function CustomerHomeClient() {
   const [activeOrdersCount, setActiveOrdersCount] = useState(0);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPromoTag, setSelectedPromoTag] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [selectedRoundId, setSelectedRoundId] = useState<string | null>(null);
   const [topShortcutMode, setTopShortcutMode] = useState<string | null>(null);
@@ -201,6 +203,7 @@ export default function CustomerHomeClient() {
     setActiveFilterChips([]);
     setSelectedCulinaryType('Semua kuliner');
     setTopShortcutMode(null);
+    setSelectedPromoTag(null);
     setSelectedCategory('Semua');
     setSelectedRoundId(null);
     setShowFilterModal(false);
@@ -391,6 +394,18 @@ export default function CustomerHomeClient() {
 
       if (!matchSearch) return false;
 
+      if (selectedPromoTag) {
+        const lowerTag = selectedPromoTag.toLowerCase();
+        const hasMatchingBadge =
+          Array.isArray(p.badges) &&
+          p.badges.some((b) => b.toLowerCase().includes(lowerTag));
+        const hasStoreBadge =
+          Array.isArray(p.merchants?.store_badges) &&
+          p.merchants.store_badges.some((b) => b.toLowerCase().includes(lowerTag));
+        const isCheapFallback = lowerTag.includes('murah') && p.price <= 20000;
+        if (!hasMatchingBadge && !hasStoreBadge && !isCheapFallback) return false;
+      }
+
       if (selectedCategory !== 'Semua') {
         const lowerSel = selectedCategory.toLowerCase();
         const inName = p.name.toLowerCase().includes(lowerSel);
@@ -457,6 +472,7 @@ export default function CustomerHomeClient() {
   const hasAnyActiveFilter =
     activeFilterChips.length > 0 ||
     topShortcutMode !== null ||
+    selectedPromoTag !== null ||
     selectedCategory !== 'Semua' ||
     selectedCulinaryType !== 'Semua kuliner';
 
@@ -522,6 +538,17 @@ export default function CustomerHomeClient() {
           onSearchChange={setSearchQuery}
           onQuickActionClick={handleTopQuickAction}
           onOpenAddressPicker={() => setShowAddressPicker(true)}
+          middleSlot={
+            <PromoHighlightsRow
+              selectedTag={selectedPromoTag}
+              onSelectHighlight={(tag) => {
+                setSelectedPromoTag(tag);
+                if (tag) {
+                  menuListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+              }}
+            />
+          }
           showStickyHeader={showStickyHeader}
           stickyExtra={renderFilterChipBar()}
         />
@@ -549,6 +576,7 @@ export default function CustomerHomeClient() {
               setSelectedCategory('Semua');
               setSelectedRoundId(null);
               setTopShortcutMode(null);
+              setSelectedPromoTag(null);
               setActiveFilterChips([]);
               setSelectedCulinaryType('Semua kuliner');
             }}

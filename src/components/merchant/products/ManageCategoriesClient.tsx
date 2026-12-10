@@ -19,7 +19,7 @@ import { getCategoryStyle } from './productCatalogHelpers';
 export default function ManageCategoriesClient() {
   const [merchantId, setMerchantId] = useState<string>('');
   const [categories, setCategories] = useState<string[]>([
-    'Makanan Berat',
+    'Makanan',
     'Minuman',
     'Cemilan',
   ]);

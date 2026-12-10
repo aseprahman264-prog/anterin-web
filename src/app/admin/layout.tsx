@@ -25,6 +25,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   UtensilsCrossed,
+  BadgePercent,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -193,6 +194,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       iconColor: 'text-[#2ECC71]',
     },
     {
+      href: '/admin/promo-highlights',
+      label: 'Sorotan Promo',
+      icon: BadgePercent,
+      iconColor: 'text-[#E60023]',
+    },
+    {
       href: '/admin/food-categories',
       label: 'Kategori',
       icon: UtensilsCrossed,
@@ -250,13 +257,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const primaryMobileItems = [
     navItems[0], // Dashboard
-    navItems[3], // Penjual
-    navItems[5], // Kurir
-    navItems[7], // Pesanan
+    navItems[4], // Penjual
+    navItems[6], // Kurir
+    navItems[8], // Pesanan
   ];
 
   const isExtraMenuActive = [
     '/admin/quick-actions',
+    '/admin/promo-highlights',
     '/admin/food-categories',
     '/admin/merchant-features',
     '/admin/customers',

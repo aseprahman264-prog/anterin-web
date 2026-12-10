@@ -37,7 +37,7 @@ export default function EditProductFormClient({ productId }: { productId: string
 
   const [loading, setLoading] = useState(true);
   const [allCategoryChips, setAllCategoryChips] = useState<string[]>([
-    'Makanan Berat',
+    'Makanan',
     'Minuman',
     'Cemilan',
   ]);
@@ -118,7 +118,7 @@ export default function EditProductFormClient({ productId }: { productId: string
         const storeCats =
           Array.isArray(mData.menu_categories) && mData.menu_categories.length > 0
             ? mData.menu_categories
-            : ['Makanan Berat', 'Minuman', 'Cemilan'];
+            : ['Makanan', 'Minuman', 'Cemilan'];
 
         setAllCategoryChips(Array.from(new Set([...storeCats, ...prodCats])));
         setEditName(pData.name || '');

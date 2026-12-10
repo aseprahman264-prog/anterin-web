@@ -24,6 +24,7 @@ import {
   CalendarDays,
   SlidersHorizontal,
   Sparkles,
+  UtensilsCrossed,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -192,6 +193,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       iconColor: 'text-[#2ECC71]',
     },
     {
+      href: '/admin/food-categories',
+      label: 'Kategori',
+      icon: UtensilsCrossed,
+      iconColor: 'text-[#E60023]',
+    },
+    {
       href: '/admin/merchants',
       label: 'Penjual',
       icon: Store,
@@ -243,13 +250,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const primaryMobileItems = [
     navItems[0], // Dashboard
-    navItems[2], // Penjual
-    navItems[4], // Kurir
-    navItems[6], // Pesanan
+    navItems[3], // Penjual
+    navItems[5], // Kurir
+    navItems[7], // Pesanan
   ];
 
   const isExtraMenuActive = [
     '/admin/quick-actions',
+    '/admin/food-categories',
     '/admin/merchant-features',
     '/admin/customers',
     '/admin/finance',
@@ -342,7 +350,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         <nav
-          className={`flex-1 px-2.5 pt-4 pb-4 flex flex-col justify-start ${
+          className={`flex-1 px-2.5 pt-4 pb-4 overflow-y-auto flex flex-col justify-start ${
             collapsed ? 'space-y-2' : 'space-y-1'
           }`}
         >

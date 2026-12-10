@@ -388,10 +388,20 @@ export default function CustomerHomeClient() {
       const matchSearch =
         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.merchants?.store_name?.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchCat =
-        selectedCategory === 'Semua' || p.merchants?.category === selectedCategory;
 
-      if (!matchSearch || !matchCat) return false;
+      if (!matchSearch) return false;
+
+      if (selectedCategory !== 'Semua') {
+        const lowerSel = selectedCategory.toLowerCase();
+        const inName = p.name.toLowerCase().includes(lowerSel);
+        const inCat = p.category?.toLowerCase().includes(lowerSel);
+        const inCats =
+          Array.isArray(p.categories) &&
+          p.categories.some((c) => c.toLowerCase().includes(lowerSel));
+        const inStoreCat = p.merchants?.category?.toLowerCase().includes(lowerSel);
+        const inStoreName = p.merchants?.store_name?.toLowerCase().includes(lowerSel);
+        if (!inName && !inCat && !inCats && !inStoreCat && !inStoreName) return false;
+      }
 
       if (selectedCulinaryType !== 'Semua kuliner') {
         const lowerCull = selectedCulinaryType.toLowerCase();
@@ -447,6 +457,7 @@ export default function CustomerHomeClient() {
   const hasAnyActiveFilter =
     activeFilterChips.length > 0 ||
     topShortcutMode !== null ||
+    selectedCategory !== 'Semua' ||
     selectedCulinaryType !== 'Semua kuliner';
 
   const renderFilterChipBar = () => (
@@ -530,6 +541,9 @@ export default function CustomerHomeClient() {
             onSelectCategory={(roundId, filterVal) => {
               setSelectedRoundId(roundId);
               setSelectedCategory(filterVal);
+              if (roundId) {
+                menuListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
             }}
             onResetAll={() => {
               setSelectedCategory('Semua');

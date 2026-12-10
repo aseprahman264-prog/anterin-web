@@ -44,8 +44,10 @@ interface MerchantStatusSummaryProps {
   storeRating?: string;
 }
 
+type VisibilityMode = 'active' | 'locked' | 'hidden';
+
 interface FeatureFlagStatus {
-  is_enabled: boolean;
+  mode: VisibilityMode;
   disabled_reason: string | null;
 }
 
@@ -101,7 +103,7 @@ export default function MerchantStatusSummary({
 }: MerchantStatusSummaryProps) {
   const [failedIcons, setFailedIcons] = useState<Record<string, boolean>>({});
   const [featureFlags, setFeatureFlags] = useState<Record<string, FeatureFlagStatus>>({});
-  const [blockedModal, setBlockedModal] = useState<{
+  const [lockedModal, setLockedModal] = useState<{
     isOpen: boolean;
     title: string;
     message: string;
@@ -117,14 +119,23 @@ export default function MerchantStatusSummary({
     const loadFlags = async () => {
       const { data } = await supabase
         .from('merchant_feature_flags')
-        .select('feature_key, is_enabled, disabled_reason');
+        .select('feature_key, is_enabled, visibility_mode, disabled_reason');
 
       if (!active || !Array.isArray(data)) return;
 
       const map: Record<string, FeatureFlagStatus> = {};
       data.forEach((row) => {
+        const mode: VisibilityMode =
+          row.visibility_mode === 'active' ||
+          row.visibility_mode === 'locked' ||
+          row.visibility_mode === 'hidden'
+            ? row.visibility_mode
+            : row.is_enabled === false
+            ? 'hidden'
+            : 'active';
+
         map[row.feature_key] = {
-          is_enabled: row.is_enabled !== false,
+          mode,
           disabled_reason: row.disabled_reason || null,
         };
       });
@@ -160,15 +171,21 @@ export default function MerchantStatusSummary({
     return 0;
   };
 
-  const handleDisabledClick = (item: MerchantMenuItem, reason?: string | null) => {
-    setBlockedModal({
+  const handleLockedClick = (item: MerchantMenuItem, reason?: string | null) => {
+    setLockedModal({
       isOpen: true,
-      title: `Menu "${item.label}" Dinonaktifkan`,
+      title: `Fitur "${item.label}" Segera Hadir`,
       message:
         reason ||
-        'Menu ini sedang dinonaktifkan sementara oleh Admin ANTERiN. Silakan hubungi admin jika membutuhkan bantuan.',
+        'Fitur baru ini sedang dalam tahap persiapan dan akan segera tersedia untuk mitra toko ANTERiN.',
     });
   };
+
+  // Sembunyikan menu dengan mode 'hidden', tampilkan 'active' dan 'locked'
+  const displayedMenus = MERCHANT_GRID_MENUS.filter((item) => {
+    const mode = featureFlags[item.id]?.mode ?? 'active';
+    return mode !== 'hidden';
+  });
 
   return (
     <>
@@ -187,112 +204,118 @@ export default function MerchantStatusSummary({
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-x-1.5 gap-y-4 sm:gap-x-3 sm:gap-y-5">
-          {MERCHANT_GRID_MENUS.map((item) => {
-            const flag = featureFlags[item.id];
-            const isEnabled = flag ? flag.is_enabled : true;
-            const badge = getBadgeCount(item.id);
-            const { Icon: FallbackIcon, color } = getFallbackIconStyle(item.id);
-            const isFailed = Boolean(failedIcons[item.id]);
+        {displayedMenus.length === 0 ? (
+          <p className="text-xs text-zinc-500 text-center py-6">
+            Belum ada menu fitur yang ditampilkan oleh Admin.
+          </p>
+        ) : (
+          <div className="grid grid-cols-4 gap-x-1.5 gap-y-4 sm:gap-x-3 sm:gap-y-5">
+            {displayedMenus.map((item) => {
+              const flag = featureFlags[item.id];
+              const isLocked = flag?.mode === 'locked';
+              const badge = getBadgeCount(item.id);
+              const { Icon: FallbackIcon, color } = getFallbackIconStyle(item.id);
+              const isFailed = Boolean(failedIcons[item.id]);
 
-            const content = (
-              <>
-                <div
-                  className={`relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center transition-transform duration-200 ${
-                    isEnabled
-                      ? 'group-hover:scale-108 group-active:scale-95'
-                      : 'opacity-45 grayscale'
-                  }`}
-                >
-                  {!isFailed ? (
-                    <Image
-                      src={item.iconSrc}
-                      alt={item.label}
-                      width={80}
-                      height={80}
-                      unoptimized
-                      onError={() => markFailed(item.id)}
-                      className="w-full h-full object-contain scale-105 drop-shadow-[0_4px_8px_rgba(0,0,0,0.08)]"
-                    />
-                  ) : (
-                    <FallbackIcon className={`w-9 h-9 stroke-[2.1] ${color}`} />
-                  )}
+              const content = (
+                <>
+                  <div
+                    className={`relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center transition-transform duration-200 ${
+                      !isLocked
+                        ? 'group-hover:scale-108 group-active:scale-95'
+                        : 'opacity-55 grayscale-[60%]'
+                    }`}
+                  >
+                    {!isFailed ? (
+                      <Image
+                        src={item.iconSrc}
+                        alt={item.label}
+                        width={80}
+                        height={80}
+                        unoptimized
+                        onError={() => markFailed(item.id)}
+                        className="w-full h-full object-contain scale-105 drop-shadow-[0_4px_8px_rgba(0,0,0,0.08)]"
+                      />
+                    ) : (
+                      <FallbackIcon className={`w-9 h-9 stroke-[2.1] ${color}`} />
+                    )}
 
-                  {isEnabled && !loading && badge > 0 && (
-                    <span
-                      className={`absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-black flex items-center justify-center ring-2 ring-white shadow-2xs ${
-                        item.badgeColor || 'bg-[#E60023] text-white'
-                      }`}
-                    >
-                      {badge}
-                    </span>
-                  )}
+                    {!isLocked && !loading && badge > 0 && (
+                      <span
+                        className={`absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-black flex items-center justify-center ring-2 ring-white shadow-2xs ${
+                          item.badgeColor || 'bg-[#E60023] text-white'
+                        }`}
+                      >
+                        {badge}
+                      </span>
+                    )}
 
-                  {!isEnabled && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-zinc-800 text-white flex items-center justify-center ring-2 ring-white shadow-xs">
-                      <Lock className="w-3 h-3" />
-                    </span>
-                  )}
-                </div>
+                    {isLocked && (
+                      <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center ring-2 ring-white shadow-xs">
+                        <Lock className="w-3 h-3" />
+                      </span>
+                    )}
+                  </div>
 
-                <span
-                  className={`text-[11px] sm:text-xs font-extrabold text-center leading-tight line-clamp-1 transition-colors ${
-                    isEnabled
-                      ? 'text-[#1F1F1F] group-hover:text-[#00AA13]'
-                      : 'text-zinc-400'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </>
-            );
-
-            if (!isEnabled) {
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleDisabledClick(item, flag?.disabled_reason)}
-                  className="group flex flex-col items-center gap-1 cursor-pointer"
-                >
-                  {content}
-                </button>
+                  <span
+                    className={`text-[11px] sm:text-xs font-extrabold text-center leading-tight line-clamp-1 transition-colors ${
+                      !isLocked
+                        ? 'text-[#1F1F1F] group-hover:text-[#00AA13]'
+                        : 'text-zinc-500'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </>
               );
-            }
 
-            if (item.isAnchor) {
+              if (isLocked) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleLockedClick(item, flag?.disabled_reason)}
+                    className="group flex flex-col items-center gap-1 cursor-pointer"
+                  >
+                    {content}
+                  </button>
+                );
+              }
+
+              if (item.isAnchor) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    className="group flex flex-col items-center gap-1"
+                  >
+                    {content}
+                  </a>
+                );
+              }
+
               return (
-                <a
+                <Link
                   key={item.id}
                   href={item.href}
                   className="group flex flex-col items-center gap-1"
                 >
                   {content}
-                </a>
+                </Link>
               );
-            }
-
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className="group flex flex-col items-center gap-1"
-              >
-                {content}
-              </Link>
-            );
-          })}
-        </div>
+            })}
+          </div>
+        )}
       </div>
 
       <CustomModal
-        isOpen={blockedModal.isOpen}
-        variant="warning"
-        title={blockedModal.title}
-        message={blockedModal.message}
-        confirmText="Mengerti"
-        onConfirm={() => setBlockedModal((prev) => ({ ...prev, isOpen: false }))}
-        onClose={() => setBlockedModal((prev) => ({ ...prev, isOpen: false }))}
+        isOpen={lockedModal.isOpen}
+        variant="info"
+        title={lockedModal.title}
+        message={lockedModal.message}
+        confirmText="Siap, Ditunggu!"
+        onConfirm={() => setLockedModal((prev) => ({ ...prev, isOpen: false }))}
+        onClose={() => setLockedModal((prev) => ({ ...prev, isOpen: false }))}
       />
     </>
   );

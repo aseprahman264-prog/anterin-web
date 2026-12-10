@@ -7,12 +7,16 @@ import {
   SlidersHorizontal,
   Store,
   CheckCircle2,
-  Power,
+  Eye,
+  EyeOff,
+  Lock,
   MessageSquareWarning,
   Save,
   Loader2,
   Search,
 } from 'lucide-react';
+
+export type FeatureVisibilityMode = 'active' | 'locked' | 'hidden';
 
 interface FeatureFlagRow {
   feature_key: string;
@@ -22,15 +26,27 @@ interface FeatureFlagRow {
   route_path: string;
   sort_order: number;
   is_enabled: boolean;
+  visibility_mode?: FeatureVisibilityMode | null;
   disabled_reason: string | null;
   updated_at: string;
+}
+
+function resolveMode(row: FeatureFlagRow): FeatureVisibilityMode {
+  if (
+    row.visibility_mode === 'active' ||
+    row.visibility_mode === 'locked' ||
+    row.visibility_mode === 'hidden'
+  ) {
+    return row.visibility_mode;
+  }
+  return row.is_enabled ? 'active' : 'hidden';
 }
 
 export default function AdminMerchantFeaturesClient() {
   const [loading, setLoading] = useState(true);
   const [features, setFeatures] = useState<FeatureFlagRow[]>([]);
   const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [togglingKey, setTogglingKey] = useState<string | null>(null);
+  const [updatingKey, setUpdatingKey] = useState<string | null>(null);
   const [savingReasonKey, setSavingReasonKey] = useState<string | null>(null);
   const [bulkLoading, setBulkLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
@@ -51,11 +67,16 @@ export default function AdminMerchantFeaturesClient() {
         .order('sort_order', { ascending: true });
 
       if (active && Array.isArray(data)) {
-        setFeatures(data as FeatureFlagRow[]);
+        const normalized = (data as FeatureFlagRow[]).map((item) => ({
+          ...item,
+          visibility_mode: resolveMode(item),
+        }));
+        setFeatures(normalized);
+
         const reasonMap: Record<string, string> = {};
-        data.forEach((f: FeatureFlagRow) => {
+        normalized.forEach((f) => {
           reasonMap[f.feature_key] =
-            f.disabled_reason || 'Menu ini sedang dinonaktifkan sementara oleh Admin.';
+            f.disabled_reason || 'Fitur baru ini akan segera hadir untuk mitra toko!';
         });
         setReasons(reasonMap);
       }
@@ -82,46 +103,63 @@ export default function AdminMerchantFeaturesClient() {
     });
   }, [features, selectedCategory, searchQuery]);
 
-  const handleToggleFeature = async (item: FeatureFlagRow) => {
-    if (togglingKey) return;
-    setTogglingKey(item.feature_key);
-    const nextState = !item.is_enabled;
+  const handleChangeMode = async (
+    item: FeatureFlagRow,
+    nextMode: FeatureVisibilityMode
+  ) => {
+    if (updatingKey || resolveMode(item) === nextMode) return;
+    setUpdatingKey(item.feature_key);
+
+    const isEnabledBool = nextMode === 'active';
 
     setFeatures((prev) =>
       prev.map((f) =>
-        f.feature_key === item.feature_key ? { ...f, is_enabled: nextState } : f
+        f.feature_key === item.feature_key
+          ? { ...f, is_enabled: isEnabledBool, visibility_mode: nextMode }
+          : f
       )
     );
 
     const { error } = await supabase
       .from('merchant_feature_flags')
       .update({
-        is_enabled: nextState,
+        is_enabled: isEnabledBool,
+        visibility_mode: nextMode,
         updated_at: new Date().toISOString(),
       })
       .eq('feature_key', item.feature_key);
 
-    setTogglingKey(null);
+    setUpdatingKey(null);
+
     if (!error) {
-      showToast(`Menu "${item.label}" ${nextState ? 'diaktifkan' : 'dinonaktifkan'}`);
+      const labelStatus =
+        nextMode === 'active'
+          ? 'diaktifkan'
+          : nextMode === 'locked'
+          ? 'ditampilkan dengan mode terkunci'
+          : 'disembunyikan dari penjual';
+      showToast(`Menu "${item.label}" ${labelStatus}`);
     }
   };
 
-  const handleEnableAll = async () => {
+  const handleActivateAll = async () => {
     setBulkLoading(true);
-    setFeatures((prev) => prev.map((f) => ({ ...f, is_enabled: true })));
+    setFeatures((prev) =>
+      prev.map((f) => ({ ...f, is_enabled: true, visibility_mode: 'active' }))
+    );
 
     const { error } = await supabase
       .from('merchant_feature_flags')
       .update({
         is_enabled: true,
+        visibility_mode: 'active',
         updated_at: new Date().toISOString(),
       })
       .neq('feature_key', '');
 
     setBulkLoading(false);
     if (!error) {
-      showToast('Semua 20 menu penjual berhasil diaktifkan');
+      showToast('Semua menu penjual berhasil diaktifkan');
     }
   };
 
@@ -131,14 +169,15 @@ export default function AdminMerchantFeaturesClient() {
     const { error } = await supabase
       .from('merchant_feature_flags')
       .update({
-        disabled_reason: text || 'Menu ini sedang dinonaktifkan sementara oleh Admin.',
+        disabled_reason:
+          text || 'Fitur baru ini akan segera hadir untuk mitra toko!',
         updated_at: new Date().toISOString(),
       })
       .eq('feature_key', featureKey);
 
     setSavingReasonKey(null);
     if (!error) {
-      showToast('Pesan keterangan nonaktif disimpan');
+      showToast('Pesan info menu terkunci disimpan');
     }
   };
 
@@ -146,7 +185,9 @@ export default function AdminMerchantFeaturesClient() {
     return <AnterinLoader transparent message="Memuat pengaturan menu penjual..." />;
   }
 
-  const activeCount = features.filter((f) => f.is_enabled).length;
+  const activeCount = features.filter((f) => resolveMode(f) === 'active').length;
+  const lockedCount = features.filter((f) => resolveMode(f) === 'locked').length;
+  const hiddenCount = features.filter((f) => resolveMode(f) === 'hidden').length;
 
   return (
     <div className="space-y-5">
@@ -164,11 +205,21 @@ export default function AdminMerchantFeaturesClient() {
                 Kontrol Menu Beranda Penjual
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
-                {activeCount}/{features.length} Menu Aktif
+                {activeCount} Aktif
               </span>
+              {lockedCount > 0 && (
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+                  {lockedCount} Terkunci
+                </span>
+              )}
+              {hiddenCount > 0 && (
+                <span className="px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-700 text-[11px] font-extrabold">
+                  {hiddenCount} Disembunyikan
+                </span>
+              )}
             </div>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Atur menu mana saja yang tampil atau terkunci di dashboard mitra penjual
+              Pilih untuk mengaktifkan, mengunci (segera hadir), atau menyembunyikan menu penjual
             </p>
           </div>
         </div>
@@ -185,7 +236,7 @@ export default function AdminMerchantFeaturesClient() {
             <button
               type="button"
               disabled={bulkLoading}
-              onClick={handleEnableAll}
+              onClick={handleActivateAll}
               className="px-3.5 py-2 rounded-2xl bg-[#2ECC71] hover:bg-emerald-600 text-white text-xs font-extrabold transition cursor-pointer disabled:opacity-50"
             >
               {bulkLoading ? 'Memproses...' : 'Aktifkan Semua Menu'}
@@ -225,88 +276,118 @@ export default function AdminMerchantFeaturesClient() {
         </div>
       </div>
 
-      {/* Grid Saklar 20 Menu */}
+      {/* Grid Kartu Menu 3 Mode */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredFeatures.map((item) => {
-          const isToggling = togglingKey === item.feature_key;
+          const mode = resolveMode(item);
+          const isBusy = updatingKey === item.feature_key;
           const isSavingReason = savingReasonKey === item.feature_key;
 
           return (
             <div
               key={item.feature_key}
-              className={`bg-white p-4 sm:p-5 rounded-3xl border shadow-2xs transition space-y-3 ${
-                item.is_enabled
+              className={`bg-white p-4 sm:p-5 rounded-3xl border shadow-2xs transition space-y-3.5 ${
+                mode === 'active'
                   ? 'border-zinc-200/85'
-                  : 'border-rose-200/80 bg-rose-50/25'
+                  : mode === 'locked'
+                  ? 'border-amber-200/90 bg-amber-50/20'
+                  : 'border-zinc-200/70 bg-zinc-50/90 opacity-80'
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                      item.is_enabled
-                        ? 'bg-emerald-50 text-[#2ECC71]'
-                        : 'bg-rose-100 text-[#E60023]'
-                    }`}
-                  >
-                    <Store className="w-5 h-5" />
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h2 className="text-sm font-extrabold text-[#1F1F1F]">
-                        {item.label}
-                      </h2>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          item.is_enabled
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-rose-100 text-[#E60023]'
-                        }`}
-                      >
-                        {item.is_enabled ? 'Aktif' : 'Nonaktif'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] font-bold text-zinc-400 mt-0.5">
-                      {item.category}
-                    </p>
-                    <p className="text-xs text-zinc-500 mt-0.5">
-                      {item.description || 'Menu fitur penjual'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Tombol Toggle Saklar */}
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={item.is_enabled}
-                  disabled={isToggling}
-                  onClick={() => handleToggleFeature(item)}
-                  className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
-                    item.is_enabled ? 'bg-[#2ECC71]' : 'bg-zinc-300'
+              <div className="flex items-start gap-3 min-w-0">
+                <div
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                    mode === 'active'
+                      ? 'bg-emerald-50 text-[#2ECC71]'
+                      : mode === 'locked'
+                      ? 'bg-amber-100 text-amber-700'
+                      : 'bg-zinc-200/70 text-zinc-500'
                   }`}
                 >
-                  <span
-                    className={`pointer-events-none inline-flex h-6 w-6 transform items-center justify-center rounded-full bg-white shadow-sm transition duration-200 ${
-                      item.is_enabled ? 'translate-x-6' : 'translate-x-0'
-                    }`}
-                  >
-                    <Power
-                      className={`w-3.5 h-3.5 ${
-                        item.is_enabled ? 'text-[#2ECC71]' : 'text-zinc-400'
+                  <Store className="w-5 h-5" />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h2 className="text-sm font-extrabold text-[#1F1F1F]">
+                      {item.label}
+                    </h2>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        mode === 'active'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : mode === 'locked'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-zinc-200 text-zinc-600'
                       }`}
-                    />
-                  </span>
+                    >
+                      {mode === 'active'
+                        ? 'Aktif'
+                        : mode === 'locked'
+                        ? 'Tampil & Terkunci'
+                        : 'Disembunyikan'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-bold text-zinc-400 mt-0.5">
+                    {item.category}
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    {item.description || 'Menu fitur penjual'}
+                  </p>
+                </div>
+              </div>
+
+              {/* 3 Pilihan Mode: Aktif | Terkunci | Sembunyikan */}
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-zinc-100/90 border border-zinc-200/60">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => handleChangeMode(item, 'active')}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    mode === 'active'
+                      ? 'bg-[#2ECC71] text-white shadow-2xs'
+                      : 'text-zinc-600 hover:text-[#1F1F1F]'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  <span>Aktif</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => handleChangeMode(item, 'locked')}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    mode === 'locked'
+                      ? 'bg-amber-500 text-white shadow-2xs'
+                      : 'text-zinc-600 hover:text-[#1F1F1F]'
+                  }`}
+                >
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>Gembok</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => handleChangeMode(item, 'hidden')}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    mode === 'hidden'
+                      ? 'bg-zinc-800 text-white shadow-2xs'
+                      : 'text-zinc-600 hover:text-[#1F1F1F]'
+                  }`}
+                >
+                  <EyeOff className="w-3.5 h-3.5 shrink-0" />
+                  <span>Hide</span>
                 </button>
               </div>
 
-              {/* Pesan Keterangan jika Menu Dinonaktifkan */}
-              {!item.is_enabled && (
-                <div className="pt-2.5 border-t border-rose-100 space-y-2">
-                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#E60023]">
-                    <MessageSquareWarning className="w-3.5 h-3.5" />
-                    Pesan pemberitahuan saat penjual klik menu ini:
+              {/* Input Pesan Khusus jika Mode = Gembok / Terkunci */}
+              {mode === 'locked' && (
+                <div className="pt-2.5 border-t border-amber-200/70 space-y-2">
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-amber-800">
+                    <MessageSquareWarning className="w-3.5 h-3.5 shrink-0" />
+                    Pesan pop-up saat penjual klik menu terkunci ini:
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -318,14 +399,14 @@ export default function AdminMerchantFeaturesClient() {
                           [item.feature_key]: e.target.value,
                         }))
                       }
-                      placeholder="Contoh: Menu sedang dalam pemeliharaan..."
-                      className="flex-1 px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs font-medium text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+                      placeholder="Contoh: Fitur baru segera hadir untuk mitra toko!"
+                      className="flex-1 px-3 py-2 bg-white border border-amber-300/80 rounded-xl text-xs font-medium text-[#1F1F1F] focus:outline-none focus:border-amber-500"
                     />
                     <button
                       type="button"
                       disabled={isSavingReason}
                       onClick={() => handleSaveReason(item.feature_key)}
-                      className="px-3 py-2 rounded-xl bg-[#E60023] hover:bg-rose-700 text-white text-xs font-extrabold inline-flex items-center gap-1 transition cursor-pointer shrink-0 disabled:opacity-50"
+                      className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold inline-flex items-center gap-1 transition cursor-pointer shrink-0 disabled:opacity-50"
                     >
                       {isSavingReason ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

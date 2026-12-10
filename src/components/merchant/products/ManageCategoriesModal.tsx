@@ -44,7 +44,7 @@ export default function ManageCategoriesModal({
       >
         <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
               <FolderPlus className="w-4 h-4" />
             </span>
             <div>
@@ -73,12 +73,12 @@ export default function ManageCategoriesModal({
               placeholder="Kategori baru (misal: Paket Hemat)..."
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              className="flex-1 px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+              className="flex-1 px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
             />
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2.5 bg-[#2ECC71] hover:bg-[#27AE60] text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer shrink-0 disabled:opacity-50"
+              className="px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer shrink-0 disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

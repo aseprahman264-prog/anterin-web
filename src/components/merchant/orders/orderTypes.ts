@@ -95,15 +95,15 @@ export const TRACKING_STEPS = [
     key: 'delivering',
     short: 'Diantar',
     icon: Navigation,
-    activeBg: 'bg-teal-600 text-white ring-teal-500/25',
-    doneBg: 'bg-teal-50/80 text-teal-700 border-teal-200',
+    activeBg: 'bg-[#00AA13] text-white ring-[#00AA13]/25',
+    doneBg: 'bg-[#E6F7E8] text-[#00880F] border-[#00AA13]/30',
   },
   {
     key: 'completed',
     short: 'Selesai',
     icon: PackageCheck,
-    activeBg: 'bg-emerald-600 text-white ring-emerald-500/25',
-    doneBg: 'bg-emerald-50/80 text-emerald-700 border-emerald-200',
+    activeBg: 'bg-[#00AA13] text-white ring-[#00AA13]/25',
+    doneBg: 'bg-[#E6F7E8] text-[#00880F] border-[#00AA13]/30',
   },
 ] as const;
 
@@ -134,15 +134,15 @@ export function getStatusStyle(status: string) {
     case 'delivering':
       return {
         label: 'Pesanan Diantar',
-        badge: 'bg-teal-600 text-white border-teal-600 shadow-2xs',
+        badge: 'bg-[#00AA13] text-white border-[#00AA13] shadow-2xs',
         iconColor: 'text-white',
         Icon: Navigation,
       };
     case 'completed':
       return {
         label: 'Selesai',
-        badge: 'bg-emerald-50/80 text-emerald-700 border-emerald-200',
-        iconColor: 'text-emerald-600',
+        badge: 'bg-[#E6F7E8] text-[#00880F] border-[#00AA13]/30',
+        iconColor: 'text-[#00AA13]',
         Icon: CheckCircle2,
       };
     case 'cancelled':

@@ -115,7 +115,7 @@ export default function ProductDetailBottomSheet({
                 onClick={(e) => onToggleAvailability(e, product)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-md cursor-pointer transition ${
                   isSelAvailable
-                    ? 'bg-[#2ECC71] text-white hover:bg-[#27AE60]'
+                    ? 'bg-[#00AA13] text-white hover:bg-[#00880F]'
                     : 'bg-[#E60023] text-white hover:bg-[#C4001D]'
                 }`}
               >

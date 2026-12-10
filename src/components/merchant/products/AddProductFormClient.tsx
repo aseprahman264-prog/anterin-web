@@ -211,28 +211,33 @@ export default function AddProductFormClient() {
 
   return (
     <div className="max-w-2xl space-y-4">
-      {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex items-center gap-3">
+      {/* Header Halaman dalam Card Container (Badge ikon & watermark seragam) */}
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex items-center gap-3 overflow-hidden">
+        <PlusCircle
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
         <Link
           href="/merchant/products"
-          className="p-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-[#1F1F1F] hover:border-zinc-400 hover:bg-zinc-100 transition shrink-0"
+          className="relative z-10 p-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-[#1F1F1F] hover:border-zinc-400 hover:bg-zinc-100 transition shrink-0"
           title="Kembali ke Katalog Menu"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2ECC71] to-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
-              <PlusCircle className="w-4 h-4" />
-            </span>
-            <span className="truncate">Tambah Menu Baru</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="line-clamp-1">
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <PlusCircle className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+              Tambah Menu Baru
+            </h1>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5">
               Atur harga, multi-kategori, ongkir &amp; label highlight khusus produk ini
-            </span>
-          </p>
+            </p>
+          </div>
         </div>
       </div>
 
@@ -260,7 +265,7 @@ export default function AddProductFormClient() {
 
           <div>
             <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-              <BadgePercent className="w-3.5 h-3.5 text-[#2ECC71]" />
+              <BadgePercent className="w-3.5 h-3.5 text-[#00AA13]" />
               <span>Harga Jual (Rp)</span>
               <span className="text-[#E60023]">*</span>
             </label>
@@ -271,7 +276,7 @@ export default function AddProductFormClient() {
               placeholder="Contoh: 15000"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
             />
           </div>
         </div>
@@ -428,7 +433,7 @@ export default function AddProductFormClient() {
         <button
           type="submit"
           disabled={uploading}
-          className="w-full py-3.5 bg-[#2ECC71] hover:bg-[#27AE60] text-white font-extrabold rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50"
+          className="w-full py-3.5 bg-[#00AA13] hover:bg-[#00880F] text-white font-extrabold rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50"
         >
           {uploading ? (
             <>

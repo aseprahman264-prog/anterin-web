@@ -190,14 +190,14 @@ export default function MerchantOrderCard({
       {/* Info Pelanggan + Tombol Chat WA */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-xl bg-teal-50/80 border border-teal-200/80 text-teal-600 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
             <User className="w-4 h-4" />
           </span>
           <div className="min-w-0">
-            <span className="inline-block px-1.5 py-0.2 rounded bg-teal-50/75 border border-teal-200/70 text-[10px] font-extrabold uppercase tracking-wider text-teal-700">
+            <span className="inline-block px-1.5 py-0.2 rounded bg-[#E6F7E8] border border-[#00AA13]/25 text-[10px] font-extrabold uppercase tracking-wider text-[#00880F]">
               Pemesan
             </span>
-            <p className="font-extrabold text-sm sm:text-base text-zinc-950 truncate mt-0.5">
+            <p className="font-extrabold text-sm sm:text-base text-[#1F1F1F] truncate mt-0.5">
               {o.profiles?.full_name || 'Pelanggan'}
             </p>
           </div>
@@ -208,9 +208,9 @@ export default function MerchantOrderCard({
             href={`https://wa.me/${o.profiles.phone.replace(/\D/g, '').replace(/^0/, '62')}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-extrabold text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200/80 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition shrink-0"
+            className="text-xs font-extrabold text-[#00880F] bg-[#E6F7E8] hover:bg-[#00AA13]/15 border border-[#00AA13]/25 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition shrink-0"
           >
-            <Phone className="w-3.5 h-3.5 text-emerald-600" />
+            <Phone className="w-3.5 h-3.5 text-[#00AA13]" />
             <span>{o.profiles.phone}</span>
           </a>
         )}
@@ -225,10 +225,10 @@ export default function MerchantOrderCard({
               className="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-black text-[11px] shrink-0">
+                <span className="px-2 py-0.5 rounded-md bg-[#00AA13] text-white font-black text-[11px] shrink-0">
                   {item.quantity}×
                 </span>
-                <span className="font-bold text-zinc-900 truncate">
+                <span className="font-bold text-[#1F1F1F] truncate">
                   {item.products?.name ?? 'Menu'}
                 </span>
               </div>
@@ -273,7 +273,7 @@ export default function MerchantOrderCard({
       {/* Footer Pembagian Dana (Harga Makanan -> Penjual, Ongkir -> Kurir) & Aksi */}
       <div className="pt-3 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
             <Coins className="w-4.5 h-4.5" />
           </span>
           <div>
@@ -281,7 +281,7 @@ export default function MerchantOrderCard({
               Saldo Penjual (100% Menu)
             </span>
             <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-              <p className="text-base sm:text-lg font-black text-emerald-600 tabular-nums">
+              <p className="text-base sm:text-lg font-black text-[#00AA13] tabular-nums">
                 Rp {subtotal.toLocaleString('id-ID')}
               </p>
               <span className="px-2 py-0.5 rounded-md bg-sky-50/75 border border-sky-200/75 text-[10px] text-sky-700 font-bold">
@@ -305,7 +305,7 @@ export default function MerchantOrderCard({
               <button
                 type="button"
                 onClick={() => onAccept(o.id)}
-                className="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+                className="flex-1 sm:flex-initial bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Terima Pesanan</span>
@@ -317,7 +317,7 @@ export default function MerchantOrderCard({
               <span>Dibatalkan</span>
             </span>
           ) : isCompleted ? (
-            <span className="text-xs font-extrabold px-3 py-1.5 rounded-full bg-emerald-600 text-white inline-flex items-center gap-1.5 shadow-2xs">
+            <span className="text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#00AA13] text-white inline-flex items-center gap-1.5 shadow-2xs">
               <CheckCircle2 className="w-3.5 h-3.5 text-white" />
               <span>Dana Diteruskan</span>
             </span>
@@ -343,7 +343,7 @@ export default function MerchantOrderCard({
               style={{
                 width: `${(Math.max(0, currentStepIdx) / (TRACKING_STEPS.length - 1)) * 80}%`,
               }}
-              className="absolute left-[10%] top-3.5 h-0.5 bg-emerald-500 rounded-full transition-all duration-500"
+              className="absolute left-[10%] top-3.5 h-0.5 bg-[#00AA13] rounded-full transition-all duration-500"
             />
 
             <div className="relative z-10 grid grid-cols-5 gap-1">
@@ -367,7 +367,7 @@ export default function MerchantOrderCard({
                     <span
                       className={`mt-1 text-[10px] leading-tight ${
                         isCurrent
-                          ? 'font-extrabold text-zinc-950'
+                          ? 'font-extrabold text-[#1F1F1F]'
                           : isDone
                           ? 'font-bold text-zinc-700'
                           : 'font-medium text-zinc-400'
@@ -440,7 +440,7 @@ export default function MerchantOrderCard({
                   <span className="inline-block px-1.5 py-0.2 rounded bg-sky-600 text-[9px] font-extrabold text-white uppercase tracking-wider">
                     Kurir Penjemput
                   </span>
-                  <p className="text-xs font-extrabold text-zinc-950 truncate mt-0.5">
+                  <p className="text-xs font-extrabold text-[#1F1F1F] truncate mt-0.5">
                     {driverName}
                   </p>
                   <p className="text-[11px] text-zinc-600 capitalize truncate">
@@ -458,7 +458,7 @@ export default function MerchantOrderCard({
                     href={`https://wa.me/${driverWa}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition shadow-2xs"
+                    className="w-8 h-8 rounded-xl bg-[#00AA13] hover:bg-[#00880F] text-white flex items-center justify-center transition shadow-2xs"
                     title="Chat WhatsApp Kurir"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />

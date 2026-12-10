@@ -24,9 +24,9 @@ export const BADGE_STYLES: Record<
   }
 > = {
   'Menu Murah': {
-    activeClass: 'bg-[#2ECC71] text-white border-[#2ECC71] shadow-xs',
-    idleClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
-    pillClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+    activeClass: 'bg-[#00AA13] text-white border-[#00AA13] shadow-xs',
+    idleClass: 'bg-[#E6F7E8] text-[#00880F] border-[#00AA13]/25 hover:bg-[#00AA13]/15',
+    pillClass: 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25',
     icon: BadgePercent,
   },
   'Promo hemat': {
@@ -89,10 +89,10 @@ export const CATEGORY_PALETTES = [
     iconColor: 'text-violet-600',
   },
   {
-    active: 'bg-[#2ECC71] text-white border-[#2ECC71] shadow-xs',
-    idle: 'bg-emerald-50/70 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
-    pill: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-    iconColor: 'text-emerald-600',
+    active: 'bg-[#00AA13] text-white border-[#00AA13] shadow-xs',
+    idle: 'bg-[#E6F7E8] text-[#00880F] border-[#00AA13]/25 hover:bg-[#00AA13]/15',
+    pill: 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25',
+    iconColor: 'text-[#00AA13]',
   },
   {
     active: 'bg-amber-500 text-white border-amber-500 shadow-xs',

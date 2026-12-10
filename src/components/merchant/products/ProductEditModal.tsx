@@ -235,13 +235,13 @@ export default function ProductEditModal({
                 required
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-                <BadgePercent className="w-3.5 h-3.5 text-[#2ECC71]" /> Harga Jual (Rp)
+                <BadgePercent className="w-3.5 h-3.5 text-[#00AA13]" /> Harga Jual (Rp)
               </label>
               <input
                 type="number"
@@ -249,7 +249,7 @@ export default function ProductEditModal({
                 min={500}
                 value={editPrice}
                 onChange={(e) => setEditPrice(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
               />
             </div>
           </div>
@@ -372,7 +372,7 @@ export default function ProductEditModal({
             <button
               type="submit"
               disabled={savingEdit || uploadingImage}
-              className="px-5 py-2.5 rounded-xl bg-[#2ECC71] hover:bg-[#27AE60] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
             >
               {savingEdit ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

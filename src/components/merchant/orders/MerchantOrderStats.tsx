@@ -79,20 +79,20 @@ export default function MerchantOrderStats({
       label: 'Diantar',
       count: findingCount + deliveringCount,
       Icon: Navigation,
-      iconColor: 'text-teal-600',
-      activeTabClass: 'bg-teal-600 text-white shadow-2xs',
+      iconColor: 'text-[#00AA13]',
+      activeTabClass: 'bg-[#00AA13] text-white shadow-2xs',
       activeBadgeClass: 'bg-white/20 text-white',
-      inactiveBadgeClass: 'bg-teal-50/80 text-teal-700 border border-teal-200/70',
+      inactiveBadgeClass: 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25',
     },
     {
       id: 'completed',
       label: 'Selesai',
       count: completedCount,
       Icon: CheckCircle2,
-      iconColor: 'text-emerald-600',
-      activeTabClass: 'bg-emerald-600 text-white shadow-2xs',
+      iconColor: 'text-[#00AA13]',
+      activeTabClass: 'bg-[#00AA13] text-white shadow-2xs',
       activeBadgeClass: 'bg-white/20 text-white',
-      inactiveBadgeClass: 'bg-emerald-50/80 text-emerald-700 border border-emerald-200/70',
+      inactiveBadgeClass: 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25',
     },
   ];
 
@@ -102,20 +102,20 @@ export default function MerchantOrderStats({
       <div className="relative bg-white rounded-3xl p-4 sm:p-5 border border-zinc-200/85 shadow-xs overflow-hidden">
         <ClipboardList
           aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-emerald-600/[0.05] -rotate-12"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
         />
 
         <div className="relative z-10 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-11 h-11 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
               <ClipboardList className="w-5 h-5" />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-black text-zinc-950 truncate">
+                <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
                   Kelola Pesanan
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0 shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00AA13] text-white text-[10px] font-extrabold shrink-0 shadow-2xs">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
@@ -162,7 +162,7 @@ export default function MerchantOrderStats({
         </div>
       </div>
 
-      {/* 4 Kartu Ringkasan (Variasi Badge Solid & Transparan) */}
+      {/* 4 Kartu Ringkasan */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         <div className="relative bg-white rounded-2xl border border-zinc-200/85 p-3.5 shadow-2xs overflow-hidden">
           <BellRing
@@ -175,7 +175,7 @@ export default function MerchantOrderStats({
               <BellRing className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="text-xl sm:text-2xl font-black text-zinc-950 mt-1 tabular-nums">
+          <p className="text-xl sm:text-2xl font-black text-[#1F1F1F] mt-1 tabular-nums">
             {pendingCount}
           </p>
           <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-amber-50/75 text-amber-700 border border-amber-200/75 text-[10px] font-extrabold truncate max-w-full">
@@ -194,7 +194,7 @@ export default function MerchantOrderStats({
               <Bike className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="text-xl sm:text-2xl font-black text-zinc-950 mt-1 tabular-nums">
+          <p className="text-xl sm:text-2xl font-black text-[#1F1F1F] mt-1 tabular-nums">
             {findingCount}
           </p>
           <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-sky-50/75 text-sky-700 border border-sky-200/75 text-[10px] font-extrabold truncate max-w-full">
@@ -205,18 +205,18 @@ export default function MerchantOrderStats({
         <div className="relative bg-white rounded-2xl border border-zinc-200/85 p-3.5 shadow-2xs overflow-hidden">
           <Navigation
             aria-hidden="true"
-            className="pointer-events-none absolute -right-2 -bottom-2 w-14 h-14 text-teal-500/[0.06] -rotate-12"
+            className="pointer-events-none absolute -right-2 -bottom-2 w-14 h-14 text-[#00AA13]/[0.065] -rotate-12"
           />
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold text-zinc-600">Jemput &amp; Antar</span>
-            <span className="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+            <span className="w-7 h-7 rounded-lg bg-[#00AA13] text-white flex items-center justify-center shrink-0 shadow-2xs">
               <Navigation className="w-3.5 h-3.5" />
             </span>
           </div>
-          <p className="text-xl sm:text-2xl font-black text-zinc-950 mt-1 tabular-nums">
+          <p className="text-xl sm:text-2xl font-black text-[#1F1F1F] mt-1 tabular-nums">
             {deliveringCount}
           </p>
-          <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-teal-50/75 text-teal-700 border border-teal-200/75 text-[10px] font-extrabold truncate max-w-full">
+          <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25 text-[10px] font-extrabold truncate max-w-full">
             Kurir aktif
           </span>
         </div>
@@ -224,24 +224,24 @@ export default function MerchantOrderStats({
         <div className="relative bg-white rounded-2xl border border-zinc-200/85 p-3.5 shadow-2xs overflow-hidden">
           <Wallet
             aria-hidden="true"
-            className="pointer-events-none absolute -right-2 -bottom-2 w-14 h-14 text-emerald-500/[0.06] -rotate-12"
+            className="pointer-events-none absolute -right-2 -bottom-2 w-14 h-14 text-[#00AA13]/[0.065] -rotate-12"
           />
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold text-zinc-600">Saldo Penjual</span>
-            <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold shrink-0 shadow-2xs">
+            <span className="px-2 py-0.5 rounded-md bg-[#00AA13] text-white text-[10px] font-extrabold shrink-0 shadow-2xs">
               {completedCount}x
             </span>
           </div>
-          <p className="text-base sm:text-lg font-black text-emerald-600 mt-1.5 truncate tabular-nums">
+          <p className="text-base sm:text-lg font-black text-[#00AA13] mt-1.5 truncate tabular-nums">
             Rp {completedRevenue.toLocaleString('id-ID')}
           </p>
-          <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-emerald-50/75 text-emerald-700 border border-emerald-200/75 text-[10px] font-extrabold truncate max-w-full">
+          <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25 text-[10px] font-extrabold truncate max-w-full">
             100% harga makanan
           </span>
         </div>
       </div>
 
-      {/* Filter Tab Warna-Warni Saat Aktif */}
+      {/* Filter Tab */}
       <div className="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-zinc-200/85 shadow-2xs">
         {filterTabs.map((tab) => {
           const isActive = filter === tab.id;
@@ -254,7 +254,7 @@ export default function MerchantOrderStats({
               className={`flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 isActive
                   ? tab.activeTabClass
-                  : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950'
+                  : 'text-zinc-600 hover:bg-zinc-50 hover:text-[#1F1F1F]'
               }`}
             >
               <IconComp

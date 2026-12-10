@@ -21,7 +21,6 @@ import {
   Truck,
   ShoppingBag,
   Layers,
-  SlidersHorizontal,
   FolderPlus,
 } from 'lucide-react';
 import {
@@ -296,36 +295,45 @@ export default function MerchantProductsClient() {
 
   return (
     <div className="space-y-4">
-      {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E60023] to-orange-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Package className="w-4 h-4" />
-            </span>
-            <span className="truncate">Katalog Menu</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-            <span className="line-clamp-1">
+      {/* Header Halaman dalam Card Container (Badge ikon & watermark seragam dengan Kelola Pesanan) */}
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex flex-wrap items-center justify-between gap-3 overflow-hidden">
+        <Package
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <Package className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+                Katalog Menu
+              </h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#00AA13] text-white text-[10px] font-extrabold shrink-0 shadow-2xs tabular-nums">
+                {products.length} Menu
+              </span>
+            </div>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5">
               Atur stok, kategori etalase, ongkir &amp; label highlight per produk
-            </span>
-          </p>
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="relative z-10 flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setShowCategoriesModal(true)}
             className="px-3 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-[#1F1F1F] text-xs font-extrabold rounded-2xl flex items-center gap-1.5 transition cursor-pointer"
           >
-            <FolderPlus className="w-4 h-4 text-teal-600" />
+            <FolderPlus className="w-4 h-4 text-[#00AA13]" />
             <span>Kategori</span>
           </button>
 
           <Link
             href="/merchant/products/new"
-            className="px-3.5 sm:px-4 py-2.5 bg-[#2ECC71] hover:bg-[#27AE60] text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-1.5 shadow-sm transition"
+            className="px-3.5 sm:px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-1.5 shadow-sm transition"
           >
             <PlusCircle className="w-4 h-4 text-white" />
             <span>Tambah Menu</span>
@@ -336,13 +344,13 @@ export default function MerchantProductsClient() {
       {/* Pencarian + Filter Kategori + Filter Status Stok */}
       <div className="space-y-2.5">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#E60023] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#00AA13] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama menu atau barang..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#E60023] shadow-2xs"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13] shadow-2xs"
           />
         </div>
 
@@ -361,7 +369,7 @@ export default function MerchantProductsClient() {
             >
               <Layers
                 className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
-                  selectedCategoryFilter === 'Semua' ? 'text-[#2ECC71]' : 'text-sky-600'
+                  selectedCategoryFilter === 'Semua' ? 'text-[#00AA13]' : 'text-sky-600'
                 }`}
               />
               <span className="hidden sm:inline">Semua</span>
@@ -422,13 +430,13 @@ export default function MerchantProductsClient() {
             onClick={() => setStockFilter('available')}
             className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               stockFilter === 'available'
-                ? 'bg-[#2ECC71] text-white shadow-xs'
-                : 'text-emerald-700 hover:bg-emerald-50/70'
+                ? 'bg-[#00AA13] text-white shadow-xs'
+                : 'text-[#00880F] hover:bg-[#E6F7E8]'
             }`}
           >
             <CheckCircle2
               className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
-                stockFilter === 'available' ? 'text-white' : 'text-[#2ECC71]'
+                stockFilter === 'available' ? 'text-white' : 'text-[#00AA13]'
               }`}
             />
             <span className="sm:hidden">{availableCount}</span>
@@ -466,7 +474,7 @@ export default function MerchantProductsClient() {
           {products.length === 0 && (
             <Link
               href="/merchant/products/new"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#2ECC71] hover:bg-[#27AE60] text-white text-xs font-extrabold rounded-xl shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-xl shadow-sm transition"
             >
               <PlusCircle className="w-3.5 h-3.5" /> Tambah Produk Sekarang
             </Link>
@@ -485,7 +493,7 @@ export default function MerchantProductsClient() {
                 onClick={() => setSelectedProduct(p)}
                 className={`group bg-white rounded-2xl border overflow-hidden shadow-2xs transition flex flex-col justify-between cursor-pointer active:scale-[0.99] ${
                   isAvailable
-                    ? 'border-zinc-200/80 hover:border-[#E60023]/40 hover:shadow-md'
+                    ? 'border-zinc-200/80 hover:border-[#00AA13]/40 hover:shadow-md'
                     : 'border-zinc-200/90 bg-zinc-50/60'
                 }`}
               >
@@ -606,7 +614,7 @@ export default function MerchantProductsClient() {
                   <div className="px-3 pb-2 flex flex-wrap gap-1">
                     {meta.badges.map((b) => {
                       const bStyle = BADGE_STYLES[b] || {
-                        pillClass: 'bg-teal-50 text-teal-700 border border-teal-200',
+                        pillClass: 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25',
                         icon: Tag,
                       };
                       const BIcon = bStyle.icon;
@@ -626,7 +634,7 @@ export default function MerchantProductsClient() {
                 <div className="px-3 py-2 border-t border-zinc-100 bg-zinc-50/40 flex items-center justify-between gap-2">
                   <p
                     className={`text-xs sm:text-sm font-extrabold truncate ${
-                      isAvailable ? 'text-[#E60023]' : 'text-zinc-400'
+                      isAvailable ? 'text-[#00AA13]' : 'text-zinc-400'
                     }`}
                   >
                     Rp {p.price.toLocaleString('id-ID')}
@@ -637,7 +645,7 @@ export default function MerchantProductsClient() {
                     onClick={(e) => toggleAvailability(e, p)}
                     className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold flex items-center gap-1 shrink-0 transition cursor-pointer ${
                       isAvailable
-                        ? 'bg-[#2ECC71] text-white hover:bg-[#27AE60] shadow-2xs'
+                        ? 'bg-[#00AA13] text-white hover:bg-[#00880F] shadow-2xs'
                         : 'bg-rose-50 text-[#E60023] border border-rose-200 hover:bg-rose-100'
                     }`}
                   >

@@ -99,8 +99,8 @@ function PlaceholderBadgeIcon({ slug }: { slug: string }) {
 }
 
 interface PromoHighlightsRowProps {
-  selectedTag: string | null;
-  onSelectHighlight: (tag: string | null) => void;
+  selectedTag?: string | null;
+  onSelectHighlight?: (tag: string | null) => void;
 }
 
 export default function PromoHighlightsRow({
@@ -110,16 +110,22 @@ export default function PromoHighlightsRow({
   const [items, setItems] = useState<PromoHighlightItem[]>(
     DEFAULT_PROMO_HIGHLIGHTS
   );
+  const [internalSelectedTag, setInternalSelectedTag] = useState<string | null>(
+    null
+  );
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
-  // Geser mulus (drag) tanpa scrollbar di HP maupun Desktop
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const dragState = useRef({
-    isDown: false,
-    startX: 0,
-    scrollLeft: 0,
-    moved: false,
-  });
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const pausedRef = useRef(false);
+  const offsetRef = useRef(0);
+
+  const activeSelectedTag =
+    selectedTag !== undefined ? selectedTag : internalSelectedTag;
+
+  const handleSelectTag = (nextTag: string | null) => {
+    setInternalSelectedTag(nextTag);
+    onSelectHighlight?.(nextTag);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -154,84 +160,94 @@ export default function PromoHighlightsRow({
     };
   }, []);
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    dragState.current = {
-      isDown: true,
-      startX: e.pageX - el.offsetLeft,
-      scrollLeft: el.scrollLeft,
-      moved: false,
+  // Gerak jalan lurus biasa saja (pelan & mulus tanpa naik-turun)
+  useEffect(() => {
+    if (items.length === 0) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speedPxPerSec = 24;
+    const itemWidthPx = 108; // 96px + 12px margin
+    const singleSetPx = items.length * itemWidthPx;
+
+    const animate = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const track = trackRef.current;
+      if (track && !pausedRef.current && !activeSelectedTag) {
+        offsetRef.current = (offsetRef.current + speedPxPerSec * dt) % singleSetPx;
+        track.style.transform = `translate3d(-${offsetRef.current.toFixed(2)}px, 0px, 0px)`;
+      }
+
+      rafId = requestAnimationFrame(animate);
     };
-  };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = scrollRef.current;
-    if (!el || !dragState.current.isDown) return;
-    const x = e.pageX - el.offsetLeft;
-    const walk = x - dragState.current.startX;
-    if (Math.abs(walk) > 5) {
-      dragState.current.moved = true;
-    }
-    el.scrollLeft = dragState.current.scrollLeft - walk;
-  };
-
-  const handleMouseUpOrLeave = () => {
-    dragState.current.isDown = false;
-  };
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [items, activeSelectedTag]);
 
   if (items.length === 0) return null;
 
+  const trackItems = [...items, ...items, ...items];
+
   return (
-    <section aria-label="Sorotan Kategori Promo" className="-mx-4 sm:-mx-6">
+    <section
+      aria-label="Sorotan Kategori Promo"
+      className="-mx-4 sm:-mx-6 relative overflow-hidden py-1"
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') pausedRef.current = true;
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') pausedRef.current = false;
+      }}
+    >
       <div
-        ref={scrollRef}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUpOrLeave}
-        onMouseLeave={handleMouseUpOrLeave}
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        className="no-scrollbar [&::-webkit-scrollbar]:hidden flex items-center gap-2.5 sm:gap-3.5 overflow-x-auto flex-nowrap px-4 sm:px-6 py-1 select-none cursor-grab active:cursor-grabbing"
+        ref={trackRef}
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'nowrap',
+          width: 'max-content',
+          willChange: 'transform',
+        }}
+        className="items-center select-none"
       >
-        {items.map((item) => {
-          const isActive = selectedTag === item.filter_tag;
+        {trackItems.map((item, idx) => {
+          const isActive = activeSelectedTag === item.filter_tag;
           const hasImage =
             Boolean(item.image_url?.trim()) && !brokenImages[item.id];
 
           return (
             <button
-              key={item.id}
+              key={`${item.id}-${idx}`}
               type="button"
-              onClick={() => {
-                if (dragState.current.moved) {
-                  dragState.current.moved = false;
-                  return;
-                }
-                onSelectHighlight(isActive ? null : item.filter_tag);
-              }}
-              className={`shrink-0 flex flex-col items-center justify-center transition-transform duration-200 cursor-pointer group ${
+              onClick={() => handleSelectTag(isActive ? null : item.filter_tag)}
+              style={{ width: '96px', marginRight: '12px' }}
+              className={`shrink-0 flex flex-col items-center justify-center transition-transform duration-200 cursor-pointer ${
                 isActive
                   ? 'scale-105 drop-shadow-[0_6px_12px_rgba(230,0,35,0.28)]'
                   : 'hover:scale-105 active:scale-95'
               }`}
             >
               {hasImage ? (
-                /* Ikon 3D tampil utuh tanpa teks ganda karena sudah ada tulisan 3D di gambarnya */
-                <div className="w-24 h-20 sm:w-28 sm:h-24 flex items-center justify-center">
+                <div className="w-24 h-20 flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.image_url}
                     alt={item.label}
                     draggable={false}
                     onError={() =>
-                      setBrokenImages((prev) => ({ ...prev, [item.id]: true }))
+                      setBrokenImages((prev) => ({
+                        ...prev,
+                        [item.id]: true,
+                      }))
                     }
                     className="w-full h-full object-contain mix-blend-multiply pointer-events-none"
                   />
                 </div>
               ) : (
-                /* Tampilan cadangan jika file gambar belum ditaruh di public/icons/ */
-                <div className="w-20 sm:w-24 flex flex-col items-center gap-1.5 py-1">
+                <div className="w-20 flex flex-col items-center gap-1.5 py-1">
                   <div
                     className={`w-14 h-14 rounded-2xl border flex items-center justify-center transition ${
                       isActive

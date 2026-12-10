@@ -29,16 +29,16 @@ export default function ReportSummaryCards({
       {/* 1. Total Omzet Bersih */}
       <div className="bg-white p-4 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="w-9 h-9 rounded-xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
             <TrendingUp className="w-4 h-4" />
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+          <span className="px-2 py-0.5 rounded-full bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25 text-[10px] font-extrabold">
             Omzet
           </span>
         </div>
         <div>
           <p className="text-[11px] font-bold text-zinc-500">Total Omzet Bersih</p>
-          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] truncate mt-0.5">
+          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] truncate mt-0.5 tabular-nums">
             Rp {totalRevenue.toLocaleString('id-ID')}
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function ReportSummaryCards({
         </div>
         <div>
           <p className="text-[11px] font-bold text-zinc-500">Transaksi Selesai</p>
-          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] mt-0.5">
+          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] mt-0.5 tabular-nums">
             {completedCount.toLocaleString('id-ID')}{' '}
             <span className="text-xs font-bold text-zinc-400">order</span>
           </p>
@@ -75,7 +75,7 @@ export default function ReportSummaryCards({
         </div>
         <div>
           <p className="text-[11px] font-bold text-zinc-500">Rata-rata / Transaksi</p>
-          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] truncate mt-0.5">
+          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] truncate mt-0.5 tabular-nums">
             Rp {Math.round(averageOrderValue).toLocaleString('id-ID')}
           </p>
         </div>
@@ -84,14 +84,14 @@ export default function ReportSummaryCards({
       {/* 4. Tingkat Penyelesaian */}
       <div className="bg-white p-4 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
             <PieChart className="w-4 h-4" />
           </span>
           <span
             className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
               cancelledCount > 0
                 ? 'bg-rose-50 text-[#E60023] border-rose-200'
-                : 'bg-teal-50 text-teal-700 border-teal-200'
+                : 'bg-[#E6F7E8] text-[#00880F] border-[#00AA13]/25'
             }`}
           >
             {cancelledCount} Batal
@@ -99,7 +99,7 @@ export default function ReportSummaryCards({
         </div>
         <div>
           <p className="text-[11px] font-bold text-zinc-500">Tingkat Sukses Order</p>
-          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] mt-0.5">
+          <p className="text-base sm:text-lg font-extrabold text-[#1F1F1F] mt-0.5 tabular-nums">
             {completionRate}%
           </p>
         </div>

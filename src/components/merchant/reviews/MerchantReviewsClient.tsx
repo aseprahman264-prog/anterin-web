@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import AnterinLoader from '@/components/ui/AnterinLoader';
-import { Star, Search, Sparkles } from 'lucide-react';
+import { Star, Search } from 'lucide-react';
 import ReviewSummaryCard from './ReviewSummaryCard';
 import ReviewListCard, { StoreReviewItem } from './ReviewListCard';
 
@@ -112,21 +112,31 @@ export default function MerchantReviewsClient() {
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Star className="w-4 h-4 fill-white" />
-            </span>
-            <span className="truncate">Ulasan &amp; Rating Toko</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="line-clamp-1">
+      {/* Header Halaman Identik dengan Card Header Kelola Pesanan */}
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+        <Star
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <Star className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+                Ulasan &amp; Rating Toko
+              </h1>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00AA13] text-white text-[10px] font-extrabold shrink-0 tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                {reviews.length} Ulasan
+              </span>
+            </div>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5">
               Pantau kepuasan pelanggan dan masukan untuk setiap menu toko
-            </span>
-          </p>
+            </p>
+          </div>
         </div>
       </div>
 
@@ -142,13 +152,13 @@ export default function MerchantReviewsClient() {
       {/* Pencarian & Pill Filter Bintang */}
       <div className="space-y-2.5">
         <div className="relative">
-          <Search className="w-4 h-4 text-amber-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#00AA13] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama pembeli, nama menu, atau isi ulasan..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-amber-500 shadow-2xs"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13] focus:ring-2 focus:ring-[#00AA13]/15 shadow-2xs"
           />
         </div>
 
@@ -158,8 +168,8 @@ export default function MerchantReviewsClient() {
             onClick={() => setSelectedStar(null)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
               selectedStar === null
-                ? 'bg-[#1F1F1F] text-white border-[#1F1F1F]'
-                : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
+                ? 'bg-[#00AA13] text-white border-[#00AA13] shadow-2xs shadow-[#00AA13]/20'
+                : 'bg-white text-zinc-600 border-zinc-200 hover:bg-emerald-50/70 hover:border-[#00AA13]/30'
             }`}
           >
             Semua ({reviews.length})
@@ -174,8 +184,8 @@ export default function MerchantReviewsClient() {
                 onClick={() => setSelectedStar(active ? null : star)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1 transition cursor-pointer ${
                   active
-                    ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
-                    : 'bg-white text-zinc-700 border-zinc-200 hover:bg-amber-50/70'
+                    ? 'bg-[#00AA13] text-white border-[#00AA13] shadow-2xs shadow-[#00AA13]/20'
+                    : 'bg-white text-zinc-700 border-zinc-200 hover:bg-emerald-50/70 hover:border-[#00AA13]/30'
                 }`}
               >
                 <span>{star}</span>

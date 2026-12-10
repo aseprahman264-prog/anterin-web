@@ -397,8 +397,8 @@ export default function MerchantProfileClient() {
       badge: isOpen ? 'Buka' : 'Tutup',
       badgeColor: isOpen ? 'emerald' : 'rose',
       icon: Power,
-      iconBg: isOpen ? 'bg-emerald-50' : 'bg-rose-50',
-      iconColor: isOpen ? 'text-[#2ECC71]' : 'text-[#E60023]',
+      iconBg: isOpen ? 'bg-[#E6F7E8]' : 'bg-rose-50',
+      iconColor: isOpen ? 'text-[#00AA13]' : 'text-[#E60023]',
       onClick: handleQuickToggleOpen,
     },
     {
@@ -415,7 +415,7 @@ export default function MerchantProfileClient() {
       label: 'Alamat & Titik Jemput GPS',
       subtitle: address || 'Alamat belum diatur',
       badge: latitude && longitude ? 'GPS Aktif' : 'Belum Kunci GPS',
-      badgeColor: latitude && longitude ? 'sky' : 'amber',
+      badgeColor: latitude && longitude ? 'emerald' : 'amber',
       icon: MapPin,
       iconBg: 'bg-rose-50',
       iconColor: 'text-[#E60023]',
@@ -446,8 +446,8 @@ export default function MerchantProfileClient() {
       label: 'Identitas & Kontak Usaha',
       subtitle: `${category}${phone ? ` • ${phone}` : ''}`,
       icon: Store,
-      iconBg: 'bg-orange-50',
-      iconColor: 'text-orange-500',
+      iconBg: 'bg-[#E6F7E8]',
+      iconColor: 'text-[#00AA13]',
       onClick: () => setActiveModal('identity'),
     },
     {
@@ -475,8 +475,8 @@ export default function MerchantProfileClient() {
       label: 'Katalog Menu & Kategori',
       subtitle: 'Kelola daftar makanan, kategori etalase & stok',
       icon: Package,
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-[#2ECC71]',
+      iconBg: 'bg-[#E6F7E8]',
+      iconColor: 'text-[#00AA13]',
       href: '/merchant/products',
     },
     {
@@ -496,8 +496,8 @@ export default function MerchantProfileClient() {
       label: 'Pesan Pelanggan & Kurir',
       subtitle: 'Buka obrolan masuk toko',
       icon: MessageCircle,
-      iconBg: 'bg-teal-50',
-      iconColor: 'text-teal-600',
+      iconBg: 'bg-[#E6F7E8]',
+      iconColor: 'text-[#00AA13]',
       href: '/merchant/chat',
     },
     {
@@ -514,12 +514,17 @@ export default function MerchantProfileClient() {
 
   return (
     <div className="space-y-5 pb-6">
-      {/* Kartu Profil Utama ala Profilku */}
-      <div className="bg-white rounded-3xl border border-zinc-200/80 shadow-2xs overflow-hidden">
-        <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
+      {/* Kartu Profil Utama ala Profilku (Tema Hijau Gojek) */}
+      <div className="bg-white rounded-3xl border border-zinc-200/85 shadow-xs overflow-hidden">
+        <div className="relative p-4 sm:p-5 flex items-center justify-between gap-3 overflow-hidden">
+          <Store
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+          />
+
+          <div className="relative z-10 flex items-center gap-3.5 min-w-0">
             <div className="relative shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-orange-50 border-2 border-zinc-200 flex items-center justify-center">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-[#E6F7E8] border-2 border-[#00AA13]/25 flex items-center justify-center">
                 {logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -528,13 +533,13 @@ export default function MerchantProfileClient() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <Store className="w-8 h-8 text-[#E60023]" />
+                  <Store className="w-8 h-8 text-[#00AA13]" />
                 )}
               </div>
 
               <label
                 title="Ganti Foto Toko"
-                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#1F1F1F] hover:bg-[#E60023] text-white flex items-center justify-center shadow-sm cursor-pointer transition border-2 border-white"
+                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#1F1F1F] hover:bg-[#00AA13] text-white flex items-center justify-center shadow-sm cursor-pointer transition border-2 border-white"
               >
                 {uploadingLogo ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -552,12 +557,12 @@ export default function MerchantProfileClient() {
             </div>
 
             <div className="min-w-0 space-y-0.5">
-              <h1 className="text-base sm:text-xl font-extrabold text-[#1F1F1F] truncate">
+              <h1 className="text-base sm:text-xl font-black text-[#1F1F1F] truncate">
                 {storeName || 'Nama Toko Belum Diatur'}
               </h1>
               {ownerEmail && <p className="text-xs text-zinc-500 truncate">{ownerEmail}</p>}
               <p className="text-xs font-semibold text-zinc-600 flex items-center gap-1 truncate">
-                <Phone className="w-3 h-3 text-[#2ECC71] shrink-0" />
+                <Phone className="w-3 h-3 text-[#00AA13] shrink-0" />
                 <span>{phone || 'Nomor WhatsApp belum diisi'}</span>
               </p>
             </div>
@@ -567,7 +572,7 @@ export default function MerchantProfileClient() {
             type="button"
             onClick={() => setActiveModal('identity')}
             title="Edit Profil Toko"
-            className="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[#1F1F1F] flex items-center justify-center transition cursor-pointer shrink-0"
+            className="relative z-10 w-10 h-10 rounded-full bg-[#E6F7E8] hover:bg-[#00AA13] text-[#00AA13] hover:text-white border border-[#00AA13]/25 flex items-center justify-center transition cursor-pointer shrink-0"
           >
             <Pencil className="w-4 h-4" />
           </button>
@@ -580,7 +585,7 @@ export default function MerchantProfileClient() {
           disabled={togglingOpen}
           className={`w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-2 text-left transition cursor-pointer ${
             isOpen
-              ? 'bg-gradient-to-r from-[#2ECC71] to-emerald-500 text-white'
+              ? 'bg-[#00AA13] hover:bg-[#009410] text-white'
               : 'bg-gradient-to-r from-[#E60023] to-rose-600 text-white'
           }`}
         >

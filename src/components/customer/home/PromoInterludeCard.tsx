@@ -32,9 +32,9 @@ const VOUCHER_PRESETS = {
     title: 'Kilat Lokal Terdekat',
     description: 'Butuh makan diantar cepat? Pesan dari resto terdekat',
     badge: 'KILATLOKAL',
-    cardClass: 'bg-emerald-50/70 border-[#2ECC71]/45',
-    iconBoxClass: 'bg-gradient-to-br from-[#2ECC71] to-[#27ae60] text-white',
-    badgeClass: 'bg-white border-[#2ECC71]/40 text-emerald-700',
+    cardClass: 'bg-[#E6F7E8]/75 border-[#00AA13]/40',
+    iconBoxClass: 'bg-gradient-to-br from-[#00AA13] to-[#00880F] text-white',
+    badgeClass: 'bg-white border-[#00AA13]/35 text-[#00880F]',
   },
 };
 
@@ -72,7 +72,7 @@ export default function PromoInterludeCard({
                 key={idx}
                 className={`h-1.5 rounded-full transition-all ${
                   activeIndex % slides.length === idx
-                    ? 'w-3.5 bg-[#E60023]'
+                    ? 'w-3.5 bg-[#00AA13]'
                     : 'w-1.5 bg-zinc-300'
                 }`}
               />
@@ -84,7 +84,7 @@ export default function PromoInterludeCard({
       {hasValidImage ? (
         <div
           onClick={() => slides.length > 1 && onNextSlide()}
-          className="rounded-2xl overflow-hidden border border-zinc-200/80 bg-white shadow-2xs hover:shadow-sm transition cursor-pointer h-24 sm:h-28"
+          className="w-full aspect-[21/8] rounded-2xl overflow-hidden border border-zinc-200/80 bg-[#F4F6F4] shadow-2xs hover:shadow-sm transition cursor-pointer"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -93,7 +93,7 @@ export default function PromoInterludeCard({
             onError={() =>
               setBrokenImages((prev) => ({ ...prev, [imageKey]: true }))
             }
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center block"
           />
         </div>
       ) : (

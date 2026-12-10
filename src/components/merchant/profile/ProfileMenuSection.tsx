@@ -24,7 +24,7 @@ interface ProfileMenuSectionProps {
 }
 
 const BADGE_CLASSES: Record<string, string> = {
-  emerald: 'bg-[#2ECC71] text-white',
+  emerald: 'bg-[#00AA13] text-white',
   rose: 'bg-[#E60023] text-white',
   amber: 'bg-amber-500 text-white',
   sky: 'bg-sky-500 text-white',

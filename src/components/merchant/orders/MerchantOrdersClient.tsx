@@ -1,7 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import CustomModal, { ModalVariant } from '@/components/ui/CustomModal';
 import {
@@ -350,16 +350,22 @@ export default function MerchantOrdersClient() {
       />
 
       {filteredOrders.length === 0 ? (
-        <div className="bg-white p-10 rounded-3xl border border-zinc-200/85 text-center space-y-2 shadow-2xs">
-          <div className="w-12 h-12 rounded-2xl bg-sky-50/80 border border-sky-200/80 text-sky-600 flex items-center justify-center mx-auto">
-            <ShoppingBag className="w-6 h-6" />
+        <div className="bg-white p-8 sm:p-10 rounded-3xl border border-zinc-200/85 text-center flex flex-col items-center justify-center space-y-4 shadow-2xs">
+          <div className="w-32 h-32 flex items-center justify-center">
+            <img
+              src="/images/empty-orders.png"
+              alt="Tidak ada pesanan pada filter ini"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <p className="text-sm font-extrabold text-zinc-900">
-            Tidak ada pesanan pada filter ini
-          </p>
-          <p className="text-xs text-zinc-500">
-            Pesanan baru dari pelanggan akan muncul otomatis di sini dengan notifikasi suara.
-          </p>
+          <div className="space-y-1 max-w-xs">
+            <p className="text-sm sm:text-base font-black text-[#1F1F1F]">
+              Tidak ada pesanan pada filter ini
+            </p>
+            <p className="text-xs text-zinc-500 font-medium leading-relaxed">
+              Pesanan baru dari pelanggan akan muncul otomatis di sini dengan notifikasi suara.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="space-y-3">

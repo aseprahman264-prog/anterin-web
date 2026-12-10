@@ -1,6 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { Flame, Award, Utensils } from 'lucide-react';
+import { Flame, Award } from 'lucide-react';
 
 export interface TopProductStat {
   productId: string;
@@ -16,8 +17,8 @@ interface TopProductsReportCardProps {
 const RANK_BADGE_COLORS = [
   'bg-amber-500 text-white',
   'bg-sky-500 text-white',
-  'bg-teal-500 text-white',
-  'bg-emerald-100 text-emerald-800',
+  'bg-[#00AA13] text-white',
+  'bg-[#E6F7E8] text-[#00880F]',
   'bg-zinc-100 text-zinc-700',
 ];
 
@@ -46,12 +47,22 @@ export default function TopProductsReportCard({ items }: TopProductsReportCardPr
       </div>
 
       {items.length === 0 ? (
-        <div className="py-10 text-center space-y-2 bg-zinc-50/70 rounded-2xl border border-dashed border-zinc-200">
-          <Utensils className="w-7 h-7 text-zinc-400 mx-auto" />
-          <p className="text-xs font-extrabold text-[#1F1F1F]">Belum Ada Data Penjualan Menu</p>
-          <p className="text-[11px] text-zinc-500">
-            Menu terlaris akan muncul otomatis setelah ada transaksi berstatus selesai.
-          </p>
+        <div className="py-8 px-4 text-center flex flex-col items-center justify-center space-y-3 bg-zinc-50/70 rounded-2xl border border-dashed border-zinc-200">
+          <div className="w-28 h-28 flex items-center justify-center">
+            <img
+              src="/images/empty-food.png"
+              alt="Belum Ada Data Penjualan Menu"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs sm:text-sm font-black text-[#1F1F1F]">
+              Belum Ada Data Penjualan Menu
+            </p>
+            <p className="text-[11px] text-zinc-500 max-w-xs mx-auto leading-relaxed">
+              Menu terlaris akan muncul otomatis setelah ada transaksi berstatus selesai.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="space-y-3">
@@ -74,7 +85,7 @@ export default function TopProductsReportCard({ items }: TopProductsReportCardPr
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-xs font-extrabold text-[#2ECC71]">
+                    <span className="text-xs font-extrabold text-[#00AA13]">
                       {item.quantitySold} terjual
                     </span>
                     <span className="text-[11px] font-bold text-zinc-400 ml-1.5">
@@ -86,7 +97,7 @@ export default function TopProductsReportCard({ items }: TopProductsReportCardPr
                 <div className="w-full h-2 rounded-full bg-zinc-100 overflow-hidden">
                   <div
                     style={{ width: `${barWidth}%` }}
-                    className="h-full rounded-full bg-gradient-to-r from-[#2ECC71] to-teal-400 transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-[#00880F] to-[#00AA13] transition-all duration-300"
                   />
                 </div>
               </div>

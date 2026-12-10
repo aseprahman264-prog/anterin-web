@@ -9,7 +9,6 @@ import {
   Headphones,
   MessageCircle,
   Send,
-  Sparkles,
   PhoneCall,
   CheckCircle2,
 } from 'lucide-react';
@@ -90,26 +89,36 @@ export default function MerchantHelpClient() {
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2ECC71] to-sky-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Headphones className="w-4 h-4" />
-            </span>
-            <span className="truncate">Pusat Bantuan Mitra</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="line-clamp-1">
+      {/* Header Halaman Identik dengan Card Header Kelola Pesanan */}
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex flex-wrap items-center justify-between gap-3 overflow-hidden">
+        <Headphones
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <Headphones className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+                Pusat Bantuan Mitra
+              </h1>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00AA13] text-white text-[10px] font-extrabold shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                Siaga
+              </span>
+            </div>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5">
               Panduan operasional toko, FAQ &amp; layanan dukungan Mitra Penjual ANTERiN
-            </span>
-          </p>
+            </p>
+          </div>
         </div>
 
         <Link
           href="/merchant/chat"
-          className="px-3.5 py-2.5 rounded-2xl bg-[#2ECC71] hover:bg-[#27AE60] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition shrink-0"
+          className="relative z-10 px-4 py-2.5 rounded-2xl bg-[#00AA13] hover:bg-[#009410] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shadow-[#00AA13]/20 transition shrink-0"
         >
           <MessageCircle className="w-4 h-4" />
           <span>Buka Pesan</span>
@@ -142,8 +151,8 @@ export default function MerchantHelpClient() {
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
-            <CheckCircle2 className="w-3 h-3 text-[#2ECC71]" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F7E8] text-[#00AA13] border border-[#00AA13]/25 text-[10px] font-extrabold">
+            <CheckCircle2 className="w-3 h-3 text-[#00AA13]" />
             <span>Support Aktif 07.00–22.00</span>
           </span>
         </div>
@@ -164,7 +173,7 @@ export default function MerchantHelpClient() {
             <select
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-bold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#2ECC71]"
+              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-bold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#00AA13]"
             >
               <option value="Kendala Pesanan / Kurir">Kendala Pesanan / Kurir</option>
               <option value="Pencairan Saldo & Rekening">Pencairan Saldo &amp; Rekening</option>
@@ -185,13 +194,13 @@ export default function MerchantHelpClient() {
             placeholder="Tuliskan nomor pesanan (jika ada) atau kendala yang dialami toko kamu..."
             value={messageText}
             onChange={(e) => setMessageText(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
           />
         </div>
 
         <button
           type="submit"
-          className="w-full sm:w-auto px-5 py-3 bg-[#1F1F1F] hover:bg-[#2ECC71] text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 transition cursor-pointer"
+          className="w-full sm:w-auto px-5 py-3 bg-[#00AA13] hover:bg-[#009410] text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm shadow-[#00AA13]/20 transition cursor-pointer"
         >
           <Send className="w-3.5 h-3.5" />
           <span>Kirim ke Tim Dukungan</span>

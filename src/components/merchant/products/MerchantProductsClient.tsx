@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import AnterinLoader from '@/components/ui/AnterinLoader';
 import CustomModal, { ModalVariant } from '@/components/ui/CustomModal';
@@ -31,12 +33,9 @@ import {
   getProductCategoriesList,
   getRatingInfo,
 } from './productCatalogHelpers';
-import ProductDetailBottomSheet from './ProductDetailBottomSheet';
-import ProductEditModal from './ProductEditModal';
-import ManageCategoriesModal from './ManageCategoriesModal';
 
 export default function MerchantProductsClient() {
-  const [merchantId, setMerchantId] = useState<string>('');
+  const router = useRouter();
   const [products, setProducts] = useState<any[]>([]);
   const [soldCountMap, setSoldCountMap] = useState<Record<string, number>>({});
   const [merchantDefaults, setMerchantDefaults] = useState<MerchantProductDefaults>({
@@ -55,12 +54,7 @@ export default function MerchantProductsClient() {
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState<'all' | 'available' | 'out'>('all');
   const [loading, setLoading] = useState(true);
-  const [savingCategory, setSavingCategory] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
-
-  const [editingProduct, setEditingProduct] = useState<any | null>(null);
-  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
-  const [showCategoriesModal, setShowCategoriesModal] = useState(false);
 
   const [modal, setModal] = useState<{
     isOpen: boolean;
@@ -97,7 +91,6 @@ export default function MerchantProductsClient() {
       .single();
 
     if (mData) {
-      setMerchantId(mData.id);
       if (Array.isArray(mData.menu_categories) && mData.menu_categories.length > 0) {
         setStoreCategories(mData.menu_categories);
       }
@@ -153,58 +146,6 @@ export default function MerchantProductsClient() {
     };
   }, [loadProducts]);
 
-  const handleAddCategory = async (clean: string) => {
-    if (!merchantId) return;
-    if (storeCategories.some((c) => c.toLowerCase() === clean.toLowerCase())) {
-      setModal({
-        isOpen: true,
-        variant: 'warning',
-        title: 'Kategori Sudah Ada',
-        message: `Kategori "${clean}" sudah terdaftar di toko kamu.`,
-        confirmText: 'OK',
-        onConfirm: closeModal,
-      });
-      return;
-    }
-
-    const next = [...storeCategories, clean];
-    setSavingCategory(true);
-    const { error } = await supabase
-      .from('merchants')
-      .update({ menu_categories: next })
-      .eq('id', merchantId);
-    setSavingCategory(false);
-
-    if (error) {
-      setModal({
-        isOpen: true,
-        variant: 'warning',
-        title: 'Gagal Menambah Kategori',
-        message: error.message,
-        confirmText: 'Tutup',
-        onConfirm: closeModal,
-      });
-    } else {
-      setStoreCategories(next);
-    }
-  };
-
-  const handleRemoveCategory = async (cat: string) => {
-    if (!merchantId) return;
-    const next = storeCategories.filter((c) => c !== cat);
-    setSavingCategory(true);
-    const { error } = await supabase
-      .from('merchants')
-      .update({ menu_categories: next })
-      .eq('id', merchantId);
-    setSavingCategory(false);
-
-    if (!error) {
-      setStoreCategories(next);
-      if (selectedCategoryFilter === cat) setSelectedCategoryFilter('Semua');
-    }
-  };
-
   const toggleAvailability = async (e: React.MouseEvent, product: any) => {
     e.stopPropagation();
     if (togglingId === product.id) return;
@@ -218,9 +159,6 @@ export default function MerchantProductsClient() {
         item.id === product.id ? { ...item, is_available: nextStatus } : item
       )
     );
-    if (selectedProduct?.id === product.id) {
-      setSelectedProduct((prev: any) => (prev ? { ...prev, is_available: nextStatus } : null));
-    }
 
     const { error } = await supabase
       .from('products')
@@ -246,15 +184,8 @@ export default function MerchantProductsClient() {
     }
   };
 
-  const handleOpenEdit = (e: React.MouseEvent, product: any) => {
-    e.stopPropagation();
-    setSelectedProduct(null);
-    setEditingProduct(product);
-  };
-
   const confirmDelete = (e: React.MouseEvent, id: string, name: string) => {
     e.stopPropagation();
-    setSelectedProduct(null);
     setModal({
       isOpen: true,
       variant: 'danger',
@@ -295,8 +226,8 @@ export default function MerchantProductsClient() {
 
   return (
     <div className="space-y-4">
-      {/* Header Halaman dalam Card Container (Badge ikon & watermark seragam dengan Kelola Pesanan) */}
-      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex flex-wrap items-center justify-between gap-3 overflow-hidden">
+      {/* Header Halaman dalam Card Container */}
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 overflow-hidden">
         <Package
           aria-hidden="true"
           className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
@@ -321,21 +252,24 @@ export default function MerchantProductsClient() {
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setShowCategoriesModal(true)}
-            className="px-3 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-[#1F1F1F] text-xs font-extrabold rounded-2xl flex items-center gap-1.5 transition cursor-pointer"
+        {/* Tombol Kategori (Solid) & Tambah Menu (Rapi 2 kolom sama lebar di HP) */}
+        <div className="relative z-10 grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+          <Link
+            href="/merchant/products/categories"
+            className="px-3.5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]"
           >
-            <FolderPlus className="w-4 h-4 text-[#00AA13]" />
+            <FolderPlus className="w-4 h-4 text-white shrink-0" />
             <span>Kategori</span>
-          </button>
+            <span className="px-1.5 py-0.2 rounded-full bg-white/25 text-white text-[10px] font-black tabular-nums">
+              {allCategoryChips.length}
+            </span>
+          </Link>
 
           <Link
             href="/merchant/products/new"
-            className="px-3.5 sm:px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-1.5 shadow-sm transition"
+            className="px-3.5 sm:px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]"
           >
-            <PlusCircle className="w-4 h-4 text-white" />
+            <PlusCircle className="w-4 h-4 text-white shrink-0" />
             <span>Tambah Menu</span>
           </Link>
         </div>
@@ -363,13 +297,13 @@ export default function MerchantProductsClient() {
               onClick={() => setSelectedCategoryFilter('Semua')}
               className={`w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-xl text-[11px] font-extrabold border flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 ${
                 selectedCategoryFilter === 'Semua'
-                  ? 'bg-[#1F1F1F] text-white border-[#1F1F1F] shadow-xs'
-                  : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                  ? 'bg-[#00AA13] text-white border-[#00AA13] shadow-xs'
+                  : 'bg-[#E6F7E8]/60 text-[#00880F] border-[#00AA13]/25 hover:bg-[#E6F7E8]'
               }`}
             >
               <Layers
                 className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
-                  selectedCategoryFilter === 'Semua' ? 'text-[#00AA13]' : 'text-sky-600'
+                  selectedCategoryFilter === 'Semua' ? 'text-white' : 'text-[#00AA13]'
                 }`}
               />
               <span className="hidden sm:inline">Semua</span>
@@ -410,13 +344,13 @@ export default function MerchantProductsClient() {
             onClick={() => setStockFilter('all')}
             className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               stockFilter === 'all'
-                ? 'bg-[#1F1F1F] text-white shadow-xs'
-                : 'text-zinc-600 hover:bg-zinc-50'
+                ? 'bg-sky-600 text-white shadow-xs'
+                : 'text-sky-700 hover:bg-sky-50'
             }`}
           >
             <Package
               className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
-                stockFilter === 'all' ? 'text-amber-400' : 'text-sky-600'
+                stockFilter === 'all' ? 'text-white' : 'text-sky-600'
               }`}
             />
             <span className="sm:hidden">{products.length}</span>
@@ -465,16 +399,28 @@ export default function MerchantProductsClient() {
         </div>
       </div>
 
+      {/* State Kosong / Tidak Ada Produk Pada Filter Ini dengan Icon 3D */}
       {filtered.length === 0 ? (
-        <div className="bg-white p-10 rounded-3xl border border-zinc-200/80 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center mx-auto">
-            <Utensils className="w-6 h-6" />
+        <div className="bg-white p-8 sm:p-10 rounded-3xl border border-zinc-200/80 text-center flex flex-col items-center justify-center space-y-4">
+          <div className="w-32 h-32 flex items-center justify-center">
+            <img
+              src="/images/empty-food.png" // simpan file 3D icon tadi sebagai empty-food.png di public/images/
+              alt="Tidak ada produk"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <p className="text-sm font-extrabold text-[#1F1F1F]">Tidak ada produk pada filter ini</p>
+          <div className="space-y-1">
+            <p className="text-sm sm:text-base font-black text-[#1F1F1F]">
+              Tidak ada produk pada filter ini
+            </p>
+            <p className="text-xs text-zinc-500 font-medium">
+              Coba ganti filter atau tambahkan menu baru ke etalase tokomu
+            </p>
+          </div>
           {products.length === 0 && (
             <Link
               href="/merchant/products/new"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-xl shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold rounded-xl shadow-sm transition active:scale-95"
             >
               <PlusCircle className="w-3.5 h-3.5" /> Tambah Produk Sekarang
             </Link>
@@ -490,7 +436,7 @@ export default function MerchantProductsClient() {
             return (
               <div
                 key={p.id}
-                onClick={() => setSelectedProduct(p)}
+                onClick={() => router.push(`/merchant/products/${p.id}`)}
                 className={`group bg-white rounded-2xl border overflow-hidden shadow-2xs transition flex flex-col justify-between cursor-pointer active:scale-[0.99] ${
                   isAvailable
                     ? 'border-zinc-200/80 hover:border-[#00AA13]/40 hover:shadow-md'
@@ -500,7 +446,6 @@ export default function MerchantProductsClient() {
                 <div className="flex flex-row gap-3 sm:gap-3.5 p-3 pb-2">
                   <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-zinc-100 overflow-hidden shrink-0">
                     {p.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={p.image_url}
                         alt={p.name}
@@ -547,14 +492,14 @@ export default function MerchantProductsClient() {
                         </h3>
 
                         <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={(e) => handleOpenEdit(e, p)}
-                            className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-50 hover:bg-sky-500 text-sky-600 hover:text-white flex items-center justify-center transition cursor-pointer"
+                          <Link
+                            href={`/merchant/products/${p.id}/edit`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-50 hover:bg-sky-500 text-sky-600 hover:text-white flex items-center justify-center transition"
                             title="Edit menu & settingan produk"
                           >
                             <Pencil className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                          </button>
+                          </Link>
                           <button
                             type="button"
                             onClick={(e) => confirmDelete(e, p.id, p.name)}
@@ -666,63 +611,6 @@ export default function MerchantProductsClient() {
             );
           })}
         </div>
-      )}
-
-      {/* Modal Kelola Kategori Etalase */}
-      <ManageCategoriesModal
-        isOpen={showCategoriesModal}
-        categories={storeCategories}
-        saving={savingCategory}
-        onClose={() => setShowCategoriesModal(false)}
-        onAddCategory={handleAddCategory}
-        onRemoveCategory={handleRemoveCategory}
-      />
-
-      {/* Bottom Sheet Detail Menu & Ulasan */}
-      {selectedProduct && (
-        <ProductDetailBottomSheet
-          product={selectedProduct}
-          allCategoryChips={allCategoryChips}
-          merchantDefaults={merchantDefaults}
-          soldCountMap={soldCountMap}
-          onClose={() => setSelectedProduct(null)}
-          onToggleAvailability={toggleAvailability}
-          onOpenEdit={handleOpenEdit}
-        />
-      )}
-
-      {/* Modal Edit Produk */}
-      {editingProduct && (
-        <ProductEditModal
-          key={editingProduct.id}
-          product={editingProduct}
-          allCategoryChips={allCategoryChips}
-          merchantDefaults={merchantDefaults}
-          onClose={() => setEditingProduct(null)}
-          onSaved={() => {
-            setEditingProduct(null);
-            void loadProducts();
-            setModal({
-              isOpen: true,
-              variant: 'success',
-              title: 'Produk Diperbarui',
-              message:
-                'Pengaturan kategori, harga, ongkir, estimasi, dan label berhasil disimpan.',
-              confirmText: 'OK',
-              onConfirm: closeModal,
-            });
-          }}
-          onNotify={({ variant, title, message, confirmText }) =>
-            setModal({
-              isOpen: true,
-              variant,
-              title,
-              message,
-              confirmText: confirmText || 'OK',
-              onConfirm: closeModal,
-            })
-          }
-        />
       )}
 
       <CustomModal

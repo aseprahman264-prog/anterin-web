@@ -31,8 +31,8 @@ export type ActiveProfileModal = 'identity' | 'hours' | 'location' | 'banner' | 
 const BADGE_OPTIONS = [
   {
     label: 'Menu Murah',
-    activeClass: 'bg-emerald-500 text-white border-emerald-500 shadow-xs',
-    idleClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+    activeClass: 'bg-[#00AA13] text-white border-[#00AA13] shadow-xs',
+    idleClass: 'bg-[#E6F7E8] text-[#00AA13] border-[#00AA13]/25 hover:bg-emerald-100',
     icon: Coins,
   },
   {
@@ -182,7 +182,7 @@ export default function ProfileEditModals({
             <>
               <div>
                 <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-                  <Store className="w-3.5 h-3.5 text-[#E60023]" />
+                  <Store className="w-3.5 h-3.5 text-[#00AA13]" />
                   <span>Nama Toko / Usaha</span>
                 </label>
                 <input
@@ -190,7 +190,7 @@ export default function ProfileEditModals({
                   required
                   value={storeName}
                   onChange={(e) => onChangeStoreName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-bold text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-bold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                 />
               </div>
 
@@ -202,7 +202,7 @@ export default function ProfileEditModals({
                 <select
                   value={category}
                   onChange={(e) => onChangeCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-semibold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#E60023]"
+                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-semibold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#00AA13]"
                 >
                   <option value="Makanan & Minuman">Makanan &amp; Minuman</option>
                   <option value="Kopi & Jajanan">Kopi &amp; Jajanan</option>
@@ -214,7 +214,7 @@ export default function ProfileEditModals({
 
               <div>
                 <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-                  <Phone className="w-3.5 h-3.5 text-[#2ECC71]" />
+                  <Phone className="w-3.5 h-3.5 text-[#00AA13]" />
                   <span>WhatsApp Toko / Kasir</span>
                 </label>
                 <input
@@ -222,7 +222,7 @@ export default function ProfileEditModals({
                   placeholder="Contoh: 081234567890"
                   value={phone}
                   onChange={(e) => onChangePhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                 />
               </div>
 
@@ -236,7 +236,7 @@ export default function ProfileEditModals({
                   placeholder="Spesialis ayam geprek sambal bawang & es teh jumbo..."
                   value={description}
                   onChange={(e) => onChangeDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-sky-500"
+                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                 />
               </div>
             </>
@@ -250,14 +250,14 @@ export default function ProfileEditModals({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#2ECC71]" />
+                    <Clock className="w-3.5 h-3.5 text-[#00AA13]" />
                     <span>Jam Buka</span>
                   </label>
                   <input
                     type="time"
                     value={openTime}
                     onChange={(e) => onChangeOpenTime(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+                    className="w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                   />
                 </div>
                 <div>
@@ -287,7 +287,7 @@ export default function ProfileEditModals({
                   type="button"
                   onClick={onDetectLocation}
                   disabled={gettingLocation}
-                  className="px-3 py-1.5 rounded-xl bg-[#1F1F1F] hover:bg-[#E60023] text-white text-[11px] font-extrabold flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#1F1F1F] hover:bg-[#00AA13] text-white text-[11px] font-extrabold flex items-center gap-1.5 transition cursor-pointer"
                 >
                   {gettingLocation ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -304,11 +304,11 @@ export default function ProfileEditModals({
                 placeholder="Tulis alamat lengkap beserta patokan jalan..."
                 value={address}
                 onChange={(e) => onChangeAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
               />
 
               {latitude && longitude && (
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs">
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#E6F7E8] border border-[#00AA13]/25 text-xs">
                   <span className="text-[#1F1F1F] font-semibold">
                     GPS ({latitude.toFixed(5)}, {longitude.toFixed(5)})
                   </span>
@@ -316,7 +316,7 @@ export default function ProfileEditModals({
                     href={`https://www.google.com/maps?q=${latitude},${longitude}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-extrabold text-[#27AE60] hover:underline flex items-center gap-1"
+                    className="font-extrabold text-[#00AA13] hover:underline flex items-center gap-1"
                   >
                     Cek Maps <ExternalLink className="w-3 h-3" />
                   </a>
@@ -342,7 +342,7 @@ export default function ProfileEditModals({
                   />
                   <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#1F1F1F] text-[11px] font-extrabold shadow-md cursor-pointer transition">
-                      <ImagePlus className="w-3.5 h-3.5 text-[#2ECC71]" />
+                      <ImagePlus className="w-3.5 h-3.5 text-[#00AA13]" />
                       <span>Ganti</span>
                       <input
                         type="file"
@@ -366,8 +366,8 @@ export default function ProfileEditModals({
                   </span>
                 </div>
               ) : (
-                <label className="cursor-pointer border-2 border-dashed border-zinc-300 hover:border-[#2ECC71] bg-zinc-50/80 hover:bg-emerald-50/40 rounded-2xl p-5 flex flex-col items-center text-center gap-2.5 transition">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center">
+                <label className="cursor-pointer border-2 border-dashed border-zinc-300 hover:border-[#00AA13] bg-zinc-50/80 hover:bg-[#E6F7E8]/50 rounded-2xl p-5 flex flex-col items-center text-center gap-2.5 transition">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center">
                     <ImagePlus className="w-6 h-6" />
                   </div>
                   <div>
@@ -403,13 +403,13 @@ export default function ProfileEditModals({
                     max={120}
                     value={prepTimeMinutes}
                     onChange={(e) => onChangePrepTime(e.target.value)}
-                    className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+                    className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                   />
                 </div>
 
                 <div>
                   <label className="flex items-center gap-1 text-xs font-bold text-[#1F1F1F] mb-1">
-                    <Truck className="w-3.5 h-3.5 text-emerald-600" />
+                    <Truck className="w-3.5 h-3.5 text-[#00AA13]" />
                     <span>Ongkir Toko</span>
                   </label>
                   <input
@@ -419,7 +419,7 @@ export default function ProfileEditModals({
                     placeholder="Kosong = standar"
                     value={deliveryFee}
                     onChange={(e) => onChangeDeliveryFee(e.target.value)}
-                    className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+                    className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                   />
                 </div>
 
@@ -434,7 +434,7 @@ export default function ProfileEditModals({
                     step={1000}
                     value={minOrderAmount}
                     onChange={(e) => onChangeMinOrder(e.target.value)}
-                    className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+                    className="w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
                   />
                 </div>
               </div>
@@ -442,10 +442,10 @@ export default function ProfileEditModals({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="flex items-center gap-1.5 text-xs font-bold text-[#1F1F1F]">
-                    <ThumbsUp className="w-3.5 h-3.5 text-[#2ECC71]" />
+                    <ThumbsUp className="w-3.5 h-3.5 text-[#00AA13]" />
                     <span>Label Highlight Toko</span>
                   </label>
-                  <span className="text-[11px] font-extrabold text-emerald-700">
+                  <span className="text-[11px] font-extrabold text-[#00AA13]">
                     {storeBadges.length}/3 dipilih
                   </span>
                 </div>
@@ -489,7 +489,7 @@ export default function ProfileEditModals({
                   type="checkbox"
                   checked={autoAcceptOrder}
                   onChange={(e) => onChangeAutoAccept(e.target.checked)}
-                  className="w-5 h-5 accent-[#2ECC71] cursor-pointer shrink-0"
+                  className="w-5 h-5 accent-[#00AA13] cursor-pointer shrink-0"
                 />
               </div>
             </div>
@@ -506,7 +506,7 @@ export default function ProfileEditModals({
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-[#2ECC71] hover:bg-[#27AE60] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#00AA13] hover:bg-[#009410] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -16,12 +16,12 @@ export default function HistorySummaryStrip({
   return (
     <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
       <div className="bg-white p-3.5 sm:p-4 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-1.5">
-        <span className="w-8 h-8 rounded-xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center">
+        <span className="w-8 h-8 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center">
           <CheckCircle2 className="w-4 h-4" />
         </span>
         <div>
           <p className="text-[10px] sm:text-xs font-bold text-zinc-500">Order Selesai</p>
-          <p className="text-sm sm:text-lg font-extrabold text-[#1F1F1F]">
+          <p className="text-sm sm:text-lg font-extrabold text-[#1F1F1F] tabular-nums">
             {completedCount.toLocaleString('id-ID')}
           </p>
         </div>
@@ -33,7 +33,7 @@ export default function HistorySummaryStrip({
         </span>
         <div>
           <p className="text-[10px] sm:text-xs font-bold text-zinc-500">Dibatalkan</p>
-          <p className="text-sm sm:text-lg font-extrabold text-[#1F1F1F]">
+          <p className="text-sm sm:text-lg font-extrabold text-[#1F1F1F] tabular-nums">
             {cancelledCount.toLocaleString('id-ID')}
           </p>
         </div>
@@ -45,7 +45,7 @@ export default function HistorySummaryStrip({
         </span>
         <div>
           <p className="text-[10px] sm:text-xs font-bold text-zinc-500">Total Omzet</p>
-          <p className="text-xs sm:text-base font-extrabold text-[#2ECC71] truncate">
+          <p className="text-xs sm:text-base font-extrabold text-[#00AA13] truncate tabular-nums">
             Rp {totalArchivedRevenue.toLocaleString('id-ID')}
           </p>
         </div>

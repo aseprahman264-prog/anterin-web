@@ -26,7 +26,7 @@ export default function ProfileStoreInfoCard({
   return (
     <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-4">
       <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-        <span className="w-8 h-8 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+        <span className="w-8 h-8 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
           <Store className="w-4 h-4" />
         </span>
         <div>
@@ -38,7 +38,7 @@ export default function ProfileStoreInfoCard({
       <div className="space-y-3.5">
         <div>
           <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-            <Store className="w-3.5 h-3.5 text-[#E60023]" />
+            <Store className="w-3.5 h-3.5 text-[#00AA13]" />
             <span>Nama Toko / Usaha</span>
           </label>
           <input
@@ -46,7 +46,7 @@ export default function ProfileStoreInfoCard({
             required
             value={storeName}
             onChange={(e) => onChangeStoreName(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-bold text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-bold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
           />
         </div>
 
@@ -59,7 +59,7 @@ export default function ProfileStoreInfoCard({
             <select
               value={category}
               onChange={(e) => onChangeCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-semibold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#E60023]"
+              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm font-semibold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#00AA13]"
             >
               <option value="Makanan & Minuman">Makanan &amp; Minuman</option>
               <option value="Kopi & Jajanan">Kopi &amp; Jajanan</option>
@@ -71,7 +71,7 @@ export default function ProfileStoreInfoCard({
 
           <div>
             <label className="block text-xs font-bold text-[#1F1F1F] mb-1 flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5 text-[#2ECC71]" />
+              <Phone className="w-3.5 h-3.5 text-[#00AA13]" />
               <span>WhatsApp Toko / Kasir</span>
             </label>
             <input
@@ -79,7 +79,7 @@ export default function ProfileStoreInfoCard({
               placeholder="Contoh: 081234567890"
               value={phone}
               onChange={(e) => onChangePhone(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+              className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
             />
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function ProfileStoreInfoCard({
             placeholder="Contoh: Spesialis ayam geprek sambal bawang & es teh jumbo..."
             value={description}
             onChange={(e) => onChangeDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-sky-500"
+            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
           />
         </div>
       </div>

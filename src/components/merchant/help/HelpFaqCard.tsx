@@ -15,7 +15,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-1',
     category: 'Pesanan',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeClass: 'bg-[#E6F7E8] text-[#00AA13] border-[#00AA13]/25',
     question: 'Bagaimana cara menerima pesanan yang baru masuk?',
     answer:
       'Buka menu Pesanan atau bagian Order Masuk di Beranda, lalu ketuk "Terima & Proses". Sistem otomatis mencarikan kurir terdekat untuk menjemput pesanan ke toko kamu. Jika ingin otomatis menerima tanpa klik manual, aktifkan opsi "Otomatis Terima Pesanan" di menu Profil Toko > Aturan Pesanan.',
@@ -84,13 +84,13 @@ export default function HelpFaqCard() {
       </div>
 
       <div className="relative">
-        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#00AA13] absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari topik bantuan (misal: tarik saldo, kurir, stok habis)..."
-          className="w-full pl-10 pr-4 py-2.5 bg-zinc-50/80 border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71] focus:bg-white"
+          className="w-full pl-10 pr-4 py-2.5 bg-zinc-50/80 border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13] focus:ring-2 focus:ring-[#00AA13]/15 focus:bg-white"
         />
       </div>
 
@@ -107,7 +107,7 @@ export default function HelpFaqCard() {
                 key={item.id}
                 className={`rounded-2xl border transition overflow-hidden ${
                   isOpen
-                    ? 'border-emerald-200 bg-emerald-50/30'
+                    ? 'border-[#00AA13]/35 bg-[#E6F7E8]/40'
                     : 'border-zinc-200/80 bg-white hover:bg-zinc-50/60'
                 }`}
               >
@@ -129,7 +129,7 @@ export default function HelpFaqCard() {
 
                   <ChevronDown
                     className={`w-4 h-4 text-zinc-500 shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#2ECC71]' : ''
+                      isOpen ? 'rotate-180 text-[#00AA13]' : ''
                     }`}
                   />
                 </button>

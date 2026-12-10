@@ -8,10 +8,18 @@ import {
   Clock,
   PackageCheck,
   PlusCircle,
+  PackagePlus,
+  Pin,
+  Printer,
   Wallet,
+  BookOpen,
   BarChart3,
   History,
   TicketPercent,
+  Users,
+  UserCog,
+  QrCode,
+  Receipt,
   CalendarClock,
   Star,
   Store,
@@ -43,14 +51,30 @@ function getFallbackIconStyle(id: string) {
       return { Icon: PackageCheck, color: 'text-[#00AA13]' };
     case 'tambah-menu':
       return { Icon: PlusCircle, color: 'text-teal-600' };
+    case 'menu-paket':
+      return { Icon: PackagePlus, color: 'text-emerald-600' };
+    case 'etalase-pin':
+      return { Icon: Pin, color: 'text-orange-500' };
+    case 'cetak-nota':
+      return { Icon: Printer, color: 'text-sky-600' };
     case 'tarik-saldo':
       return { Icon: Wallet, color: 'text-sky-600' };
+    case 'mutasi-dana':
+      return { Icon: BookOpen, color: 'text-[#00AA13]' };
     case 'laporan-omzet':
       return { Icon: BarChart3, color: 'text-[#00AA13]' };
     case 'riwayat-order':
       return { Icon: History, color: 'text-cyan-600' };
     case 'promo-toko':
       return { Icon: TicketPercent, color: 'text-rose-500' };
+    case 'pelanggan-setia':
+      return { Icon: Users, color: 'text-amber-600' };
+    case 'akses-kasir':
+      return { Icon: UserCog, color: 'text-teal-600' };
+    case 'qr-toko':
+      return { Icon: QrCode, color: 'text-[#00AA13]' };
+    case 'catatan-modal':
+      return { Icon: Receipt, color: 'text-amber-600' };
     case 'jam-buka':
       return { Icon: CalendarClock, color: 'text-orange-600' };
     case 'ulasan-toko':

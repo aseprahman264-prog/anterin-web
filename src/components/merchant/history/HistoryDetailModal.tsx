@@ -88,13 +88,13 @@ export default function HistoryDetailModal({
             <span
               className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold flex items-center gap-1 shrink-0 ${
                 isCompleted
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  ? 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25'
                   : 'bg-rose-50 text-[#E60023] border border-rose-200'
               }`}
             >
               {isCompleted ? (
                 <>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#2ECC71]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#00AA13]" />
                   <span>Selesai</span>
                 </>
               ) : (
@@ -134,7 +134,7 @@ export default function HistoryDetailModal({
                     >
                       <div className="min-w-0">
                         <p className="font-extrabold text-[#1F1F1F] truncate">
-                          <span className="text-[#2ECC71] mr-1.5">{qty}x</span>
+                          <span className="text-[#00AA13] mr-1.5">{qty}x</span>
                           {pName}
                         </p>
                         {item.notes && (
@@ -143,7 +143,7 @@ export default function HistoryDetailModal({
                           </p>
                         )}
                       </div>
-                      <span className="font-extrabold text-[#1F1F1F] shrink-0">
+                      <span className="font-extrabold text-[#1F1F1F] shrink-0 tabular-nums">
                         Rp {lineTotal.toLocaleString('id-ID')}
                       </span>
                     </div>
@@ -164,13 +164,13 @@ export default function HistoryDetailModal({
           )}
 
           {/* Ringkasan Pendapatan Toko */}
-          <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-[#E6F7E8]/70 border border-[#00AA13]/25 flex items-center justify-between">
             <span className="text-xs font-extrabold text-[#1F1F1F]">
               {isCompleted ? 'Pendapatan Bersih Toko' : 'Nilai Pesanan Dibatalkan'}
             </span>
             <span
-              className={`text-base font-extrabold ${
-                isCompleted ? 'text-[#2ECC71]' : 'text-zinc-500 line-through'
+              className={`text-base font-extrabold tabular-nums ${
+                isCompleted ? 'text-[#00AA13]' : 'text-zinc-500 line-through'
               }`}
             >
               Rp {netRevenue.toLocaleString('id-ID')}

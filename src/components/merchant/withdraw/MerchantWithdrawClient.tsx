@@ -162,7 +162,7 @@ export default function MerchantWithdrawClient() {
 
     setSubmitting(true);
     try {
-      // Simpan info rekening default ke profil merchant (abaikan jika kolom belum ada)
+      // Simpan info rekening default ke profil merchant
       await supabase
         .from('merchants')
         .update({
@@ -232,20 +232,25 @@ export default function MerchantWithdrawClient() {
   return (
     <div className="space-y-4 pb-8">
       {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2ECC71] to-teal-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Wallet className="w-4 h-4" />
-            </span>
-            <span className="truncate">Tarik Saldo Toko</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#2ECC71] shrink-0" />
-            <span className="line-clamp-1">
-              Cairkan penghasilan penjualan toko ke rekening bank atau e-wallet
-            </span>
-          </p>
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+        <Wallet
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+              Tarik Saldo Toko
+            </h1>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5 flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#00AA13] shrink-0" />
+              <span>Cairkan penghasilan penjualan toko ke rekening bank atau e-wallet</span>
+            </p>
+          </div>
         </div>
       </div>
 

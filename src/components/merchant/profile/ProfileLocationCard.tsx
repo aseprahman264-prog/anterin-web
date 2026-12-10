@@ -40,7 +40,7 @@ export default function ProfileLocationCard({
           type="button"
           onClick={onDetectLocation}
           disabled={gettingLocation}
-          className="px-3 py-2 rounded-xl bg-[#1F1F1F] hover:bg-[#E60023] text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-2xs"
+          className="px-3 py-2 rounded-xl bg-[#1F1F1F] hover:bg-[#00AA13] text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-2xs"
         >
           {gettingLocation ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -57,11 +57,11 @@ export default function ProfileLocationCard({
         placeholder="Tulis alamat lengkap beserta patokan jalan agar kurir mudah menemukan toko..."
         value={address}
         onChange={(e) => onChangeAddress(e.target.value)}
-        className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#E60023]"
+        className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
       />
 
       {latitude && longitude ? (
-        <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+        <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#E6F7E8] border border-[#00AA13]/25 text-xs">
           <span className="text-[#1F1F1F] font-semibold">
             Titik GPS terkunci ({latitude.toFixed(5)}, {longitude.toFixed(5)})
           </span>
@@ -69,7 +69,7 @@ export default function ProfileLocationCard({
             href={`https://www.google.com/maps?q=${latitude},${longitude}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-extrabold text-[#27AE60] hover:underline flex items-center gap-1 shrink-0"
+            className="font-extrabold text-[#00AA13] hover:underline flex items-center gap-1 shrink-0"
           >
             Cek Maps <ExternalLink className="w-3 h-3" />
           </a>

@@ -45,13 +45,13 @@ export default function ChatThreadList({
       {/* Pencarian & Filter Peran */}
       <div className="p-3.5 border-b border-zinc-100 space-y-2.5">
         <div className="relative">
-          <Search className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#00AA13] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => onChangeSearch(e.target.value)}
             placeholder="Cari nama pembeli, kurir, atau order..."
-            className="w-full pl-9 pr-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71] focus:bg-white"
+            className="w-full pl-9 pr-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs text-[#1F1F1F] focus:outline-none focus:border-[#00AA13] focus:ring-2 focus:ring-[#00AA13]/15 focus:bg-white"
           />
         </div>
 
@@ -69,7 +69,7 @@ export default function ChatThreadList({
               onClick={() => onChangeRoleFilter(tab.id)}
               className={`py-1.5 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
                 roleFilter === tab.id
-                  ? 'bg-white text-[#1F1F1F] shadow-2xs'
+                  ? 'bg-[#00AA13] text-white shadow-2xs'
                   : 'text-zinc-500 hover:text-[#1F1F1F]'
               }`}
             >
@@ -83,7 +83,7 @@ export default function ChatThreadList({
       <div className="divide-y divide-zinc-100">
         {threads.length === 0 ? (
           <div className="py-12 px-6 flex flex-col items-center justify-center text-center space-y-2">
-            <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center">
               <MessageCircle className="w-5 h-5" />
             </div>
             <p className="text-xs font-extrabold text-[#1F1F1F]">Belum Ada Obrolan</p>
@@ -102,7 +102,7 @@ export default function ChatThreadList({
                 type="button"
                 onClick={() => onSelectThread(item)}
                 className={`w-full p-3.5 text-left flex items-start gap-3 transition cursor-pointer ${
-                  isSelected ? 'bg-emerald-50/70' : 'hover:bg-zinc-50/80'
+                  isSelected ? 'bg-[#E6F7E8]/80' : 'hover:bg-zinc-50/80'
                 }`}
               >
                 <span
@@ -141,7 +141,7 @@ export default function ChatThreadList({
 
                     {item.orderId && (
                       <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-zinc-500">
-                        <Package className="w-2.5 h-2.5 text-[#2ECC71]" />
+                        <Package className="w-2.5 h-2.5 text-[#00AA13]" />
                         #{String(item.orderId).slice(0, 6).toUpperCase()}
                       </span>
                     )}
@@ -152,7 +152,7 @@ export default function ChatThreadList({
                       {item.lastMessage || 'Ketuk untuk mulai chat...'}
                     </p>
                     {item.unreadCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#2ECC71] text-white text-[9px] font-extrabold shrink-0">
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#00AA13] text-white text-[9px] font-extrabold shrink-0">
                         {item.unreadCount}
                       </span>
                     )}

@@ -20,7 +20,7 @@ export default function DailySalesChartCard({ points }: DailySalesChartCardProps
     <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-4">
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100">
         <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
             <BarChart3 className="w-4 h-4" />
           </span>
           <div>
@@ -42,7 +42,7 @@ export default function DailySalesChartCard({ points }: DailySalesChartCardProps
               key={day.dateKey}
               className="flex flex-col items-center justify-end h-full gap-1.5 group"
             >
-              <span className="text-[9px] sm:text-[10px] font-extrabold text-zinc-600 text-center leading-tight">
+              <span className="text-[9px] sm:text-[10px] font-extrabold text-zinc-600 text-center leading-tight tabular-nums">
                 {day.revenue > 0
                   ? `${day.revenue >= 1000 ? `${Math.round(day.revenue / 1000)}rb` : day.revenue}`
                   : '0'}
@@ -54,7 +54,7 @@ export default function DailySalesChartCard({ points }: DailySalesChartCardProps
                   title={`${day.label}: Rp ${day.revenue.toLocaleString('id-ID')} (${day.orders} order)`}
                   className={`w-full rounded-lg transition-all duration-300 ${
                     day.revenue > 0
-                      ? 'bg-gradient-to-t from-[#2ECC71] to-emerald-400 group-hover:from-[#27AE60] group-hover:to-[#2ECC71]'
+                      ? 'bg-gradient-to-t from-[#00880F] to-[#00AA13] group-hover:from-[#006B0B] group-hover:to-[#00AA13]'
                       : 'bg-zinc-200/80'
                   }`}
                 />

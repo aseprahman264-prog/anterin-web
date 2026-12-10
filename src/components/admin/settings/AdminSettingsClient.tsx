@@ -7,6 +7,7 @@ import RatesSettingsTab from '@/components/admin/settings/RatesSettingsTab';
 import SupportSystemTab from '@/components/admin/settings/SupportSystemTab';
 import AdminSecurityTab from '@/components/admin/settings/AdminSecurityTab';
 import HeroBannersManager from '@/components/admin/settings/HeroBannersManager';
+import PromoTemplatesManager from '@/components/admin/settings/PromoTemplatesManager';
 import AuthSlidesManager from '@/components/admin/settings/AuthSlidesManager';
 import {
   Settings,
@@ -14,6 +15,7 @@ import {
   DollarSign,
   Headphones,
   Image as ImageIcon,
+  TicketPercent,
   Layers,
   KeyRound,
   Loader2,
@@ -23,7 +25,14 @@ import {
   Smile,
 } from 'lucide-react';
 
-type TabKey = 'branding' | 'rates' | 'support' | 'banners' | 'slides' | 'security';
+type TabKey =
+  | 'branding'
+  | 'rates'
+  | 'support'
+  | 'banners'
+  | 'promos'
+  | 'slides'
+  | 'security';
 
 export interface AppSettingsData {
   app_name: string;
@@ -99,6 +108,7 @@ export default function AdminSettingsClient() {
     { key: 'rates', label: 'Tarif & Komisi', icon: DollarSign },
     { key: 'support', label: 'Bantuan & Sistem', icon: Headphones },
     { key: 'banners', label: 'Banner Pelanggan', icon: ImageIcon },
+    { key: 'promos', label: 'Template Voucher', icon: TicketPercent },
     { key: 'slides', label: 'Slide Welcome', icon: Layers },
     { key: 'security', label: 'Akun Admin', icon: KeyRound },
   ];
@@ -202,6 +212,8 @@ export default function AdminSettingsClient() {
         )}
 
         {activeTab === 'banners' && <HeroBannersManager />}
+
+        {activeTab === 'promos' && <PromoTemplatesManager />}
 
         {activeTab === 'slides' && <AuthSlidesManager />}
 

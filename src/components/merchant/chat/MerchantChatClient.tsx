@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import AnterinLoader from '@/components/ui/AnterinLoader';
-import { MessageCircle, MessageSquareText } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import ChatThreadList, { ChatRoleFilter, ChatThreadItem } from './ChatThreadList';
 import ChatRoomPane, { ChatMessageBubble } from './ChatRoomPane';
 
@@ -326,21 +326,31 @@ export default function MerchantChatClient() {
 
   return (
     <div className="space-y-4 pb-8">
-      {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2ECC71] to-teal-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <MessageCircle className="w-4 h-4" />
-            </span>
-            <span className="truncate">Pesan &amp; Obrolan Toko</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <MessageSquareText className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-            <span className="line-clamp-1">
+      {/* Header Halaman Identik dengan Card Header Kelola Pesanan */}
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+        <MessageCircle
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <MessageCircle className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+                Pesan &amp; Obrolan Toko
+              </h1>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#00AA13] text-white text-[10px] font-extrabold shrink-0 tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                {threads.length} Obrolan
+              </span>
+            </div>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5">
               Koordinasi langsung dengan pembeli dan kurir pengantar pesanan
-            </span>
-          </p>
+            </p>
+          </div>
         </div>
       </div>
 

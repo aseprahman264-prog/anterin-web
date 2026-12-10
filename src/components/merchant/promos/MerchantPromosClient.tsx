@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import AnterinLoader from '@/components/ui/AnterinLoader';
 import CustomModal, { ModalVariant } from '@/components/ui/CustomModal';
-import { Tag, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Tag, TicketPercent, CheckCircle2 } from 'lucide-react';
+import PromoTemplatesStrip, { PromoTemplate } from './PromoTemplatesStrip';
 import PromoFormCard from './PromoFormCard';
 import PromoListCard, { StorePromo } from './PromoListCard';
 
@@ -12,16 +13,23 @@ function createUniqueSuffix(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return 'promo';
 }
 
 export default function MerchantPromosClient() {
+  const formSectionRef = useRef<HTMLDivElement | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
   const [merchantId, setMerchantId] = useState<string>('');
 
+  const [templates, setTemplates] = useState<PromoTemplate[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [promos, setPromos] = useState<StorePromo[]>([]);
+  const [editingPromoId, setEditingPromoId] = useState<string | null>(null);
+  const [existingBannerUrl, setExistingBannerUrl] = useState<string | null>(null);
+
   const [promoTitle, setPromoTitle] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [promoType, setPromoType] = useState<'percent' | 'fixed'>('percent');
@@ -61,20 +69,33 @@ export default function MerchantPromosClient() {
         return;
       }
 
-      const { data } = await supabase
-        .from('merchants')
-        .select('id, promos')
-        .eq('owner_id', user.id)
-        .maybeSingle();
+      const [merchantRes, templatesRes] = await Promise.all([
+        supabase
+          .from('merchants')
+          .select('id, promos')
+          .eq('owner_id', user.id)
+          .maybeSingle(),
+        supabase
+          .from('promo_templates')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: false }),
+      ]);
 
       if (!active) return;
 
-      if (data) {
-        setMerchantId(data.id);
-        if (Array.isArray(data.promos)) {
-          setPromos(data.promos);
+      if (merchantRes.data) {
+        setMerchantId(merchantRes.data.id);
+        if (Array.isArray(merchantRes.data.promos)) {
+          setPromos(merchantRes.data.promos);
         }
       }
+
+      if (!templatesRes.error && Array.isArray(templatesRes.data)) {
+        setTemplates(templatesRes.data);
+      }
+
       setLoading(false);
     })();
 
@@ -82,6 +103,35 @@ export default function MerchantPromosClient() {
       active = false;
     };
   }, []);
+
+  const resetForm = () => {
+    setEditingPromoId(null);
+    setSelectedTemplateId(null);
+    setExistingBannerUrl(null);
+    setPromoTitle('');
+    setPromoCode('');
+    setPromoType('percent');
+    setPromoValue('');
+    setPromoMinOrder('15000');
+    setPromoBannerFile(null);
+    setPromoBannerPreview(null);
+  };
+
+  const handleApplyTemplate = (tpl: PromoTemplate) => {
+    const randomTwoDigits = Math.floor(10 + Math.random() * 90);
+    setEditingPromoId(null);
+    setSelectedTemplateId(tpl.id);
+    setPromoTitle(tpl.title);
+    setPromoCode(`${tpl.suggested_code}${randomTwoDigits}`);
+    setPromoType(tpl.discount_type);
+    setPromoValue(String(tpl.discount_value));
+    setPromoMinOrder(String(tpl.min_order ?? 0));
+    setPromoBannerFile(null);
+    setExistingBannerUrl(tpl.banner_url || null);
+    setPromoBannerPreview(tpl.banner_url || null);
+
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const uploadBannerToStorage = async (file: File): Promise<string> => {
     const ext = file.name.split('.').pop();
@@ -151,7 +201,22 @@ export default function MerchantPromosClient() {
     setPromoBannerPreview(URL.createObjectURL(file));
   };
 
-  const handleAddPromo = async (e: React.FormEvent) => {
+  const handleStartEdit = (promo: StorePromo) => {
+    setEditingPromoId(promo.id);
+    setSelectedTemplateId(null);
+    setPromoTitle(promo.title);
+    setPromoCode(promo.code);
+    setPromoType(promo.discount_type);
+    setPromoValue(String(promo.discount_value));
+    setPromoMinOrder(String(promo.min_order ?? 0));
+    setPromoBannerFile(null);
+    setExistingBannerUrl(promo.banner_url || null);
+    setPromoBannerPreview(promo.banner_url || null);
+
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = Number(promoValue);
     if (!promoTitle.trim() || !promoCode.trim() || isNaN(val) || val <= 0) {
@@ -180,29 +245,46 @@ export default function MerchantPromosClient() {
 
     setSaving(true);
     try {
-      let uploadedBannerUrl: string | null = null;
+      let finalBannerUrl: string | null = existingBannerUrl;
       if (promoBannerFile && merchantId) {
-        uploadedBannerUrl = await uploadBannerToStorage(promoBannerFile);
+        finalBannerUrl = await uploadBannerToStorage(promoBannerFile);
+      } else if (!promoBannerPreview) {
+        finalBannerUrl = null;
       }
 
-      const newItem: StorePromo = {
-        id: `promo-${createUniqueSuffix()}`,
-        title: promoTitle.trim(),
-        code: promoCode.trim().toUpperCase().replace(/\s+/g, ''),
-        discount_type: promoType,
-        discount_value: val,
-        min_order: Number(promoMinOrder) || 0,
-        banner_url: uploadedBannerUrl,
-        is_active: true,
-      };
+      const cleanCode = promoCode.trim().toUpperCase().replace(/\s+/g, '');
 
-      const next = [newItem, ...promos];
+      let next: StorePromo[];
+      if (editingPromoId) {
+        next = promos.map((p) =>
+          p.id === editingPromoId
+            ? {
+                ...p,
+                title: promoTitle.trim(),
+                code: cleanCode,
+                discount_type: promoType,
+                discount_value: val,
+                min_order: Number(promoMinOrder) || 0,
+                banner_url: finalBannerUrl,
+              }
+            : p
+        );
+      } else {
+        const newItem: StorePromo = {
+          id: `promo-${createUniqueSuffix()}`,
+          title: promoTitle.trim(),
+          code: cleanCode,
+          discount_type: promoType,
+          discount_value: val,
+          min_order: Number(promoMinOrder) || 0,
+          banner_url: finalBannerUrl,
+          is_active: true,
+        };
+        next = [newItem, ...promos];
+      }
+
       setPromos(next);
-      setPromoTitle('');
-      setPromoCode('');
-      setPromoValue('');
-      setPromoBannerFile(null);
-      setPromoBannerPreview(null);
+      resetForm();
       await persistPromos(next);
     } catch (err: unknown) {
       setSaving(false);
@@ -235,6 +317,9 @@ export default function MerchantPromosClient() {
       cancelText: 'Batal',
       onConfirm: async () => {
         closeModal();
+        if (editingPromoId === id) {
+          resetForm();
+        }
         const next = promos.filter((p) => p.id !== id);
         setPromos(next);
         await persistPromos(next);
@@ -249,54 +334,77 @@ export default function MerchantPromosClient() {
   return (
     <div className="space-y-4 pb-8">
       {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E60023] to-amber-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Tag className="w-4 h-4" />
-            </span>
-            <span className="truncate">Promo &amp; Voucher Toko</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="line-clamp-1">
-              Buat kode voucher diskon dan unggah poster promo untuk menarik pelanggan
-            </span>
-          </p>
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+        <Tag
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <Tag className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+              Promo &amp; Voucher Toko
+            </h1>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5 flex items-center gap-1.5">
+              <TicketPercent className="w-3.5 h-3.5 text-[#00AA13] shrink-0" />
+              <span>
+                Pilih template voucher resmi ANTERiN atau unggah desain banner promo sendiri
+              </span>
+            </p>
+          </div>
         </div>
 
         {savedNotice && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2ECC71] text-white text-xs font-extrabold shadow-xs shrink-0">
+          <span className="relative z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#00AA13] text-white text-xs font-extrabold shadow-xs shrink-0">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Tersimpan</span>
           </span>
         )}
       </div>
 
-      <PromoFormCard
-        saving={saving}
-        promoTitle={promoTitle}
-        promoCode={promoCode}
-        promoType={promoType}
-        promoValue={promoValue}
-        promoMinOrder={promoMinOrder}
-        promoBannerPreview={promoBannerPreview}
-        onChangeTitle={setPromoTitle}
-        onChangeCode={setPromoCode}
-        onChangeType={setPromoType}
-        onChangeValue={setPromoValue}
-        onChangeMinOrder={setPromoMinOrder}
-        onSelectBanner={handleSelectBanner}
-        onClearBanner={() => {
-          setPromoBannerFile(null);
-          setPromoBannerPreview(null);
-        }}
-        onSubmit={handleAddPromo}
+      {/* Galeri Template Voucher Resmi dari Admin */}
+      <PromoTemplatesStrip
+        templates={templates}
+        selectedTemplateId={selectedTemplateId}
+        onApplyTemplate={handleApplyTemplate}
       />
 
+      {/* Form Buat / Edit Promo */}
+      <div ref={formSectionRef}>
+        <PromoFormCard
+          saving={saving}
+          isEditing={Boolean(editingPromoId)}
+          promoTitle={promoTitle}
+          promoCode={promoCode}
+          promoType={promoType}
+          promoValue={promoValue}
+          promoMinOrder={promoMinOrder}
+          promoBannerPreview={promoBannerPreview}
+          onChangeTitle={setPromoTitle}
+          onChangeCode={setPromoCode}
+          onChangeType={setPromoType}
+          onChangeValue={setPromoValue}
+          onChangeMinOrder={setPromoMinOrder}
+          onSelectBanner={handleSelectBanner}
+          onClearBanner={() => {
+            setPromoBannerFile(null);
+            setPromoBannerPreview(null);
+            setExistingBannerUrl(null);
+          }}
+          onCancelEdit={resetForm}
+          onSubmit={handleSavePromo}
+        />
+      </div>
+
+      {/* Daftar Promo Aktif Toko */}
       <PromoListCard
         promos={promos}
+        editingPromoId={editingPromoId}
         onToggleActive={handleToggleActive}
+        onEdit={handleStartEdit}
         onDelete={handleDeletePromo}
       />
 

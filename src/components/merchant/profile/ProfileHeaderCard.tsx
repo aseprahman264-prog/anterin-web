@@ -35,7 +35,7 @@ export default function ProfileHeaderCard({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="relative shrink-0">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-orange-50/60 border border-zinc-200 flex items-center justify-center shadow-2xs">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#E6F7E8] border border-[#00AA13]/25 flex items-center justify-center shadow-2xs">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -44,13 +44,13 @@ export default function ProfileHeaderCard({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <Store className="w-8 h-8 text-[#E60023]" />
+                <Store className="w-8 h-8 text-[#00AA13]" />
               )}
             </div>
 
             <label
               title="Ganti Logo Toko"
-              className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-[#1F1F1F] hover:bg-[#E60023] text-white flex items-center justify-center shadow-sm cursor-pointer transition border-2 border-white"
+              className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-[#1F1F1F] hover:bg-[#00AA13] text-white flex items-center justify-center shadow-sm cursor-pointer transition border-2 border-white"
             >
               {uploadingLogo ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -81,13 +81,13 @@ export default function ProfileHeaderCard({
         <span
           className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 shrink-0 ${
             isOpen
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              ? 'bg-[#E6F7E8] text-[#00AA13] border border-[#00AA13]/25'
               : 'bg-rose-50 text-[#E60023] border border-rose-200'
           }`}
         >
           <span
             className={`w-2 h-2 rounded-full ${
-              isOpen ? 'bg-[#2ECC71] animate-pulse' : 'bg-[#E60023]'
+              isOpen ? 'bg-[#00AA13] animate-pulse' : 'bg-[#E60023]'
             }`}
           />
           <span>{isOpen ? 'Toko Buka' : 'Toko Tutup'}</span>
@@ -101,14 +101,14 @@ export default function ProfileHeaderCard({
           onClick={() => onToggleOpen(!isOpen)}
           className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-left transition cursor-pointer ${
             isOpen
-              ? 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-50'
+              ? 'bg-[#E6F7E8]/80 border-[#00AA13]/25 hover:bg-[#E6F7E8]'
               : 'bg-rose-50/70 border-rose-200 hover:bg-rose-50'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className={`w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 ${
-                isOpen ? 'bg-[#2ECC71]' : 'bg-[#E60023]'
+                isOpen ? 'bg-[#00AA13]' : 'bg-[#E60023]'
               }`}
             >
               <Power className="w-4 h-4" />
@@ -125,7 +125,7 @@ export default function ProfileHeaderCard({
 
           <span
             className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-white shrink-0 ${
-              isOpen ? 'bg-[#2ECC71]' : 'bg-[#E60023]'
+              isOpen ? 'bg-[#00AA13]' : 'bg-[#E60023]'
             }`}
           >
             {isOpen ? 'ON' : 'OFF'}
@@ -134,7 +134,7 @@ export default function ProfileHeaderCard({
 
         <div className="p-3 rounded-2xl bg-zinc-50/80 border border-zinc-200/80 flex flex-col justify-center">
           <span className="text-[11px] font-extrabold text-zinc-600 flex items-center gap-1 mb-1.5">
-            <Clock className="w-3.5 h-3.5 text-amber-500" />
+            <Clock className="w-3.5 h-3.5 text-[#00AA13]" />
             <span>Jam Operasional Harian</span>
           </span>
           <div className="flex items-center gap-2">
@@ -142,14 +142,14 @@ export default function ProfileHeaderCard({
               type="time"
               value={openTime}
               onChange={(e) => onChangeOpenTime(e.target.value)}
-              className="w-full px-2.5 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-extrabold text-[#1F1F1F] focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
             />
             <span className="text-xs font-bold text-zinc-400">–</span>
             <input
               type="time"
               value={closeTime}
               onChange={(e) => onChangeCloseTime(e.target.value)}
-              className="w-full px-2.5 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-extrabold text-[#1F1F1F] focus:outline-none focus:border-amber-500"
+              className="w-full px-2.5 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
             />
           </div>
         </div>

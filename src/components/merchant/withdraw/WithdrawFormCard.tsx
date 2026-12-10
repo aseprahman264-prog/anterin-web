@@ -58,7 +58,7 @@ export default function WithdrawFormCard({
       className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-4"
     >
       <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-        <span className="w-9 h-9 rounded-xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center shrink-0">
+        <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
           <Banknote className="w-4 h-4" />
         </span>
         <div>
@@ -83,7 +83,7 @@ export default function WithdrawFormCard({
           placeholder="Contoh: 100000"
           value={amount}
           onChange={(e) => onChangeAmount(e.target.value)}
-          className="w-full px-3.5 py-3 border border-zinc-200 rounded-2xl text-base font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+          className="w-full px-3.5 py-3 border border-zinc-200 rounded-2xl text-base font-extrabold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
         />
 
         <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -93,7 +93,7 @@ export default function WithdrawFormCard({
               type="button"
               disabled={availableBalance < nom}
               onClick={() => onChangeAmount(String(nom))}
-              className="px-2.5 py-1.5 rounded-xl bg-zinc-50 hover:bg-emerald-50 text-zinc-700 hover:text-emerald-700 border border-zinc-200 hover:border-emerald-200 text-[11px] font-extrabold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1.5 rounded-xl bg-zinc-50 hover:bg-[#E6F7E8] text-zinc-700 hover:text-[#00880F] border border-zinc-200 hover:border-[#00AA13]/25 text-[11px] font-extrabold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Rp {(nom / 1000).toLocaleString('id-ID')}rb
             </button>
@@ -103,7 +103,7 @@ export default function WithdrawFormCard({
             <button
               type="button"
               onClick={() => onChangeAmount(String(Math.floor(availableBalance)))}
-              className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-[#2ECC71] text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-extrabold transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#E6F7E8] hover:bg-[#00AA13] text-[#00880F] hover:text-white border border-[#00AA13]/25 text-[11px] font-extrabold transition cursor-pointer"
             >
               Tarik Semua
             </button>
@@ -122,7 +122,7 @@ export default function WithdrawFormCard({
             required
             value={bankName}
             onChange={(e) => onChangeBankName(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-bold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#2ECC71]"
+            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-bold text-[#1F1F1F] bg-white focus:outline-none focus:border-[#00AA13]"
           >
             <option value="">-- Pilih Bank / E-Wallet --</option>
             {BANK_AND_WALLET_OPTIONS.map((b) => (
@@ -144,7 +144,7 @@ export default function WithdrawFormCard({
             placeholder="Contoh: 1234567890"
             value={accountNumber}
             onChange={(e) => onChangeAccountNumber(e.target.value)}
-            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-mono font-bold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+            className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-mono font-bold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
           />
         </div>
       </div>
@@ -160,7 +160,7 @@ export default function WithdrawFormCard({
           placeholder="Sesuai buku tabungan atau akun e-wallet"
           value={accountHolder}
           onChange={(e) => onChangeAccountHolder(e.target.value)}
-          className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-semibold text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71]"
+          className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-xs sm:text-sm font-semibold text-[#1F1F1F] focus:outline-none focus:border-[#00AA13]"
         />
       </div>
 
@@ -175,7 +175,7 @@ export default function WithdrawFormCard({
       <button
         type="submit"
         disabled={submitting || availableBalance < 20000}
-        className="w-full py-3 bg-[#2ECC71] hover:bg-[#27AE60] text-white font-extrabold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-3 bg-[#00AA13] hover:bg-[#00880F] text-white font-extrabold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {submitting ? (
           <Loader2 className="w-4 h-4 animate-spin text-white" />

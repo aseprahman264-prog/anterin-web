@@ -8,7 +8,6 @@ import {
   BarChart3,
   Download,
   CalendarDays,
-  Sparkles,
 } from 'lucide-react';
 import ReportSummaryCards from './ReportSummaryCards';
 import DailySalesChartCard, { DailySalesPoint } from './DailySalesChartCard';
@@ -242,29 +241,33 @@ export default function MerchantReportsClient() {
   return (
     <div className="space-y-4 pb-8">
       {/* Header Halaman dalam Card Container */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-[#1F1F1F] flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 text-white flex items-center justify-center shadow-xs shrink-0">
-              <BarChart3 className="w-4 h-4" />
-            </span>
-            <span className="truncate">Laporan Penjualan</span>
-          </h1>
-          <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="line-clamp-1">
-              Analisis omzet harian, transaksi selesai &amp; performa menu terlaris
-            </span>
-          </p>
+      <div className="relative bg-white p-4 sm:p-5 rounded-3xl border border-zinc-200/85 shadow-xs flex flex-wrap items-center justify-between gap-3 overflow-hidden">
+        <BarChart3
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-5 w-28 h-28 text-[#00AA13]/[0.055] -rotate-12"
+        />
+
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl bg-[#E6F7E8] border border-[#00AA13]/25 text-[#00AA13] flex items-center justify-center shrink-0">
+            <BarChart3 className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-black text-[#1F1F1F] truncate">
+              Laporan Penjualan
+            </h1>
+            <p className="text-xs text-zinc-500 font-medium truncate mt-0.5 flex items-center gap-1">
+            <span>Analisis omzet harian, transaksi selesai &amp; performa menu terlaris</span>
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={handleExportCsv}
           disabled={completedOrders.length === 0}
-          className="px-3.5 py-2.5 rounded-2xl bg-[#1F1F1F] hover:bg-[#2ECC71] text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="relative z-10 px-3.5 py-2.5 rounded-2xl bg-[#00AA13] hover:bg-[#00880F] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="w-3.5 h-3.5 text-white" />
           <span>Unduh CSV</span>
         </button>
       </div>
@@ -272,7 +275,7 @@ export default function MerchantReportsClient() {
       {/* Filter Periode */}
       <div className="bg-white p-2 rounded-2xl border border-zinc-200/80 shadow-2xs flex items-center justify-between gap-2">
         <span className="hidden sm:flex items-center gap-1.5 pl-2.5 text-xs font-extrabold text-zinc-500">
-          <CalendarDays className="w-3.5 h-3.5 text-sky-600" />
+          <CalendarDays className="w-3.5 h-3.5 text-[#00AA13]" />
           <span>Periode:</span>
         </span>
 
@@ -286,8 +289,8 @@ export default function MerchantReportsClient() {
                 onClick={() => setPeriod(opt.id)}
                 className={`py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                   active
-                    ? 'bg-[#2ECC71] text-white shadow-xs'
-                    : 'text-zinc-600 hover:bg-zinc-50'
+                    ? 'bg-[#00AA13] text-white shadow-xs'
+                    : 'text-zinc-600 hover:bg-[#E6F7E8]/60 hover:text-[#00880F]'
                 }`}
               >
                 {opt.label}

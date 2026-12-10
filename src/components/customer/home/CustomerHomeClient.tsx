@@ -542,22 +542,22 @@ export default function CustomerHomeClient() {
                 </div>
               </div>
 
-              <div className="no-scrollbar flex items-stretch gap-2.5 overflow-x-auto flex-nowrap">
+              <div className="no-scrollbar flex items-stretch gap-3 overflow-x-auto flex-nowrap">
                 {merchantPromos.map((promo, idx) => {
                   const isGreen = idx % 2 === 1;
                   return (
                     <Link
                       key={promo.id}
                       href={`/store/${promo.merchantId}`}
-                      className="shrink-0 w-[265px] sm:w-[300px] h-20 sm:h-22 block group"
+                      className="shrink-0 w-[275px] sm:w-[330px] aspect-[21/8] block group"
                     >
                       {promo.bannerUrl ? (
-                        <div className="w-full h-full rounded-2xl overflow-hidden border border-zinc-200/90 bg-white shadow-2xs group-hover:shadow-sm transition">
+                        <div className="w-full h-full rounded-2xl overflow-hidden border border-zinc-200/90 bg-[#F4F6F4] shadow-2xs group-hover:shadow-sm transition">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={promo.bannerUrl}
                             alt={promo.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition duration-300 block"
                           />
                         </div>
                       ) : (

@@ -156,38 +156,38 @@ export default function MerchantBottomNav({
             }`}
           />
 
-          {logoUrl ? (
-            <div
-              className={`w-11 h-11 rounded-full overflow-hidden bg-white transition-all ${
-                isProfileActive
-                  ? 'ring-2 ring-[#00AA13] ring-offset-1 shadow-xs scale-105'
-                  : 'ring-1 ring-zinc-300'
-              }`}
-            >
-              <img
-                src={logoUrl}
-                alt="Toko Mitra"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ) : (
-            <div
-              className={`relative w-11 h-11 rounded-2xl flex items-center justify-center p-0.5 transition-all ${
-                isProfileActive ? 'bg-[#E6F7E8] scale-105 shadow-2xs' : 'bg-transparent'
-              }`}
-            >
+          <div
+            className={`relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all ${
+              isProfileActive ? 'bg-[#E6F7E8] scale-105 shadow-2xs' : 'bg-transparent'
+            }`}
+          >
+            {logoUrl ? (
+              <div
+                className={`w-8 h-8 rounded-full overflow-hidden bg-white transition-all ${
+                  isProfileActive
+                    ? 'ring-2 ring-[#00AA13] ring-offset-1 shadow-2xs'
+                    : 'ring-1 ring-zinc-300'
+                }`}
+              >
+                <img
+                  src={logoUrl}
+                  alt="Toko Mitra"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : (
               <Image
                 src="/icons/merchant/nav/nav_toko_3d.png"
                 alt="Toko"
                 width={38}
                 height={38}
                 unoptimized
-                className={`w-full h-full object-contain transition-all duration-200 ${
+                className={`w-full h-full object-contain p-0.5 transition-all duration-200 ${
                   isProfileActive ? 'scale-105 saturate-110' : 'opacity-85 saturate-90'
                 }`}
               />
-            </div>
-          )}
+            )}
+          </div>
 
           <span
             className={`text-[11px] leading-none ${

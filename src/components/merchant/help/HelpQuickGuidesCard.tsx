@@ -17,8 +17,8 @@ const QUICK_GUIDES = [
     desc: 'Konfirmasi order masuk, siapkan pesanan & serahkan ke kurir',
     href: '/merchant/orders',
     icon: ClipboardList,
-    iconBg: 'bg-emerald-50',
-    iconColor: 'text-[#2ECC71]',
+    iconBg: 'bg-[#E6F7E8]',
+    iconColor: 'text-[#00AA13]',
   },
   {
     id: 'products',
@@ -53,7 +53,7 @@ export default function HelpQuickGuidesCard() {
   return (
     <div className="bg-white p-5 rounded-3xl border border-zinc-200/80 shadow-2xs space-y-3.5">
       <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-        <span className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+        <span className="w-9 h-9 rounded-xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center shrink-0">
           <Compass className="w-4 h-4" />
         </span>
         <div>
@@ -71,7 +71,7 @@ export default function HelpQuickGuidesCard() {
             <Link
               key={item.id}
               href={item.href}
-              className="p-3.5 rounded-2xl border border-zinc-200/80 hover:border-[#2ECC71]/60 bg-zinc-50/40 hover:bg-emerald-50/30 flex items-center justify-between gap-3 transition"
+              className="p-3.5 rounded-2xl border border-zinc-200/80 hover:border-[#00AA13]/50 bg-zinc-50/40 hover:bg-[#E6F7E8]/40 flex items-center justify-between gap-3 transition"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span

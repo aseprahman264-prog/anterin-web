@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import {
@@ -6,7 +7,6 @@ import {
   Clock,
   XCircle,
   Building2,
-  ReceiptText,
 } from 'lucide-react';
 
 export interface WithdrawalRecord {
@@ -44,12 +44,22 @@ export default function WithdrawHistoryCard({ records }: WithdrawHistoryCardProp
       </div>
 
       {records.length === 0 ? (
-        <div className="py-10 text-center space-y-2 bg-zinc-50/70 rounded-2xl border border-dashed border-zinc-200">
-          <ReceiptText className="w-8 h-8 text-zinc-400 mx-auto" />
-          <p className="text-xs font-extrabold text-[#1F1F1F]">Belum Ada Riwayat Pencairan</p>
-          <p className="text-[11px] text-zinc-500 max-w-xs mx-auto">
-            Setiap pengajuan tarik saldo yang kamu kirim akan tercatat rapi di sini.
-          </p>
+        <div className="py-8 px-4 text-center flex flex-col items-center justify-center space-y-3 bg-zinc-50/70 rounded-2xl border border-dashed border-zinc-200">
+          <div className="w-28 h-28 flex items-center justify-center">
+            <img
+              src="/images/empty-withdraw.png"
+              alt="Belum Ada Riwayat Pencairan"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs sm:text-sm font-black text-[#1F1F1F]">
+              Belum Ada Riwayat Pencairan
+            </p>
+            <p className="text-[11px] text-zinc-500 max-w-xs mx-auto leading-relaxed">
+              Setiap pengajuan tarik saldo yang kamu kirim akan tercatat rapi di sini.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -86,7 +96,7 @@ export default function WithdrawHistoryCard({ records }: WithdrawHistoryCardProp
                 <span
                   className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold flex items-center gap-1 shrink-0 ${
                     isDone
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      ? 'bg-[#E6F7E8] text-[#00880F] border border-[#00AA13]/25'
                       : isRejected
                       ? 'bg-rose-50 text-[#E60023] border border-rose-200'
                       : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -94,7 +104,7 @@ export default function WithdrawHistoryCard({ records }: WithdrawHistoryCardProp
                 >
                   {isDone ? (
                     <>
-                      <CheckCircle2 className="w-3 h-3 text-[#2ECC71]" />
+                      <CheckCircle2 className="w-3 h-3 text-[#00AA13]" />
                       <span>Berhasil</span>
                     </>
                   ) : isRejected ? (

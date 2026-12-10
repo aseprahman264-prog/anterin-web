@@ -49,7 +49,7 @@ export default function ChatRoomPane({
   if (!thread) {
     return (
       <div className="bg-white rounded-3xl border border-zinc-200/80 shadow-2xs py-16 px-6 flex flex-col items-center justify-center text-center space-y-2.5">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#2ECC71] flex items-center justify-center">
+        <div className="w-14 h-14 rounded-2xl bg-[#E6F7E8] text-[#00AA13] flex items-center justify-center">
           <MessageSquare className="w-7 h-7" />
         </div>
         <p className="text-sm font-extrabold text-[#1F1F1F]">Pilih Obrolan di Samping</p>
@@ -76,7 +76,7 @@ export default function ChatRoomPane({
           <button
             type="button"
             onClick={onBackMobile}
-            className="lg:hidden w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[#1F1F1F] flex items-center justify-center shrink-0 cursor-pointer"
+            className="lg:hidden w-8 h-8 rounded-full bg-zinc-100 hover:bg-[#E6F7E8] text-[#1F1F1F] hover:text-[#00AA13] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -107,7 +107,7 @@ export default function ChatRoomPane({
                 <>
                   <span className="text-zinc-300">•</span>
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-zinc-500">
-                    <Package className="w-3 h-3 text-[#2ECC71]" />
+                    <Package className="w-3 h-3 text-[#00AA13]" />
                     Order #{String(thread.orderId).slice(0, 8).toUpperCase()}
                   </span>
                 </>
@@ -121,7 +121,7 @@ export default function ChatRoomPane({
       <div className="p-4 space-y-2.5 bg-zinc-50/50 min-h-[220px]">
         {messages.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-center space-y-1.5 text-zinc-500">
-            <SendHorizontal className="w-6 h-6 text-[#2ECC71]" />
+            <SendHorizontal className="w-6 h-6 text-[#00AA13]" />
             <p className="text-xs font-extrabold text-[#1F1F1F]">Mulai Percakapan</p>
             <p className="text-[11px] max-w-xs">
               Gunakan tombol balasan cepat di bawah atau ketik pesan untuk menghubungi{' '}
@@ -137,7 +137,7 @@ export default function ChatRoomPane({
               <div
                 className={`max-w-[82%] sm:max-w-[75%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-2xs ${
                   msg.isMine
-                    ? 'bg-[#2ECC71] text-white rounded-br-sm font-medium'
+                    ? 'bg-[#00AA13] text-white rounded-br-sm font-medium'
                     : 'bg-white text-[#1F1F1F] border border-zinc-200/80 rounded-bl-sm'
                 }`}
               >
@@ -162,7 +162,7 @@ export default function ChatRoomPane({
             type="button"
             disabled={sending}
             onClick={() => onSend(qr)}
-            className="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-[#2ECC71] text-emerald-800 hover:text-white border border-emerald-200 text-[10px] font-extrabold transition cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-[#E6F7E8] hover:bg-[#00AA13] text-[#00AA13] hover:text-white border border-[#00AA13]/25 text-[10px] font-extrabold transition cursor-pointer"
           >
             {qr}
           </button>
@@ -176,12 +176,12 @@ export default function ChatRoomPane({
           value={draft}
           onChange={(e) => onChangeDraft(e.target.value)}
           placeholder="Tulis pesan untuk pembeli atau kurir..."
-          className="flex-1 px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#2ECC71] focus:bg-white"
+          className="flex-1 px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-xs sm:text-sm text-[#1F1F1F] focus:outline-none focus:border-[#00AA13] focus:ring-2 focus:ring-[#00AA13]/15 focus:bg-white"
         />
         <button
           type="submit"
           disabled={!draft.trim() || sending}
-          className="w-10 h-10 rounded-2xl bg-[#2ECC71] hover:bg-[#27AE60] text-white flex items-center justify-center shadow-xs transition cursor-pointer shrink-0 disabled:opacity-40"
+          className="w-10 h-10 rounded-2xl bg-[#00AA13] hover:bg-[#009410] text-white flex items-center justify-center shadow-xs transition cursor-pointer shrink-0 disabled:opacity-40"
         >
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>

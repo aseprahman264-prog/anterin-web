@@ -7,10 +7,12 @@ import { supabase } from '@/lib/supabase';
 import AnterinLoader from '@/components/ui/AnterinLoader';
 import AdminTopActions from '@/components/admin/AdminTopActions';
 import {
+  MERCHANT_ROLE_MENUS,
+  CUSTOMER_ROLE_MENUS,
+  DRIVER_ROLE_MENUS,
+} from '@/config/adminRoleMenus';
+import {
   LayoutDashboard,
-  Store,
-  Bike,
-  Users,
   ShoppingBag,
   Wallet,
   Megaphone,
@@ -22,11 +24,28 @@ import {
   X,
   UserCog,
   CalendarDays,
-  SlidersHorizontal,
-  Sparkles,
-  UtensilsCrossed,
-  BadgePercent,
+  Smartphone,
+  StoreIcon,
+  Truck,
+  LucideIcon,
 } from 'lucide-react';
+
+interface ChildRouteItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+interface SidebarMenuItem {
+  id: string;
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  iconColor: string;
+  isPlot?: boolean;
+  badgeColor?: 'green' | 'red';
+  childrenRoutes?: ChildRouteItem[];
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -56,6 +75,112 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     logoUrl: null,
     apkIconUrl: null,
   });
+
+  const sidebarItems: SidebarMenuItem[] = [
+    {
+      id: 'dashboard',
+      href: '/admin',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      iconColor: 'text-[#CC001F]',
+    },
+    {
+      id: 'orders',
+      href: '/admin/orders',
+      label: 'Pesanan',
+      icon: ShoppingBag,
+      iconColor: 'text-[#009E19]',
+    },
+    {
+      id: 'finance',
+      href: '/admin/finance',
+      label: 'Keuangan',
+      icon: Wallet,
+      iconColor: 'text-[#009E19]',
+    },
+    // PLOT 1: HALAMAN PENJUAL (Otomatis sinkron dari MERCHANT_ROLE_MENUS)
+    {
+      id: 'plot-merchant',
+      href: '/admin/merchant-hub',
+      label: 'Halaman Penjual',
+      icon: StoreIcon,
+      iconColor: 'text-[#009E19]',
+      isPlot: true,
+      badgeColor: 'green',
+      childrenRoutes: MERCHANT_ROLE_MENUS.map((m) => ({
+        href: m.href,
+        label: m.sidebarLabel,
+        icon: m.icon,
+      })),
+    },
+    // PLOT 2: HALAMAN PEMBELI (Otomatis sinkron dari CUSTOMER_ROLE_MENUS)
+    {
+      id: 'plot-customer',
+      href: '/admin/customer-hub',
+      label: 'Halaman Pembeli',
+      icon: Smartphone,
+      iconColor: 'text-[#CC001F]',
+      isPlot: true,
+      badgeColor: 'red',
+      childrenRoutes: CUSTOMER_ROLE_MENUS.map((m) => ({
+        href: m.href,
+        label: m.sidebarLabel,
+        icon: m.icon,
+      })),
+    },
+    // PLOT 3: HALAMAN KURIR (Otomatis sinkron dari DRIVER_ROLE_MENUS)
+    {
+      id: 'plot-driver',
+      href: '/admin/driver-hub',
+      label: 'Halaman Kurir',
+      icon: Truck,
+      iconColor: 'text-[#009E19]',
+      isPlot: true,
+      badgeColor: 'green',
+      childrenRoutes: DRIVER_ROLE_MENUS.map((m) => ({
+        href: m.href,
+        label: m.sidebarLabel,
+        icon: m.icon,
+      })),
+    },
+    {
+      id: 'broadcasts',
+      href: '/admin/broadcasts',
+      label: 'Broadcast',
+      icon: Megaphone,
+      iconColor: 'text-[#CC001F]',
+    },
+    {
+      id: 'settings',
+      href: '/admin/settings',
+      label: 'Pengaturan',
+      icon: Settings,
+      iconColor: 'text-[#0277BD]',
+    },
+  ];
+
+  // Cek status aktif per item (Dashboard khusus exact match '/admin' agar tidak menyala ganda)
+  const isSidebarItemActive = (item: SidebarMenuItem): boolean => {
+    if (item.href === '/admin') {
+      return pathname === '/admin';
+    }
+    if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return true;
+    if (item.childrenRoutes) {
+      return item.childrenRoutes.some(
+        (child) => pathname === child.href || pathname.startsWith(`${child.href}/`)
+      );
+    }
+    return false;
+  };
+
+  // Deteksi jika admin sedang berada di dalam sub-halaman setting milik salah satu plot
+  const activeParentPlot = sidebarItems.find(
+    (item) =>
+      item.isPlot &&
+      item.childrenRoutes?.some(
+        (child) => pathname === child.href || pathname.startsWith(`${child.href}/`)
+      )
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -180,113 +305,49 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return null;
   }
 
-  const navItems = [
-    {
-      href: '/admin',
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      iconColor: 'text-[#E60023]',
-    },
-    {
-      href: '/admin/quick-actions',
-      label: 'Menu Cepat',
-      icon: Sparkles,
-      iconColor: 'text-[#2ECC71]',
-    },
-    {
-      href: '/admin/promo-highlights',
-      label: 'Sorotan Promo',
-      icon: BadgePercent,
-      iconColor: 'text-[#E60023]',
-    },
-    {
-      href: '/admin/food-categories',
-      label: 'Kategori',
-      icon: UtensilsCrossed,
-      iconColor: 'text-[#E60023]',
-    },
-    {
-      href: '/admin/merchants',
-      label: 'Penjual',
-      icon: Store,
-      iconColor: 'text-[#E60023]',
-    },
-    {
-      href: '/admin/merchant-features',
-      label: 'Fitur Mitra',
-      icon: SlidersHorizontal,
-      iconColor: 'text-[#2ECC71]',
-    },
-    {
-      href: '/admin/drivers',
-      label: 'Kurir',
-      icon: Bike,
-      iconColor: 'text-[#2ECC71]',
-    },
-    {
-      href: '/admin/customers',
-      label: 'Pelanggan',
-      icon: Users,
-      iconColor: 'text-[#E60023]',
-    },
-    {
-      href: '/admin/orders',
-      label: 'Pesanan',
-      icon: ShoppingBag,
-      iconColor: 'text-[#2ECC71]',
-    },
-    {
-      href: '/admin/finance',
-      label: 'Keuangan',
-      icon: Wallet,
-      iconColor: 'text-[#2ECC71]',
-    },
-    {
-      href: '/admin/broadcasts',
-      label: 'Broadcast',
-      icon: Megaphone,
-      iconColor: 'text-[#E60023]',
-    },
-    {
-      href: '/admin/settings',
-      label: 'Pengaturan',
-      icon: Settings,
-      iconColor: 'text-[#1F1F1F]',
-    },
-  ];
-
   const primaryMobileItems = [
-    navItems[0], // Dashboard
-    navItems[4], // Penjual
-    navItems[6], // Kurir
-    navItems[8], // Pesanan
+    sidebarItems[0], // Dashboard
+    sidebarItems[3], // Halaman Penjual
+    sidebarItems[4], // Halaman Pembeli
+    sidebarItems[5], // Halaman Kurir
   ];
 
-  const isExtraMenuActive = [
-    '/admin/quick-actions',
-    '/admin/promo-highlights',
-    '/admin/food-categories',
-    '/admin/merchant-features',
-    '/admin/customers',
-    '/admin/finance',
-    '/admin/broadcasts',
-    '/admin/settings',
-  ].includes(pathname);
+  const isExtraMenuActive = sidebarItems.some(
+    (item) =>
+      isSidebarItemActive(item) &&
+      !primaryMobileItems.some((primary) => primary.id === item.id)
+  );
 
-  const matchedNav =
+  const activeChildRoute = activeParentPlot?.childrenRoutes?.find(
+    (child) => pathname === child.href || pathname.startsWith(`${child.href}/`)
+  );
+
+  const matchedBreadcrumb =
     pathname === '/admin/profile'
       ? {
+          parentPlot: undefined,
           label: 'Profil Admin',
           icon: UserCog,
-          iconColor: 'text-[#E60023]',
+          iconColor: 'text-[#CC001F]',
         }
-      : navItems.find((item) => item.href === pathname) || {
-          label: 'Dashboard',
-          icon: LayoutDashboard,
-          iconColor: 'text-[#E60023]',
-        };
+      : activeParentPlot && activeChildRoute
+      ? {
+          parentPlot: activeParentPlot,
+          label: activeChildRoute.label,
+          icon: activeChildRoute.icon,
+          iconColor: activeParentPlot.iconColor,
+        }
+      : (() => {
+          const found = sidebarItems.find((item) => isSidebarItemActive(item));
+          return {
+            parentPlot: undefined,
+            label: found?.label || 'Dashboard',
+            icon: found?.icon || LayoutDashboard,
+            iconColor: found?.iconColor || 'text-[#CC001F]',
+          };
+        })();
 
-  const ActivePageIcon = matchedNav.icon;
+  const ActivePageIcon = matchedBreadcrumb.icon;
 
   const todayFormatted = new Intl.DateTimeFormat('id-ID', {
     weekday: 'long',
@@ -300,11 +361,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     window.location.replace('/admin/login');
   };
 
+  // Helper warna pill angka modul
+  const getCountBadgeStyle = (
+    badgeColor: 'green' | 'red' | undefined,
+    isActive: boolean
+  ) => {
+    if (isActive) {
+      return badgeColor === 'red'
+        ? 'bg-white text-[#CC001F] border-white'
+        : 'bg-white text-[#008A15] border-white';
+    }
+    return badgeColor === 'red'
+      ? 'bg-rose-50 text-[#CC001F] border-rose-200'
+      : 'bg-emerald-50 text-[#008A15] border-emerald-200';
+  };
+
   return (
     <div className="min-h-screen bg-anterin-canvas flex flex-col lg:flex-row">
       {/* SIDEBAR DESKTOP */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white/95 backdrop-blur-md text-[#1F1F1F] z-30 border-r border-zinc-200/80 shadow-xs transition-all duration-300 ${
+        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white text-slate-800 z-30 border-r border-slate-200 transition-all duration-300 ${
           collapsed ? 'lg:w-20' : 'lg:w-64'
         }`}
       >
@@ -312,13 +388,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           type="button"
           onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? 'Perbesar Sidebar' : 'Kecilkan Sidebar'}
-          className="absolute -right-3.5 top-7 w-7 h-7 rounded-full bg-[#E60023] text-white flex items-center justify-center shadow-md shadow-[#E60023]/25 border-2 border-white hover:scale-110 transition cursor-pointer z-40"
+          className="absolute -right-3.5 top-7 w-7 h-7 rounded-full bg-[#CC001F] text-white flex items-center justify-center border-2 border-white hover:scale-110 transition cursor-pointer z-40"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
 
-        <div className="p-3.5 border-b border-zinc-100 bg-gradient-to-b from-[#FFF5F6]/70 via-white to-white flex flex-col items-center justify-center text-center relative shrink-0">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E60023] via-[#E60023] to-[#2ECC71]" />
+        {/* Header Brand Sidebar */}
+        <div className="p-3.5 border-b border-slate-200 bg-white flex flex-col items-center justify-center text-center relative shrink-0">
+          <div className="absolute top-0 inset-x-0 h-1 flex">
+            <div className="w-1/2 bg-[#CC001F]" />
+            <div className="w-1/3 bg-[#009E19]" />
+            <div className="w-1/6 bg-[#0277BD]" />
+          </div>
 
           {collapsed ? (
             brand.apkIconUrl || brand.logoUrl ? (
@@ -329,7 +410,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 className="w-10 h-10 rounded-xl object-contain mx-auto"
               />
             ) : (
-              <div className="w-10 h-10 rounded-xl bg-[#E60023] flex items-center justify-center text-white font-extrabold">
+              <div className="w-10 h-10 rounded-xl bg-[#CC001F] flex items-center justify-center text-white font-extrabold">
                 {brand.name.charAt(0).toUpperCase()}
               </div>
             )
@@ -343,80 +424,137 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   className="w-36 h-14 object-contain mx-auto"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-2xl bg-[#E60023] flex items-center justify-center text-white shadow-md mb-1.5">
+                <div className="w-10 h-10 rounded-2xl bg-[#CC001F] flex items-center justify-center text-white mb-1.5">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
               )}
-              <p className="font-extrabold text-xs tracking-wide text-[#1F1F1F] uppercase mt-1">
-                {brand.name} <span className="text-[#E60023]">ADMIN</span>
+              <p className="font-extrabold text-xs tracking-wide text-slate-800 uppercase mt-1">
+                {brand.name} <span className="text-[#CC001F]">ADMIN</span>
               </p>
-              <p className="text-[10px] text-[#2ECC71] font-bold line-clamp-1 px-2">
+              <p className="text-[10px] text-[#009E19] font-bold line-clamp-1 px-2">
                 {brand.tagline}
               </p>
             </div>
           )}
         </div>
 
+        {/* Menu Sidebar Utama */}
         <nav
-          className={`flex-1 px-2.5 pt-4 pb-4 overflow-y-auto flex flex-col justify-start ${
-            collapsed ? 'space-y-2' : 'space-y-1'
+          className={`flex-1 px-2.5 pt-4 pb-5 overflow-y-auto flex flex-col justify-start ${
+            collapsed ? 'space-y-2' : 'space-y-1.5'
           }`}
         >
-          {navItems.map((item) => {
+          {sidebarItems.map((item, idx) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                title={collapsed ? item.label : undefined}
-                className={`flex items-center ${
-                  collapsed ? 'justify-center p-1.5' : 'justify-between px-3 py-2.5'
-                } rounded-xl text-xs font-bold transition ${
-                  isActive
-                    ? 'bg-[#E60023] text-white shadow-md shadow-[#E60023]/20'
-                    : 'text-zinc-600 hover:bg-zinc-100/90 hover:text-[#1F1F1F]'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={`${
-                      collapsed ? 'w-9 h-9' : 'w-7 h-7'
-                    } rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                      isActive ? 'bg-white/20 text-white' : `bg-zinc-100 ${item.iconColor}`
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </div>
+            const isActive = isSidebarItemActive(item);
+            const prevItem = idx > 0 ? sidebarItems[idx - 1] : null;
+            const showDivider =
+              (item.isPlot && !prevItem?.isPlot) || (!item.isPlot && prevItem?.isPlot);
+            const subMenuCount = item.childrenRoutes?.length ?? 0;
 
-                {!collapsed && isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2ECC71] shrink-0" />
+            return (
+              <div key={item.id}>
+                {showDivider && (
+                  <div className="my-2 border-t border-slate-100">
+                    {!collapsed && item.isPlot && (
+                      <p className="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        Plot Halaman Peran
+                      </p>
+                    )}
+                  </div>
                 )}
-              </Link>
+
+                <Link
+                  href={item.href}
+                  title={
+                    collapsed
+                      ? subMenuCount > 0
+                        ? `${item.label} (${subMenuCount} menu)`
+                        : item.label
+                      : undefined
+                  }
+                  className={`flex items-center ${
+                    collapsed ? 'justify-center p-1.5' : 'justify-between px-3 py-2.5'
+                  } rounded-xl text-xs font-bold transition ${
+                    isActive
+                      ? item.isPlot
+                        ? item.badgeColor === 'red'
+                          ? 'bg-[#CC001F] text-white'
+                          : 'bg-[#009E19] text-white'
+                        : 'bg-[#CC001F] text-white'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`relative ${
+                        collapsed ? 'w-9 h-9' : 'w-7 h-7'
+                      } rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                        isActive ? 'bg-white/20 text-white' : `bg-slate-100 ${item.iconColor}`
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+
+                      {/* Badge angka berwarna saat sidebar collapsed */}
+                      {collapsed && subMenuCount > 0 && (
+                        <span
+                          className={`absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center border ${
+                            isActive
+                              ? getCountBadgeStyle(item.badgeColor, true)
+                              : item.badgeColor === 'red'
+                              ? 'bg-[#CC001F] text-white border-white'
+                              : 'bg-[#009E19] text-white border-white'
+                          }`}
+                        >
+                          {subMenuCount}
+                        </span>
+                      )}
+                    </span>
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </div>
+
+                  {/* Pill angka berwarna di sebelah kanan saat sidebar terbuka */}
+                  {!collapsed && subMenuCount > 0 && (
+                    <span
+                      className={`min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-extrabold inline-flex items-center justify-center shrink-0 border transition-colors ${getCountBadgeStyle(
+                        item.badgeColor,
+                        isActive
+                      )}`}
+                    >
+                      {subMenuCount}
+                    </span>
+                  )}
+
+                  {!collapsed && subMenuCount === 0 && isActive && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+                  )}
+                </Link>
+              </div>
             );
           })}
         </nav>
       </aside>
 
       {/* HEADER MOBILE */}
-      <header className="lg:hidden bg-white/95 backdrop-blur-md text-[#1F1F1F] sticky top-0 z-30 px-4 py-2.5 flex items-center justify-between shadow-2xs border-b border-zinc-200 relative">
-        <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#E60023] via-[#E60023] to-[#2ECC71]" />
+      <header className="lg:hidden bg-white text-slate-800 sticky top-0 z-30 px-4 py-2.5 flex items-center justify-between border-b border-slate-200 relative">
+        <div className="absolute top-0 inset-x-0 h-0.5 flex">
+          <div className="w-1/2 bg-[#CC001F]" />
+          <div className="w-1/2 bg-[#009E19]" />
+        </div>
         <div className="flex items-center gap-2.5 min-w-0">
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={brand.logoUrl} alt={brand.name} className="h-9 w-auto object-contain shrink-0" />
           ) : (
-            <div className="w-8 h-8 rounded-lg bg-[#E60023] flex items-center justify-center text-white shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#CC001F] flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
           )}
           <div className="min-w-0">
-            <p className="font-extrabold text-xs uppercase tracking-wide leading-none text-[#1F1F1F] truncate">
-              {brand.name} <span className="text-[#E60023]">ADMIN</span>
+            <p className="font-extrabold text-xs uppercase tracking-wide leading-none text-slate-800 truncate">
+              {brand.name} <span className="text-[#CC001F]">ADMIN</span>
             </p>
-            <p className="text-[10px] text-[#2ECC71] font-bold mt-0.5 line-clamp-1">
+            <p className="text-[10px] text-[#009E19] font-bold mt-0.5 line-clamp-1">
               {brand.tagline}
             </p>
           </div>
@@ -435,39 +573,54 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           collapsed ? 'lg:pl-20' : 'lg:pl-64'
         }`}
       >
-        <div className="hidden lg:flex items-center justify-between sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-zinc-200/80 px-6 py-2.5 relative">
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#E60023]/60 via-transparent to-[#2ECC71]/60" />
+        {/* Top Bar Desktop */}
+        <div className="hidden lg:flex items-center justify-between sticky top-0 z-20 bg-white border-b border-slate-200 px-6 py-2.5 relative">
+          <div className="absolute top-0 inset-x-0 h-0.5 flex">
+            <div className="w-1/2 bg-[#CC001F]" />
+            <div className="w-1/2 bg-[#009E19]" />
+          </div>
 
-          {/* KIRI: BREADCRUMB BERSIH */}
-          <div className="flex items-center gap-2.5 bg-gradient-to-r from-[#FFF5F6] via-white to-emerald-50/50 border border-zinc-200/80 px-3 py-1.5 rounded-2xl shadow-2xs">
+          {/* KIRI: BREADCRUMB */}
+          <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-2xl">
             <span
-              className={`w-7 h-7 rounded-xl bg-white border border-zinc-200/70 flex items-center justify-center shadow-2xs ${matchedNav.iconColor}`}
+              className={`w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center ${matchedBreadcrumb.iconColor}`}
             >
               <ActivePageIcon className="w-3.5 h-3.5" />
             </span>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#E60023] bg-[#E60023]/10 px-2 py-0.5 rounded-md">
+              <span className="font-extrabold uppercase tracking-wider text-[10px] text-[#CC001F] bg-rose-50 px-2 py-0.5 rounded-md">
                 {brand.name}
               </span>
-              <span className="text-zinc-300 font-bold">/</span>
-              <span className="text-[#1F1F1F] font-extrabold">{matchedNav.label}</span>
+              {matchedBreadcrumb.parentPlot && (
+                <>
+                  <span className="text-slate-300 font-bold">/</span>
+                  <Link
+                    href={matchedBreadcrumb.parentPlot.href}
+                    className="text-slate-500 hover:text-[#009E19] font-bold transition"
+                  >
+                    {matchedBreadcrumb.parentPlot.label}
+                  </Link>
+                </>
+              )}
+              <span className="text-slate-300 font-bold">/</span>
+              <span className="text-slate-800 font-extrabold">{matchedBreadcrumb.label}</span>
             </div>
           </div>
 
           {/* KANAN: PILL STATUS SISTEM + TANGGAL + NOTIFIKASI & PROFIL */}
           <div className="flex items-center gap-3">
-            <div className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-zinc-50/90 border border-zinc-200/70 text-[11px] font-bold text-zinc-600">
+            <div className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600">
               <span className="inline-flex items-center gap-1.5 text-emerald-700">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2ECC71] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2ECC71]" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#009E19] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#009E19]" />
                 </span>
                 Online
               </span>
-              <span className="text-zinc-300">|</span>
-              <span className="inline-flex items-center gap-1.5 text-zinc-500">
-                <CalendarDays className="w-3.5 h-3.5 text-[#E60023]" />
+              <span className="text-slate-300">|</span>
+              <span className="inline-flex items-center gap-1.5 text-slate-500">
+                <CalendarDays className="w-3.5 h-3.5 text-[#CC001F]" />
                 {todayFormatted}
               </span>
             </div>
@@ -488,23 +641,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* BOTTOM NAVIGATION MOBILE */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-zinc-200 z-30 grid grid-cols-5 py-1.5 px-1 shadow-xl">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 py-1.5 px-1">
         {primaryMobileItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive = isSidebarItemActive(item);
           return (
             <Link
-              key={item.href}
+              key={item.id}
               href={item.href}
               onClick={() => setMobileMenuOpen(false)}
               className={`flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition ${
-                isActive ? 'bg-[#E60023]/10 text-[#E60023]' : 'text-zinc-500 hover:text-[#1F1F1F]'
+                isActive
+                  ? item.badgeColor === 'red' || !item.isPlot
+                    ? 'bg-rose-50 text-[#CC001F]'
+                    : 'bg-emerald-50 text-[#008A15]'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               <Icon
-                className={`w-4 h-4 mb-0.5 ${isActive ? 'text-[#E60023]' : 'text-zinc-500'}`}
+                className={`w-4 h-4 mb-0.5 ${
+                  isActive
+                    ? item.badgeColor === 'red' || !item.isPlot
+                      ? 'text-[#CC001F]'
+                      : 'text-[#009E19]'
+                    : 'text-slate-500'
+                }`}
               />
-              <span>{item.label}</span>
+              <span className="truncate max-w-[64px]">
+                {item.label.replace('Halaman ', '')}
+              </span>
             </Link>
           );
         })}
@@ -514,69 +679,86 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className={`flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition cursor-pointer ${
             mobileMenuOpen || isExtraMenuActive
-              ? 'bg-[#E60023]/10 text-[#E60023]'
-              : 'text-zinc-500 hover:text-[#1F1F1F]'
+              ? 'bg-rose-50 text-[#CC001F]'
+              : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           {mobileMenuOpen ? (
-            <X className="w-4 h-4 mb-0.5 text-[#E60023]" />
+            <X className="w-4 h-4 mb-0.5 text-[#CC001F]" />
           ) : (
             <LayoutGrid
               className={`w-4 h-4 mb-0.5 ${
-                isExtraMenuActive ? 'text-[#E60023]' : 'text-zinc-500'
+                isExtraMenuActive ? 'text-[#CC001F]' : 'text-slate-500'
               }`}
             />
           )}
-          <span>Menu</span>
+          <span>Lainnya</span>
         </button>
       </nav>
 
-      {/* POPUP DRAWER SEMUA MENU MOBILE */}
+      {/* POPUP DRAWER MENU MOBILE */}
       {mobileMenuOpen && (
         <div
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden fixed inset-0 z-20 bg-black/40 backdrop-blur-xs flex items-end pb-16"
+          className="lg:hidden fixed inset-0 z-20 bg-slate-900/50 backdrop-blur-2xs flex items-end pb-16"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full bg-white text-[#1F1F1F] rounded-t-3xl p-5 border-t border-zinc-200 shadow-2xl space-y-4 relative overflow-hidden"
+            className="w-full bg-white text-slate-800 rounded-t-3xl p-5 border-t border-slate-200 space-y-4 relative"
           >
-            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E60023] via-[#E60023] to-[#2ECC71]" />
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#2ECC71]">
-                  Navigasi Lengkap
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#009E19]">
+                  Navigasi Admin
                 </p>
-                <h3 className="text-sm font-extrabold text-[#1F1F1F]">Semua Menu Admin</h3>
+                <h3 className="text-sm font-extrabold text-slate-800">Semua Menu Utama</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-xl bg-zinc-100 text-zinc-600 hover:text-[#1F1F1F]"
+                className="p-1.5 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-800"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-2.5">
-              {navItems.map((item) => {
+            <div className="grid grid-cols-2 gap-2.5">
+              {sidebarItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href;
+                const isActive = isSidebarItemActive(item);
+                const subMenuCount = item.childrenRoutes?.length ?? 0;
                 return (
                   <Link
-                    key={item.href}
+                    key={item.id}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border text-center transition ${
+                    className={`flex items-center justify-between gap-2 p-3 rounded-2xl border transition ${
                       isActive
-                        ? 'bg-[#E60023] border-[#E60023] text-white shadow-md shadow-[#E60023]/20'
-                        : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                        ? item.isPlot
+                          ? item.badgeColor === 'red'
+                            ? 'bg-[#CC001F] border-[#CC001F] text-white'
+                            : 'bg-[#009E19] border-[#009E19] text-white'
+                          : 'bg-[#CC001F] border-[#CC001F] text-white'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    <Icon
-                      className={`w-5 h-5 mb-1.5 ${isActive ? 'text-white' : item.iconColor}`}
-                    />
-                    <span className="text-[11px] font-bold leading-tight">{item.label}</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : item.iconColor}`}
+                      />
+                      <span className="text-xs font-bold leading-tight truncate">{item.label}</span>
+                    </div>
+
+                    {subMenuCount > 0 && (
+                      <span
+                        className={`min-w-[20px] h-[20px] px-1 rounded-full text-[9px] font-extrabold inline-flex items-center justify-center shrink-0 border ${getCountBadgeStyle(
+                          item.badgeColor,
+                          isActive
+                        )}`}
+                      >
+                        {subMenuCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

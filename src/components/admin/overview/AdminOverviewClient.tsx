@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Clock,
   Wallet,
+  LayoutDashboard,
 } from 'lucide-react';
 
 interface PendingMerchant {
@@ -152,25 +153,31 @@ export default function AdminOverviewClient() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* HEADER BANNER CERAH */}
-      <div className="bg-white rounded-3xl border border-zinc-200/80 p-6 sm:p-7 relative overflow-hidden shadow-xs">
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E60023] via-[#E60023] to-[#2ECC71]" />
-        <div className="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#E60023]/[0.04] pointer-events-none" />
-        <div className="absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-[#2ECC71]/[0.06] pointer-events-none" />
+    <div className="space-y-4">
+      {/* HEADER BANNER PUTIH BERSIH */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-2xs">
+        <LayoutDashboard
+          strokeWidth={1.3}
+          className="pointer-events-none absolute -right-4 -bottom-6 w-28 h-28 -rotate-12 text-emerald-100"
+        />
 
-        <div className="flex items-start sm:items-center justify-between gap-4 relative z-10">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#2ECC71]/15 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2ECC71]" />
-              <span>ANTERiN • Control Overview</span>
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-[#009E19] text-white shadow-sm shadow-[#009E19]/25 flex items-center justify-center shrink-0">
+              <LayoutDashboard className="w-5 h-5" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#1F1F1F] tracking-tight">
-              Dashboard Operasional
-            </h1>
-            <p className="text-xs text-zinc-500 mt-1">
-              Pantau pertumbuhan mitra penjual, kurir, dan transaksi aplikasi secara real-time.
-            </p>
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border bg-emerald-50 text-[#008A15] border-emerald-200 text-[9px] font-extrabold uppercase tracking-wider mb-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#009E19]" />
+                ANTERiN • Control Overview
+              </span>
+              <h1 className="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight">
+                Dashboard Operasional
+              </h1>
+              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1">
+                Pantau pertumbuhan mitra penjual, kurir, dan transaksi aplikasi secara real-time.
+              </p>
+            </div>
           </div>
 
           <button
@@ -178,135 +185,202 @@ export default function AdminOverviewClient() {
             onClick={() => void handleManualRefresh()}
             disabled={refreshing}
             title="Muat Ulang Data"
-            className="w-10 h-10 rounded-2xl bg-zinc-50 hover:bg-[#FFF5F6] text-zinc-600 hover:text-[#E60023] border border-zinc-200/90 flex items-center justify-center transition shrink-0 cursor-pointer"
+            className="shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-[#008A15] border border-slate-200/90 hover:border-emerald-200 px-3.5 py-1.5 rounded-full text-[11px] font-extrabold transition cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#E60023]' : ''}`} />
+            <RefreshCw
+              className={`w-3.5 h-3.5 text-[#009E19] ${refreshing ? 'animate-spin' : ''}`}
+            />
+            <span>{refreshing ? 'Memuat...' : 'Muat Ulang'}</span>
           </button>
         </div>
       </div>
 
-      {/* 4 KARTU STATISTIK UTAMA */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 KARTU STATISTIK UTAMA (WARNA SOLID KHAS BRAND) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* KARTU 1: MITRA PENJUAL */}
-        <div className="bg-white rounded-3xl border border-zinc-200/80 p-5 shadow-xs hover:shadow-md transition relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-500">Mitra Penjual</span>
-            <span className="w-10 h-10 rounded-2xl bg-[#E60023]/10 text-[#E60023] flex items-center justify-center">
-              <Store className="w-5 h-5" />
-            </span>
+        <Link
+          href="/admin/merchants"
+          className="group relative overflow-hidden rounded-2xl border border-[#B3001B] bg-[#CC001F] hover:bg-[#B3001B] shadow-sm shadow-[#CC001F]/25 p-4 transition-all"
+        >
+          <Store
+            strokeWidth={1.3}
+            className="pointer-events-none absolute -right-3 -bottom-4 w-24 h-24 -rotate-12 text-[#A8001A] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+          />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-[#AD001A] text-[9px] font-extrabold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#CC001F]" />
+                Mitra Penjual
+              </span>
+              <span className="w-9 h-9 rounded-xl bg-white text-[#CC001F] shadow-xs flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <Store className="w-4 h-4" />
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="h-8 w-16 bg-white/25 rounded-xl animate-pulse mt-3" />
+            ) : (
+              <p className="text-2xl font-extrabold text-white mt-2.5 tracking-tight">
+                {stats.totalMerchants}
+              </p>
+            )}
+            <p className="text-[11px] font-semibold text-rose-50 mt-1">
+              {stats.pendingMerchants} menunggu verifikasi
+            </p>
           </div>
-          {loading ? (
-            <div className="h-8 w-16 bg-zinc-100 rounded-xl animate-pulse mt-3" />
-          ) : (
-            <p className="text-2xl font-extrabold text-[#1F1F1F] mt-3">{stats.totalMerchants}</p>
-          )}
-          <p className="text-[11px] font-bold text-[#E60023] mt-1">
-            {stats.pendingMerchants} menunggu verifikasi
-          </p>
-        </div>
+        </Link>
 
         {/* KARTU 2: MITRA KURIR */}
-        <div className="bg-white rounded-3xl border border-zinc-200/80 p-5 shadow-xs hover:shadow-md transition relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-500">Mitra Kurir</span>
-            <span className="w-10 h-10 rounded-2xl bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center">
-              <Bike className="w-5 h-5" />
-            </span>
+        <Link
+          href="/admin/drivers"
+          className="group relative overflow-hidden rounded-2xl border border-[#008A15] bg-[#009E19] hover:bg-[#008A15] shadow-sm shadow-[#009E19]/25 p-4 transition-all"
+        >
+          <Bike
+            strokeWidth={1.3}
+            className="pointer-events-none absolute -right-3 -bottom-4 w-24 h-24 -rotate-12 text-[#008214] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+          />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-[#007D13] text-[9px] font-extrabold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#009E19]" />
+                Mitra Kurir
+              </span>
+              <span className="w-9 h-9 rounded-xl bg-white text-[#009E19] shadow-xs flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <Bike className="w-4 h-4" />
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="h-8 w-16 bg-white/25 rounded-xl animate-pulse mt-3" />
+            ) : (
+              <p className="text-2xl font-extrabold text-white mt-2.5 tracking-tight">
+                {stats.totalDrivers}
+              </p>
+            )}
+            <p className="text-[11px] font-semibold text-emerald-50 mt-1">
+              {stats.pendingDrivers} menunggu verifikasi
+            </p>
           </div>
-          {loading ? (
-            <div className="h-8 w-16 bg-zinc-100 rounded-xl animate-pulse mt-3" />
-          ) : (
-            <p className="text-2xl font-extrabold text-[#1F1F1F] mt-3">{stats.totalDrivers}</p>
-          )}
-          <p className="text-[11px] font-bold text-emerald-600 mt-1">
-            {stats.pendingDrivers} menunggu verifikasi
-          </p>
-        </div>
+        </Link>
 
         {/* KARTU 3: TOTAL PESANAN */}
-        <div className="bg-white rounded-3xl border border-zinc-200/80 p-5 shadow-xs hover:shadow-md transition relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-500">Total Pesanan</span>
-            <span className="w-10 h-10 rounded-2xl bg-zinc-100 text-[#1F1F1F] flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5" />
-            </span>
+        <Link
+          href="/admin/orders"
+          className="group relative overflow-hidden rounded-2xl border border-[#0266A3] bg-[#0277BD] hover:bg-[#0266A3] shadow-sm shadow-[#0277BD]/25 p-4 transition-all"
+        >
+          <ShoppingBag
+            strokeWidth={1.3}
+            className="pointer-events-none absolute -right-3 -bottom-4 w-24 h-24 -rotate-12 text-[#015A8F] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+          />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-[#015D94] text-[9px] font-extrabold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0277BD]" />
+                Total Pesanan
+              </span>
+              <span className="w-9 h-9 rounded-xl bg-white text-[#0277BD] shadow-xs flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <ShoppingBag className="w-4 h-4" />
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="h-8 w-16 bg-white/25 rounded-xl animate-pulse mt-3" />
+            ) : (
+              <p className="text-2xl font-extrabold text-white mt-2.5 tracking-tight">
+                {stats.totalOrders}
+              </p>
+            )}
+            <p className="text-[11px] font-semibold text-sky-50 mt-1">
+              {stats.completedOrders} selesai diantar
+            </p>
           </div>
-          {loading ? (
-            <div className="h-8 w-16 bg-zinc-100 rounded-xl animate-pulse mt-3" />
-          ) : (
-            <p className="text-2xl font-extrabold text-[#1F1F1F] mt-3">{stats.totalOrders}</p>
-          )}
-          <p className="text-[11px] font-semibold text-zinc-500 mt-1">
-            {stats.completedOrders} selesai diantar
-          </p>
-        </div>
+        </Link>
 
         {/* KARTU 4: KOMISI APLIKASI */}
-        <div className="bg-gradient-to-br from-white via-white to-emerald-50/70 rounded-3xl border border-[#2ECC71]/35 p-5 shadow-xs hover:shadow-md transition relative overflow-hidden">
-          <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-[#2ECC71] to-emerald-400" />
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-600">Komisi Aplikasi</span>
-            <span className="w-10 h-10 rounded-2xl bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center">
-              <Wallet className="w-5 h-5" />
-            </span>
-          </div>
-          {loading ? (
-            <div className="h-8 w-28 bg-emerald-100/60 rounded-xl animate-pulse mt-3" />
-          ) : (
-            <p className="text-2xl font-extrabold text-[#1F1F1F] mt-3">
-              Rp {stats.platformCommission.toLocaleString('id-ID')}
+        <Link
+          href="/admin/finance"
+          className="group relative overflow-hidden rounded-2xl border border-[#0A756B] bg-[#0D8A7E] hover:bg-[#0A756B] shadow-sm shadow-[#0D8A7E]/25 p-4 transition-all"
+        >
+          <Wallet
+            strokeWidth={1.3}
+            className="pointer-events-none absolute -right-3 -bottom-4 w-24 h-24 -rotate-12 text-[#096B62] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+          />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-[#0B7369] text-[9px] font-extrabold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0D8A7E]" />
+                Komisi Aplikasi
+              </span>
+              <span className="w-9 h-9 rounded-xl bg-white text-[#0D8A7E] shadow-xs flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <Wallet className="w-4 h-4" />
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="h-8 w-28 bg-white/25 rounded-xl animate-pulse mt-3" />
+            ) : (
+              <p className="text-2xl font-extrabold text-white mt-2.5 tracking-tight">
+                Rp {stats.platformCommission.toLocaleString('id-ID')}
+              </p>
+            )}
+            <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-50 mt-1">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Pendapatan bersih platform</span>
             </p>
-          )}
-          <p className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 mt-1">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Pendapatan bersih platform</span>
-          </p>
-        </div>
+          </div>
+        </Link>
       </div>
 
       {/* 2 PANEL ANTRIAN VERIFIKASI */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* TOKO MENUNGGU PERSETUJUAN */}
-        <div className="bg-white rounded-3xl border border-zinc-200/80 p-5 sm:p-6 shadow-xs flex flex-col">
-          <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#E60023]/10 text-[#E60023] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-[#CC001F] text-white shadow-xs flex items-center justify-center">
                 <Store className="w-4 h-4" />
               </span>
-              <h2 className="text-sm font-extrabold text-[#1F1F1F]">Toko Menunggu Persetujuan</h2>
+              <div>
+                <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">
+                  Toko Menunggu Persetujuan
+                </h2>
+                <p className="text-[10px] text-slate-400 font-medium">
+                  Verifikasi pendaftaran mitra UMKM baru
+                </p>
+              </div>
             </div>
 
             <Link
               href="/admin/merchants"
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#E60023] hover:underline"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-[#CC001F] text-[11px] font-extrabold transition"
             >
               <span>Kelola Semua</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center pt-4">
+          <div className="flex-1 flex flex-col justify-center pt-3.5">
             {loading ? (
-              <div className="space-y-3 py-2">
-                <div className="h-10 bg-zinc-100 rounded-xl animate-pulse" />
-                <div className="h-10 bg-zinc-100 rounded-xl animate-pulse" />
+              <div className="space-y-2.5 py-2">
+                <div className="h-10 bg-slate-100 rounded-xl animate-pulse" />
+                <div className="h-10 bg-slate-100 rounded-xl animate-pulse" />
               </div>
             ) : pendingMerchantList.length === 0 ? (
-              <p className="text-xs text-zinc-400 font-medium text-center py-8">
+              <p className="text-xs text-slate-400 font-medium text-center py-8">
                 Semua pendaftar toko sudah diverifikasi.
               </p>
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-slate-100">
                 {pendingMerchantList.map((merchant) => (
                   <div
                     key={merchant.id}
-                    className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#1F1F1F] truncate">
+                      <p className="text-xs font-extrabold text-slate-800 truncate">
                         {merchant.store_name || merchant.name || 'Mitra Toko Baru'}
                       </p>
-                      <p className="inline-flex items-center gap-1 text-[11px] text-zinc-400 mt-0.5">
+                      <p className="inline-flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
                         <Clock className="w-3 h-3" />
                         <span>
                           {new Date(merchant.created_at).toLocaleDateString('id-ID', {
@@ -320,7 +394,7 @@ export default function AdminOverviewClient() {
 
                     <Link
                       href="/admin/merchants"
-                      className="px-3 py-1.5 rounded-xl bg-[#E60023]/10 hover:bg-[#E60023] text-[#E60023] hover:text-white text-[11px] font-extrabold transition shrink-0"
+                      className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-[#CC001F] text-[#CC001F] hover:text-white border border-rose-200/80 hover:border-[#CC001F] text-[11px] font-extrabold transition shrink-0"
                     >
                       Tinjau
                     </Link>
@@ -332,46 +406,53 @@ export default function AdminOverviewClient() {
         </div>
 
         {/* KURIR MENUNGGU PERSETUJUAN */}
-        <div className="bg-white rounded-3xl border border-zinc-200/80 p-5 sm:p-6 shadow-xs flex flex-col">
-          <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col">
+          <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#2ECC71]/15 text-[#2ECC71] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-[#009E19] text-white shadow-xs flex items-center justify-center">
                 <Bike className="w-4 h-4" />
               </span>
-              <h2 className="text-sm font-extrabold text-[#1F1F1F]">Kurir Menunggu Persetujuan</h2>
+              <div>
+                <h2 className="text-xs sm:text-sm font-extrabold text-slate-800">
+                  Kurir Menunggu Persetujuan
+                </h2>
+                <p className="text-[10px] text-slate-400 font-medium">
+                  Verifikasi kelengkapan armada pengemudi
+                </p>
+              </div>
             </div>
 
             <Link
               href="/admin/drivers"
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#2ECC71] hover:underline"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#008A15] text-[11px] font-extrabold transition"
             >
               <span>Kelola Semua</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center pt-4">
+          <div className="flex-1 flex flex-col justify-center pt-3.5">
             {loading ? (
-              <div className="space-y-3 py-2">
-                <div className="h-10 bg-zinc-100 rounded-xl animate-pulse" />
-                <div className="h-10 bg-zinc-100 rounded-xl animate-pulse" />
+              <div className="space-y-2.5 py-2">
+                <div className="h-10 bg-slate-100 rounded-xl animate-pulse" />
+                <div className="h-10 bg-slate-100 rounded-xl animate-pulse" />
               </div>
             ) : pendingDriverList.length === 0 ? (
-              <p className="text-xs text-zinc-400 font-medium text-center py-8">
+              <p className="text-xs text-slate-400 font-medium text-center py-8">
                 Semua pendaftar kurir sudah diverifikasi.
               </p>
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-slate-100">
                 {pendingDriverList.map((driver) => (
                   <div
                     key={driver.id}
-                    className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#1F1F1F] truncate">
+                      <p className="text-xs font-extrabold text-slate-800 truncate">
                         {driver.full_name || driver.name || 'Calon Kurir Baru'}
                       </p>
-                      <p className="inline-flex items-center gap-1 text-[11px] text-zinc-400 mt-0.5">
+                      <p className="inline-flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
                         <Clock className="w-3 h-3" />
                         <span>
                           {driver.vehicle_plate ? `${driver.vehicle_plate} • ` : ''}
@@ -386,7 +467,7 @@ export default function AdminOverviewClient() {
 
                     <Link
                       href="/admin/drivers"
-                      className="px-3 py-1.5 rounded-xl bg-[#2ECC71]/15 hover:bg-[#2ECC71] text-emerald-700 hover:text-white text-[11px] font-extrabold transition shrink-0"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-[#009E19] text-[#008A15] hover:text-white border border-emerald-200/80 hover:border-[#009E19] text-[11px] font-extrabold transition shrink-0"
                     >
                       Tinjau
                     </Link>

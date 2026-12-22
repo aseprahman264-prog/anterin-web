@@ -370,17 +370,24 @@ export default function MerchantProfileClient() {
   };
 
   const handleLogout = () => {
+    const activeStoreName = storeName || '';
     setModal({
       isOpen: true,
       variant: 'danger',
       title: 'Keluar dari Akun?',
-      message: 'Kamu akan keluar dari dashboard Mitra Penjual ANTERiN.',
+      message: activeStoreName
+        ? `Kamu akan keluar dari dashboard toko "${activeStoreName}".`
+        : 'Kamu akan keluar dari dashboard Mitra Penjual ANTERiN.',
       confirmText: 'Ya, Keluar',
       cancelText: 'Batal',
       onConfirm: async () => {
         closeModal();
+        const encodedStore = activeStoreName
+          ? `&store=${encodeURIComponent(activeStoreName)}`
+          : '';
         await supabase.auth.signOut();
-        router.push('/login');
+        router.replace(`/auth/merchant?logout=1${encodedStore}`);
+        router.refresh();
       },
     });
   };

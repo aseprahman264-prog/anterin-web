@@ -1,9 +1,7 @@
-import AdminPromoHighlightsManager from '@/components/admin/AdminPromoHighlightsManager';
+import AdminPromoHighlightsManager from '@/components/admin/hubs/customer/AdminPromoHighlightsManager';
+
+export const instant = false;
 
 export default function AdminPromoHighlightsPage() {
-  return (
-    <div className="space-y-6">
-      <AdminPromoHighlightsManager />
-    </div>
-  );
+  return <AdminPromoHighlightsManager />;
 }

@@ -1,9 +1,7 @@
-import AdminQuickActionsManager from '@/components/admin/AdminQuickActionsManager';
+import AdminQuickActionsManager from '@/components/admin/hubs/customer/AdminQuickActionsManager';
+
+export const instant = false;
 
 export default function AdminQuickActionsPage() {
-  return (
-    <div className="space-y-6">
-      <AdminQuickActionsManager />
-    </div>
-  );
+  return <AdminQuickActionsManager />;
 }
